@@ -1,0 +1,51 @@
+{
+  "source_url": "https://raw.githubusercontent.com/Yale-LILY/QMSum/83d7768c1f2b4dfeb091385d3dc7e239b8e5bb7e/data/ALL/test/ES2004a.json",
+  "source_sha256": "911e56db0d8482f1e730bae0a8fcf0ab0095c94abb000ba0516e975fa6e48b31",
+  "selection": "First eleven turns in source order containing remote, control or design, with speaker-prefixed UTF-8 length 120..900 bytes.",
+  "turns": [
+    {
+      "turn_index": 53,
+      "text": "Industrial Designer: Well since you guys have chosen the ones I wanted to do , I'll have to have to go for something a bit random ."
+    },
+    {
+      "turn_index": 64,
+      "text": "Industrial Designer: because that looks like a beak now , so . {vocalsound} Yeah , it can be a crocodile , it can be a crocodile ."
+    },
+    {
+      "turn_index": 151,
+      "text": "Industrial Designer: Havi having said that though , if you wanna get one of those {disfmarker} the the ones on the market at the moment they're s they're about twenty pounds anyway ."
+    },
+    {
+      "turn_index": 184,
+      "text": "Project Manager: Okay . What are your experiences with remote controls ? I mean I've got {disfmarker} we got um {disfmarker} we had three videos , a T_V_ and a sort of amp thing all set up"
+    },
+    {
+      "turn_index": 195,
+      "text": "Project Manager: but that was quite good , the fact that you could {disfmarker} You didn't have six remote controls sitting in front of you ."
+    },
+    {
+      "turn_index": 203,
+      "text": "Marketing: My experience has only been being given the remote control with the object I buy , not doing any tampering with it and programming , using it to programme T_V_ and uh uh videos and things . But basically on , off , volume up and down , channel one , two , th that basic functions ,"
+    },
+    {
+      "turn_index": 208,
+      "text": "Project Manager: {disfmarker} and you don't want to {disfmarker} I hate I hate looking at a control and seeing a million tiny little buttons with tiny little words saying what they all do"
+    },
+    {
+      "turn_index": 223,
+      "text": "Marketing: Actually that just raises a point , I wonder what our design people think , but you know on a mobile phone , you can press a key and it gives you a menu , it's got a menu display ,"
+    },
+    {
+      "turn_index": 246,
+      "text": "Industrial Designer: Yeah , what it just needs to be {disfmarker} as long as it's sort of self-intuitive and you can can work out what everything's doing , 'cause I mean , menus on sort of new phones now they've sort of got all these pictures and stuff which makes it fairly obvious what you're trying to do ."
+    },
+    {
+      "turn_index": 257,
+      "text": "Industrial Designer: Yeah , I don't I don't know how for twenty fi , or twelve Euros fifty how much of a excellent screen you could get ,"
+    },
+    {
+      "turn_index": 267,
+      "text": "Project Manager: and also {disfmarker} and then a menu to go into with obvious pictures , obvious symbols and that's where you control recording and things like that ."
+    }
+  ]
+}
