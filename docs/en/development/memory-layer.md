@@ -216,6 +216,22 @@ an embedding model adds a `VECTOR` projection and HNSW strategy, enabling `vecto
 OceanBase FULLTEXT therefore serve the same Runtime and Server search calls; sqlite-vec and HNSW do the same for vector
 search.
 
+## Use seekdb hybrid candidates
+
+With `SeekDBConfig` and a matching embedding model, Memory `hybrid` searches obtain FULLTEXT and vector candidates
+in one database statement. Each branch applies Scope, Memory identity, optional tag filters and its candidate limit
+before `UNION ALL`. The result retains separate channel rankings for the existing admission and reciprocal-rank
+fusion rules. FULLTEXT uses the native text index; vectors use HNSW approximate nearest neighbors, with optional tag
+filters inside the vector branch. `fts` and `vector` requests use their existing paths.
+
+Candidate reads use the caller's `AsyncConnection` and the existing projection tables. Head validation and vector
+completeness checks still run, so one candidate statement does not mean one SQL statement for the entire search.
+An unchanged projection may carry an older revision; citations use the requested, validated current Memory head.
+Append, revision, forget and reactivate retain the existing transactional projection updates and exact history reads.
+
+This reduces candidate round trips. End-to-end latency and retrieval quality still depend on the workload and backend;
+a single statement alone does not establish a latency improvement.
+
 ## Start processing by Source count
 
 With native generation workers configured, `RuntimeConfig` can enable independent count triggers:

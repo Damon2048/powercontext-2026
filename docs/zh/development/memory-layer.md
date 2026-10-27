@@ -203,6 +203,20 @@ OceanBase profile 与 SQLite 使用相同的 index 组合方式。全文 strateg
 `VECTOR` projection 和 HNSW strategy，并启用 `vector` 与 `hybrid` mode。SQLite FTS5 与 OceanBase FULLTEXT
 服务于同一组 Runtime 和 Server search 调用，sqlite-vec 与 HNSW 也通过同一接口提供向量检索。
 
+## 使用 seekdb 混合候选查询
+
+使用 `SeekDBConfig` 并配置匹配的 embedding model 后，Memory 的 `hybrid` 检索通过一条数据库语句取得全文和
+向量候选。两个分支分别在 `UNION ALL` 前应用 Scope、Memory 身份、可选标签过滤及候选数量上限，返回独立的
+通道排序，再沿用现有准入和倒数排名融合规则。全文分支使用原生文本索引，向量分支使用 HNSW 近似最近邻，
+可选标签过滤在向量分支内部生效。`fts` 和 `vector` 请求继续使用原有路径。
+
+候选查询复用调用方的 `AsyncConnection` 和现有投影表。当前 head 验证及向量完整性检查仍然执行，因此一条候选
+语句不表示完整搜索只执行一条 SQL。未修改投影可以保留旧修订号，引用采用请求中已经验证的当前 Memory head。
+追加、正文修订、停用和恢复继续使用现有事务投影更新及精确历史读取。
+
+这一调整减少候选查询的数据库往返次数。完整搜索延迟与检索质量仍取决于工作负载和数据库，单条语句本身不能证明
+端到端延迟有所改善。
+
 ## 按 Source 数量启动处理
 
 配置原生生成 worker 后，可以通过 `RuntimeConfig` 分别启用两个处理族的数量触发：
