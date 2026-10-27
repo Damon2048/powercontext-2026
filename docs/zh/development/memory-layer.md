@@ -230,6 +230,37 @@ Memory 每次消费一窗，成功后按剩余数量重新判断。例如门槛 
 每页最多 100 个，批量读取游标，不读取 Source 正文，因此每轮工作量随 journal Scope 数量增长。
 完整核对之间间隔一秒，执行仍受已有 worker 配额、退避和 fencing 约束。
 
+## 撤回与恢复依赖证据
+
+通过 `runtime.lifecycle.for_scope(scope_id)` 注册不可变依赖图。先采集 Source、创建 Memory 条目和 Topic Memory
+修订，再注册它们的精确引用。父节点必须先注册，派生节点使用 `all` 或 `any` 判断整份正文是否仍有支持：
+
+```python
+from powercontext.builtin.runtime.source_lifecycle import SourceLifecycleEvent
+
+lifecycle = runtime.lifecycle.for_scope(scope_id)
+await lifecycle.register_source("source-a", source_ref, revision=3)
+await lifecycle.register_memory("fact-a", citation, parents=("source-a",), policy="all")
+await lifecycle.register_topic("topic-a", artifact_ref, parents=("fact-a",), policy="any")
+active_ids = await lifecycle.apply(SourceLifecycleEvent(
+    node_id="source-a", revision=3, sequence=1, available=False, reason="来源撤回"
+))
+audit_reference = await lifecycle.resolve("fact-a", purpose="audit")
+```
+
+每个 Source 独立保存生命周期版本和递增事件序号。同一事件重放幂等；旧序号、同序号不同内容或版本不匹配会失败。
+使用更大序号及 `available=True` 恢复来源。注册时立即按父节点当前状态判断资格，撤回后新注册的内容也遵守该规则。
+图与事件进度按 Scope 隔离，并在数据库重开后保留。
+
+失去支持的 Memory 使用原生非活跃状态，恢复时保留原条目版本 ID。Topic 的资格过滤发生在全文及向量候选数量限制
+之前，原始正文和检索投影仍保存。搜索与 Context 均反映可用状态。`generation` 用途拒绝不可用节点；`audit`
+返回原始引用，允许精确读取历史正文。
+
+一次注册或事件把图状态和原生 Memory 状态变更放入同一数据库事务。写入失败会整体回滚，修复故障后可重试同一
+事件；成功重放不新增 Memory 修订。事件读取当前 Scope 的完整注册图及受控 Memory 的当前 manifest，工作量随
+这些图和 manifest 的大小增长。Topic 资格查询通过 Scope/状态索引只读取不可用 Artifact 身份。
+服务要求每个 Scope 单写者、注册后不改图，绑定期间不外部改写 Memory 正文版本。
+
 ## 运行检查
 
 对外提供服务前，应确认：

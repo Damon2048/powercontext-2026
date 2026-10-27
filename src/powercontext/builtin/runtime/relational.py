@@ -190,6 +190,7 @@ from powercontext.builtin.runtime.protocols import (
 )
 from powercontext.builtin.runtime.recall import RelationalRecallTokenEstimator
 from powercontext.builtin.runtime.recurrence import RelationalRecurrenceLedger
+from powercontext.builtin.runtime.source_lifecycle import SourceLifecycleStorage
 from powercontext.builtin.runtime.statistics import RelationalScopedStatistics
 from powercontext.builtin.scope import ScopeApplication
 from powercontext.builtin.scope.subject_sources import SubjectSourceService
@@ -247,7 +248,6 @@ logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     from powercontext.builtin.runtime.processing_execution import ScopeInvocation
-
 
 MemorySnapshotAuthorizer = Callable[[Memory | None], Awaitable[None]]
 MemoryCommitHook = Callable[[AsyncConnection, Memory | None, Memory | None], Awaitable[None]]
@@ -1420,6 +1420,17 @@ class RelationalContexts:
             triggers=triggers,
         )
         return self._contexts.setdefault(scope, context)
+
+    def source_lifecycle_storage(self, scope_id: str) -> SourceLifecycleStorage:
+        services = self._services_for(scope_id)
+
+        def memory(connection: AsyncConnection) -> MemoryService:
+            _, catalog = services.sources(connection)
+            return services.memory(catalog, connection)
+
+        return SourceLifecycleStorage(
+            self.database, self.repositories.sources, self.repositories.topic_memories, memory
+        )
 
     def _services_for(self, scope_id: str) -> _ScopedServices:
         scope = validate_scope_id(scope_id)

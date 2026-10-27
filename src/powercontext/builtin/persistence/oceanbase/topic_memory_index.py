@@ -93,6 +93,7 @@ WITH candidates AS (
     FROM pc_topic_memory_vector_topics AS v
     WHERE v.scope_id = :scope_id
       AND v.profile_fingerprint = :profile_fingerprint
+      AND v.artifact_id NOT IN :excluded_artifact_ids
     ORDER BY l2_distance(v.embedding, :query_vector) APPROXIMATE
     LIMIT :candidate_limit
 )
@@ -109,6 +110,7 @@ WITH neighbors AS (
     FROM pc_topic_memory_vector_chunks AS v
     WHERE v.scope_id = :scope_id
       AND v.profile_fingerprint = :profile_fingerprint
+      AND v.artifact_id NOT IN :excluded_artifact_ids
     ORDER BY l2_distance(v.embedding, :query_vector) APPROXIMATE
     LIMIT :neighbor_limit
 ), ranked AS (
@@ -185,6 +187,7 @@ class OceanBaseTopicMemoryFTSIndex:
             .select_from(TOPIC_MEMORY_ACTIVE_TOPICS_TABLE)
             .where(
                 TOPIC_MEMORY_ACTIVE_TOPICS_TABLE.c.scope_id == scope_id,
+                TOPIC_MEMORY_ACTIVE_TOPICS_TABLE.c.artifact_id.not_in(request.excluded_artifact_ids),
                 topic_score,
             )
         )
@@ -193,6 +196,7 @@ class OceanBaseTopicMemoryFTSIndex:
             .select_from(TOPIC_MEMORY_ACTIVE_TOPICS_TABLE)
             .where(
                 TOPIC_MEMORY_ACTIVE_TOPICS_TABLE.c.scope_id == scope_id,
+                TOPIC_MEMORY_ACTIVE_TOPICS_TABLE.c.artifact_id.not_in(request.excluded_artifact_ids),
                 topic_score,
                 topic_coverage,
             )
@@ -207,6 +211,7 @@ class OceanBaseTopicMemoryFTSIndex:
                 )
                 .where(
                     TOPIC_MEMORY_ACTIVE_TOPICS_TABLE.c.scope_id == scope_id,
+                    TOPIC_MEMORY_ACTIVE_TOPICS_TABLE.c.artifact_id.not_in(request.excluded_artifact_ids),
                     topic_score,
                     topic_coverage,
                 )
@@ -258,6 +263,7 @@ class OceanBaseTopicMemoryFTSIndex:
             )
             .where(
                 TOPIC_MEMORY_ACTIVE_CHUNKS_TABLE.c.scope_id == scope_id,
+                TOPIC_MEMORY_ACTIVE_CHUNKS_TABLE.c.artifact_id.not_in(request.excluded_artifact_ids),
                 chunk_score,
             )
             .subquery()
@@ -374,8 +380,12 @@ class OceanBaseTopicMemoryVectorIndex:
             params="distance=l2,type=hnsw",
         )
         vector_type = VECTOR(profile.dimension)
-        self._topic_search = text(_TOPIC_VECTOR_SEARCH).bindparams(bindparam("query_vector", type_=vector_type))
-        self._chunk_search = text(_CHUNK_VECTOR_SEARCH).bindparams(bindparam("query_vector", type_=vector_type))
+        self._topic_search = text(_TOPIC_VECTOR_SEARCH).bindparams(
+            bindparam("query_vector", type_=vector_type), bindparam("excluded_artifact_ids", expanding=True)
+        )
+        self._chunk_search = text(_CHUNK_VECTOR_SEARCH).bindparams(
+            bindparam("query_vector", type_=vector_type), bindparam("excluded_artifact_ids", expanding=True)
+        )
 
     async def initialize(self, connection: AsyncConnection, /) -> None:
         if connection.dialect.name != "mysql":
@@ -468,6 +478,7 @@ class OceanBaseTopicMemoryVectorIndex:
                 normalization=self.profile.normalization,
             ),
             "candidate_limit": request.candidate_limit,
+            "excluded_artifact_ids": request.excluded_artifact_ids,
             "neighbor_limit": request.candidate_limit * TOPIC_MEMORY_CHUNK_MAX_COUNT,
         }
         topic_rows = (await connection.execute(self._topic_search, parameters)).mappings()

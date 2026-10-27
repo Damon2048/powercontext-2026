@@ -16,6 +16,7 @@
 
 from __future__ import annotations
 
+import json
 import struct
 from collections.abc import Mapping
 from typing import Any
@@ -153,6 +154,7 @@ _SEARCH_TOPIC_FTS_SQL = """
                bm25(pc_topic_memory_topic_fts) AS score, ({coverage}) AS coverage
         FROM pc_topic_memory_topic_fts
         WHERE pc_topic_memory_topic_fts MATCH :query AND scope_id = :scope_id
+          AND artifact_id NOT IN (SELECT value FROM json_each(:excluded_artifact_ids))
     )
     SELECT artifact_id, revision, title, summary
     FROM scored
@@ -164,12 +166,14 @@ _COUNT_TOPIC_FTS_SQL = """
     SELECT count(*)
     FROM pc_topic_memory_topic_fts
     WHERE pc_topic_memory_topic_fts MATCH :query AND scope_id = :scope_id
+          AND artifact_id NOT IN (SELECT value FROM json_each(:excluded_artifact_ids))
     """
 _COUNT_TOPIC_FTS_ELIGIBLE_SQL = """
     WITH scored AS (
         SELECT ({coverage}) AS coverage
         FROM pc_topic_memory_topic_fts
         WHERE pc_topic_memory_topic_fts MATCH :query AND scope_id = :scope_id
+          AND artifact_id NOT IN (SELECT value FROM json_each(:excluded_artifact_ids))
     )
     SELECT count(*)
     FROM scored
@@ -181,6 +185,7 @@ _SEARCH_CHUNK_FTS_SQL = """
                bm25(pc_topic_memory_chunk_fts) AS score, ({coverage}) AS coverage
         FROM pc_topic_memory_chunk_fts
         WHERE pc_topic_memory_chunk_fts MATCH :query AND scope_id = :scope_id
+          AND artifact_id NOT IN (SELECT value FROM json_each(:excluded_artifact_ids))
     ), ranked AS (
         SELECT scored.*,
                row_number() OVER (
@@ -201,6 +206,7 @@ _COUNT_CHUNK_FTS_SQL = """
                bm25(pc_topic_memory_chunk_fts) AS score, ({coverage}) AS coverage
         FROM pc_topic_memory_chunk_fts
         WHERE pc_topic_memory_chunk_fts MATCH :query AND scope_id = :scope_id
+          AND artifact_id NOT IN (SELECT value FROM json_each(:excluded_artifact_ids))
     ), ranked AS (
         SELECT scored.*,
                row_number() OVER (
@@ -219,6 +225,7 @@ _COUNT_CHUNK_FTS_ELIGIBLE_SQL = """
                bm25(pc_topic_memory_chunk_fts) AS score, ({coverage}) AS coverage
         FROM pc_topic_memory_chunk_fts
         WHERE pc_topic_memory_chunk_fts MATCH :query AND scope_id = :scope_id
+          AND artifact_id NOT IN (SELECT value FROM json_each(:excluded_artifact_ids))
     ), ranked AS (
         SELECT scored.*,
                row_number() OVER (
@@ -254,6 +261,7 @@ _TOPIC_VECTOR_SEARCH_SQL = text(
           AND rowid IN (
               SELECT vector_id FROM pc_topic_memory_vector_topics
               WHERE scope_id = :scope_id AND profile_fingerprint = :profile_fingerprint
+                AND artifact_id NOT IN (SELECT value FROM json_each(:excluded_artifact_ids))
           )
     )
     SELECT a.artifact_id, a.revision, a.title, a.summary, nearest.distance
@@ -274,6 +282,7 @@ _CHUNK_VECTOR_SEARCH_SQL = text(
           AND rowid IN (
               SELECT vector_id FROM pc_topic_memory_vector_chunks
               WHERE scope_id = :scope_id AND profile_fingerprint = :profile_fingerprint
+                AND artifact_id NOT IN (SELECT value FROM json_each(:excluded_artifact_ids))
           )
     ), ranked AS (
         SELECT a.artifact_id, a.revision, a.title, a.summary,
@@ -405,6 +414,7 @@ class SQLiteTopicMemoryFTSIndex:
             "query": query,
             "scope_id": scope_id,
             "candidate_limit": request.candidate_limit,
+            "excluded_artifact_ids": json.dumps(request.excluded_artifact_ids),
             "required_matches": required_matches,
             **{f"coverage_term_{position}": f" {term} " for position, term in enumerate(query_terms)},
         }
@@ -621,6 +631,7 @@ class SQLiteTopicMemoryVectorIndex:
             "scope_id": scope_id,
             "profile_fingerprint": self._fingerprint,
             "candidate_limit": request.candidate_limit,
+            "excluded_artifact_ids": json.dumps(request.excluded_artifact_ids),
         }
         topic_rows = (
             await connection.execute(

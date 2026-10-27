@@ -50,6 +50,7 @@ from powercontext.builtin.artifacts.topic_memory import (
 from powercontext.builtin.artifacts.topic_memory.fusion import _fuse_topic_memory_rankings
 from powercontext.builtin.persistence.artifacts import ArtifactRepository
 from powercontext.builtin.persistence.errors import InvalidRepositoryArgumentError
+from powercontext.builtin.persistence.source_lifecycle import unavailable_topic_ids
 from powercontext.builtin.persistence.supervision import database_utc_now
 from powercontext.builtin.persistence.tables import (
     ARTIFACT_HEADS_TABLE,
@@ -379,6 +380,9 @@ class TopicMemoryRepository:
             .where(
                 TOPIC_MEMORY_ACTIVE_TOPICS_TABLE.c.scope_id == scope_id,
                 TOPIC_MEMORY_ACTIVE_TOPICS_TABLE.c.family == TopicMemory.family,
+                TOPIC_MEMORY_ACTIVE_TOPICS_TABLE.c.artifact_id.not_in(
+                    await unavailable_topic_ids(connection, scope_id)
+                ),
             )
         )
         if tag_filter is not None:
@@ -485,6 +489,7 @@ class TopicMemoryRepository:
             query_vector=query_vector,
             embedding_profile=embedding_profile,
             admission=admission,
+            excluded_artifact_ids=await unavailable_topic_ids(connection, scope_id),
         )
         channels = await self.index.search(connection, scope_id, request)
         await self._check_retrieval_shape(connection)

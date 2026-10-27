@@ -142,6 +142,7 @@ class TopicMemorySearchRequest(BaseModel):
     query_vector: EmbeddingVector | None = None
     embedding_profile: EmbeddingProfile | None = None
     admission: AdmissionFloor | None = Field(default=None, exclude=True)
+    excluded_artifact_ids: tuple[str, ...] = Field(default=(), exclude=True)
 
 
 class TopicMemoryChannelHit(BaseModel):

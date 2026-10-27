@@ -246,6 +246,42 @@ reconciliation pass visits all journal Scopes in pages of at most 100, with batc
 reads. Its work therefore grows with the number of journal Scopes. Completed passes are separated by one second;
 existing worker capacity, backoff and fencing still govern execution.
 
+## Withdraw and restore dependent evidence
+
+Register an immutable dependency graph with `runtime.lifecycle.for_scope(scope_id)`. Capture Sources and create
+Memory entries and Topic Memory revisions before registering their exact references. Parents must already be
+registered, and every derived node uses either `all` or `any` support for its entire body:
+
+```python
+from powercontext.builtin.runtime.source_lifecycle import SourceLifecycleEvent
+
+lifecycle = runtime.lifecycle.for_scope(scope_id)
+await lifecycle.register_source("source-a", source_ref, revision=3)
+await lifecycle.register_memory("fact-a", citation, parents=("source-a",), policy="all")
+await lifecycle.register_topic("topic-a", artifact_ref, parents=("fact-a",), policy="any")
+active_ids = await lifecycle.apply(SourceLifecycleEvent(
+    node_id="source-a", revision=3, sequence=1, available=False, reason="Source withdrawn"
+))
+audit_reference = await lifecycle.resolve("fact-a", purpose="audit")
+```
+
+Each Source has an independent lifecycle revision and increasing event sequence. Exact replays are idempotent;
+older sequences, conflicting replays and revision mismatches fail. Restore the Source with a higher sequence and
+`available=True`. Registration immediately reflects current parent availability, including registration after a
+withdrawal. Graphs and progress are isolated by Scope and survive reopening the database.
+
+Unavailable Memory entries use native inactive state. Restoration retains their original entry version IDs.
+Topic eligibility filters lexical and vector candidates before ranking limits; its authoritative content and
+projections remain stored. Both searches and Context assembly follow these states. `generation` resolution rejects
+unavailable nodes, while `audit` returns the original reference for exact historical reading.
+
+Each registration or event joins graph updates and native Memory state changes in one database transaction. A
+failed write rolls back the whole operation; retry the same event after repairing the failure. Successful replays
+do not add Memory revisions. Each event reads the registered graph for its Scope and the current manifests of its
+controlled Memory artifacts; work grows with those graph and manifest sizes. Topic eligibility queries read only
+unavailable artifact identities through a Scope/state index. The lifecycle service assumes one writer per Scope,
+immutable registrations and no external edits to bound Memory body versions.
+
 ## Operational checks
 
 Before serving requests, verify:
