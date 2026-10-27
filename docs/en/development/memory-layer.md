@@ -216,6 +216,36 @@ an embedding model adds a `VECTOR` projection and HNSW strategy, enabling `vecto
 OceanBase FULLTEXT therefore serve the same Runtime and Server search calls; sqlite-vec and HNSW do the same for vector
 search.
 
+## Start processing by Source count
+
+With native generation workers configured, `RuntimeConfig` can enable independent count triggers:
+
+```python
+from powercontext.builtin.runtime import RuntimeConfig
+
+policy = RuntimeConfig(
+    memory_source_count_threshold=3,
+    topic_memory_source_count_threshold=5,
+    source_window_limit=1,
+)
+```
+
+Both thresholds default to `None`. Values must be positive integers; booleans, strings and floats are rejected.
+For each Scope and Family, the count is the journal head minus that processor's last successfully committed Source
+cursor. Repeated captures and receipt trust upgrades retain their original journal position. Lineage-only Sources
+count toward admission while remaining excluded from generation evidence.
+
+A count threshold or the existing time condition can accept work. Explicit Memory and Topic Memory `flush()` calls
+bypass the threshold. Memory processes one window, then evaluates the remaining count again. For example, threshold
+3 and window limit 1 consume one of three pending Sources and leave two waiting. Topic Memory finishes the windows
+of its already accepted target. Accepted work retains existing retry behavior even when its remaining count falls
+below the threshold, and committed cursors and invocation intents survive reopening the database.
+
+Count-enabled bindings discover work through metadata reconciliation, independently of processing schedules. A
+reconciliation pass visits all journal Scopes in pages of at most 100, with batched cursor reads and no Source body
+reads. Its work therefore grows with the number of journal Scopes. Completed passes are separated by one second;
+existing worker capacity, backoff and fencing still govern execution.
+
 ## Operational checks
 
 Before serving requests, verify:

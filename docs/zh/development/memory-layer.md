@@ -203,6 +203,33 @@ OceanBase profile 与 SQLite 使用相同的 index 组合方式。全文 strateg
 `VECTOR` projection 和 HNSW strategy，并启用 `vector` 与 `hybrid` mode。SQLite FTS5 与 OceanBase FULLTEXT
 服务于同一组 Runtime 和 Server search 调用，sqlite-vec 与 HNSW 也通过同一接口提供向量检索。
 
+## 按 Source 数量启动处理
+
+配置原生生成 worker 后，可以通过 `RuntimeConfig` 分别启用两个处理族的数量触发：
+
+```python
+from powercontext.builtin.runtime import RuntimeConfig
+
+policy = RuntimeConfig(
+    memory_source_count_threshold=3,
+    topic_memory_source_count_threshold=5,
+    source_window_limit=1,
+)
+```
+
+两个门槛默认均为 `None`。非空值必须是正整数，布尔值、字符串和浮点数均无效。
+每个 Scope、每个处理族独立计算 journal 末尾与最后成功提交的 Source 游标之间的条目数。
+重复 capture 和 receipt 信任升级保留原 journal 位置；只用于 lineage 的 Source 计入启动数量，但仍从生成证据中排除。
+
+数量条件与已有时间条件任一满足即可接受处理调用。显式 Memory、Topic Memory `flush()` 均绕过数量门槛。
+Memory 每次消费一窗，成功后按剩余数量重新判断。例如门槛 3、窗口上限 1 时，三个待处理 Source 只先消费一个，
+剩余两个继续等待。Topic Memory 则完成已接受目标的后续窗口。已经接受的调用沿用原有重试规则，剩余数量低于
+门槛也不会撤销；成功游标和调用意图持久化后可在数据库重开时继续使用。
+
+启用数量条件的处理族通过元数据核对发现工作，与处理时间条件独立。每次核对遍历所有有 journal 的 Scope，
+每页最多 100 个，批量读取游标，不读取 Source 正文，因此每轮工作量随 journal Scope 数量增长。
+完整核对之间间隔一秒，执行仍受已有 worker 配额、退避和 fencing 约束。
+
 ## 运行检查
 
 对外提供服务前，应确认：
