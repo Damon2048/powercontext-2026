@@ -216,6 +216,39 @@ an embedding model adds a `VECTOR` projection and HNSW strategy, enabling `vecto
 OceanBase FULLTEXT therefore serve the same Runtime and Server search calls; sqlite-vec and HNSW do the same for vector
 search.
 
+## Capture PDF page evidence
+
+`powercontext.sources.pdf_pages` reads original PDF bytes with the environment's `pypdf` package:
+
+```python
+from powercontext.sources import SourceDefinitionRegistry, project_source_for_transport
+from powercontext.sources.pdf_pages import (
+    PDF_PAGE_SOURCE_DEFINITION, PDFDocumentInput, parse_pdf_document, search_pdf_pages,
+)
+
+pages = parse_pdf_document(PDFDocumentInput(document_id="company-annual-report", content=pdf_bytes))
+registry = SourceDefinitionRegistry((PDF_PAGE_SOURCE_DEFINITION,))
+observations = tuple([
+    project_source_for_transport(registry, await registry.resolve(page)) for page in pages
+])
+# Register the definition manifest and submit observations through Runtime ingestion.
+# Process their text-evidence projections through the configured Memory pipeline.
+citations = await search_pdf_pages(runtime.memory.for_scope(scope_id), question, limit=20)
+```
+
+Parsing returns every physical page in order, including blank pages. It completes before returning a tuple; unreadable,
+corrupt or password-protected input fails with `ValueError`. Empty-password permissions are supported. Text extraction
+uses no OCR and preserves extractable text and numbers without rewriting them. Each captured Source retains its document
+ID, SHA-256 of the full original PDF, one-based physical page number and full text. Its identity includes all three
+location fields, so file revisions cannot overwrite earlier evidence. The standard text projection is the document ID,
+a newline and page text; its metadata contains only `document_id`, `document_sha256` and `page_number`.
+
+`search_pdf_pages` uses scoped Memory full-text queries, generic financial vocabulary expansion, lexical ranking and
+report heading matches. It uses neither models nor external services. Up to 24 queries return at most 160 candidates
+each; ranking uses returned text. Exact `memory.get` reads verify each returned citation has one PDF page Source, and
+repeated references to that page are deduplicated. Work depends on the candidate pool and requested page limit;
+retrieval quality requires separate corpus evaluation. Source parsing alone does not establish evidence recall.
+
 ## Use seekdb hybrid candidates
 
 With `SeekDBConfig` and a matching embedding model, Memory `hybrid` searches obtain FULLTEXT and vector candidates

@@ -203,6 +203,37 @@ OceanBase profile 与 SQLite 使用相同的 index 组合方式。全文 strateg
 `VECTOR` projection 和 HNSW strategy，并启用 `vector` 与 `hybrid` mode。SQLite FTS5 与 OceanBase FULLTEXT
 服务于同一组 Runtime 和 Server search 调用，sqlite-vec 与 HNSW 也通过同一接口提供向量检索。
 
+## 采集 PDF 页级证据
+
+`powercontext.sources.pdf_pages` 通过环境提供的 `pypdf` 读取原始 PDF 字节：
+
+```python
+from powercontext.sources import SourceDefinitionRegistry, project_source_for_transport
+from powercontext.sources.pdf_pages import (
+    PDF_PAGE_SOURCE_DEFINITION, PDFDocumentInput, parse_pdf_document, search_pdf_pages,
+)
+
+pages = parse_pdf_document(PDFDocumentInput(document_id="company-annual-report", content=pdf_bytes))
+registry = SourceDefinitionRegistry((PDF_PAGE_SOURCE_DEFINITION,))
+observations = tuple([
+    project_source_for_transport(registry, await registry.resolve(page)) for page in pages
+])
+# 注册 Definition manifest，经 Runtime ingestion 提交 observation。
+# 用配置的 Memory pipeline 处理标准 text-evidence 投影。
+citations = await search_pdf_pages(runtime.memory.for_scope(scope_id), question, limit=20)
+```
+
+解析按顺序返回所有物理页，包括空白页，完成全文校验后才返回 tuple。损坏、不可读取或需要非空密码的输入以
+`ValueError` 失败；无需用户密码的权限标记可正常读取。文本提取不做 OCR，也不改写文字及数字。每个 CAPTURED
+Source 保存文档 ID、完整原文件的 SHA-256、从 1 开始的物理页码和完整页文本。身份包含三项位置字段，修订文件
+会产生新身份，旧证据继续可读。标准文本投影为文档 ID、换行和页文本，metadata 只包含 `document_id`、
+`document_sha256`、`page_number`。
+
+`search_pdf_pages` 使用 scoped Memory 全文查询、通用金融词汇扩展、词项排序及报表标题匹配，不调用模型或
+外部服务。最多执行 24 条查询，每条返回不超过 160 个候选，并用候选正文排序。返回前通过精确 `memory.get`
+确认引用只对应一个 PDF 页级 Source，同一页的重复引用只返回一次。计算量取决于候选池和返回上限；证据召回率
+需要单独的语料评测，完整解析本身不能证明检索质量。
+
 ## 使用 seekdb 混合候选查询
 
 使用 `SeekDBConfig` 并配置匹配的 embedding model 后，Memory 的 `hybrid` 检索通过一条数据库语句取得全文和
