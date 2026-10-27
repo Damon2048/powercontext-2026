@@ -7964,6 +7964,35 @@ OPENAPI_SCHEMA: dict[str, JsonValue] = {
                         "preparation.",
                         "default": False,
                     },
+                    "evidence_selection": {
+                        "type": "boolean",
+                        "description": "Select "
+                        "query-relevant "
+                        "literal "
+                        "Memory "
+                        "fragments "
+                        "with "
+                        "exact "
+                        "character "
+                        "offsets. "
+                        "Uses "
+                        "the "
+                        "JSON "
+                        "context "
+                        "envelope "
+                        "and "
+                        "only "
+                        "Memory "
+                        "candidates, "
+                        "including "
+                        "when "
+                        "assembly "
+                        "or "
+                        "include_code "
+                        "is "
+                        "supplied.",
+                        "default": False,
+                    },
                     "assembly": {"$ref": "#/components/schemas/ContextAssembly"},
                 },
                 "additionalProperties": False,

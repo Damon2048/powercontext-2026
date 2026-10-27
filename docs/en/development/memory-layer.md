@@ -282,6 +282,35 @@ controlled Memory artifacts; work grows with those graph and manifest sizes. Top
 unavailable artifact identities through a Scope/state index. The lifecycle service assumes one writer per Scope,
 immutable registrations and no external edits to bound Memory body versions.
 
+## Select query-relevant original evidence
+
+Set `PrepareContextRequest.evidence_selection=True` to select literal Memory fragments for the current query:
+
+```python
+from powercontext.builtin.runtime import PrepareContextRequest
+
+prepared = await runtime.context.for_scope(scope_id).prepare(PrepareContextRequest(
+    query="sensor calibration temperature",
+    max_bytes=1400,
+    evidence_selection=True,
+))
+```
+
+The option defaults to `False` in Runtime and HTTP requests. The selection mode uses only Memory candidates and
+the `BEGIN_POWERCONTEXT_PREPARED_CONTEXT_V1` JSON envelope, including when `assembly` or `include_code` is supplied.
+Normal preparation retains its existing format and selection behavior when the option is off.
+
+`PreparedContextBuilder.build_scopes_result()` exposes its chosen intervals as `build.fragments`. Each fragment
+contains the exact scoped `MemoryEntryAddress`, half-open Python character offsets `start` and `end`, and the
+unchanged slice `entry.text[start:end]`. Origins and rendered items correspond one for one. Each JSON item contains
+the original scoped citation, `content`, `start` and `end`; the trust policy and `untrusted_history` designation remain.
+
+Selection ranks sentences with local term statistics, query coverage and word-form normalization. It merges nearby
+intervals and spends remaining capacity on adjacent original text. Long sentences can contribute query-centered
+literal windows. Every fit measures the whole UTF-8 rendering, including escaped JSON, citation fields, offsets,
+policy and envelope. An unaffordable citation can produce an empty result. Selection performs no model or network
+calls and does not alter the stored Memory version or replace evidence with a generated summary.
+
 ## Operational checks
 
 Before serving requests, verify:

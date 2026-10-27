@@ -3958,6 +3958,12 @@ class PrepareContextRequest(BaseModel):
         StrictBool,
         Field(description="Opt into current-Scope native code evidence. No index is built during preparation."),
     ] = False
+    evidence_selection: Annotated[
+        StrictBool,
+        Field(
+            description="Select query-relevant literal Memory fragments with exact character offsets. Uses the JSON context envelope and only Memory candidates, including when assembly or include_code is supplied."
+        ),
+    ] = False
     assembly: ContextAssembly | None = None
 
 

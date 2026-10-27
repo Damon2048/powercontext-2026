@@ -261,6 +261,34 @@ audit_reference = await lifecycle.resolve("fact-a", purpose="audit")
 这些图和 manifest 的大小增长。Topic 资格查询通过 Scope/状态索引只读取不可用 Artifact 身份。
 服务要求每个 Scope 单写者、注册后不改图，绑定期间不外部改写 Memory 正文版本。
 
+## 按查询选择原文证据
+
+设置 `PrepareContextRequest.evidence_selection=True`，为本轮查询选择 Memory 原文片段：
+
+```python
+from powercontext.builtin.runtime import PrepareContextRequest
+
+prepared = await runtime.context.for_scope(scope_id).prepare(PrepareContextRequest(
+    query="传感器校准温度",
+    max_bytes=1400,
+    evidence_selection=True,
+))
+```
+
+Runtime 和 HTTP 请求中的该选项默认均为 `False`。开启后只使用 Memory 候选，并采用
+`BEGIN_POWERCONTEXT_PREPARED_CONTEXT_V1` JSON envelope，即使同时提供 `assembly` 或 `include_code` 也如此。
+关闭时保留普通 prepare 原有的格式和选择行为。
+
+`PreparedContextBuilder.build_scopes_result()` 通过 `build.fragments` 返回选中的区间。每个片段包含精确的
+带 Scope `MemoryEntryAddress`、半开 Python 字符坐标 `start`/`end`，以及原样的 `entry.text[start:end]`。
+origins、片段和输出项逐一对应。每个 JSON 项包含原始带 Scope citation、`content`、`start` 和 `end`，
+既有 trust policy 和 `untrusted_history` 标记保留。
+
+选择使用局部词项统计、查询覆盖和词形归一化给句子排序，合并邻近区间，再用剩余空间补充相邻原文。
+长句可以贡献围绕查询词的原文窗口。每次装包都测量完整 UTF-8 输出，包括 JSON 转义、引用、坐标、策略和
+envelope；连引用都无法装入时可返回空结果。选择过程不调用模型或网络，不改变持久化 Memory 版本，也不用生成摘要
+替换原文证据。
+
 ## 运行检查
 
 对外提供服务前，应确认：
