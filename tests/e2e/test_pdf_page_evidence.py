@@ -176,3 +176,49 @@ def test_queries_distinct_pages_and_exact_citations_survive_restarts(tmp_path: P
                 }
 
     asyncio.run(scenario())
+
+
+def test_large_report_retains_late_evidence(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        # More than a candidate window of repeated boilerplate must not exclude the
+        # actual evidence before reranking. The section begins late on its physical page.
+        boilerplate = "Cobalt 2025 legal proceedings litigation lawsuit antitrust " * 12
+        noise = "Internal procedural appendix about contracts, storage and administrative details. " * 90
+        target = (
+            noise
+            + "\nItem 3. Legal Proceedings.\nAn antitrust lawsuit was settled in 2025 without admitting liability."
+        )
+        raw = document(*(f"Exhibit {index}\n{boilerplate}" for index in range(180)), target)
+        pages = parse_pdf_document(PDFDocumentInput(document_id="COBALT_GROUP_2025_10K", content=raw))
+        registry = SourceDefinitionRegistry((PDF_PAGE_SOURCE_DEFINITION,))
+        observations = tuple([project_source_for_transport(registry, await registry.resolve(page)) for page in pages])
+        expected = observations[-1].name
+        config = BuiltinConfig(database=SQLiteConfig(url=f"sqlite+aiosqlite:///{tmp_path / 'large-pdf.db'}"))
+        async with open_builtin_runtime(config, candidate_pipeline=_Pages()) as runtime:
+            assert runtime.scopes is not None
+            scope = await runtime.scopes.create(
+                ScopeDraft(title="Large report", summary="Whole pages", idempotency_key="large")
+            )
+            await runtime.ingestion.register(manifest_for_definition(PDF_PAGE_SOURCE_DEFINITION))
+            for observation in observations:
+                await runtime.ingestion.submit(
+                    SubmitSourceObservation(scope_id=scope.scope_id, observation=observation)
+                )
+            memory = runtime.memory.for_scope(scope.scope_id)
+            for _ in range(len(observations) + 1):
+                if not (await memory.flush()).processed:
+                    break
+            assert not (await memory.flush()).processed
+        async with open_builtin_runtime(config) as runtime:
+            memory = runtime.memory.for_scope(scope.scope_id)
+            for limit in (1, 20):
+                citations = await search_pdf_pages(
+                    memory, "What happened in the Cobalt Group FY2025 antitrust lawsuit?", limit
+                )
+                assert 0 < len(citations) <= limit
+                records = [await memory.get(GetMemoryEntryRequest(citation=citation)) for citation in citations]
+                assert expected in {record.entry.sources[0].source_id for record in records}
+                assert len({record.entry.sources[0].source_id for record in records}) == len(records)
+            assert await search_pdf_pages(memory, "Cobalt Group 2025 quuxunmatched") == ()
+
+    asyncio.run(scenario())

@@ -20,6 +20,7 @@ import math
 import re
 import unicodedata
 from collections import Counter
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from powercontext.builtin.artifacts.memory import MemoryCitation, MemoryHit
@@ -27,6 +28,7 @@ from powercontext.builtin.runtime.models import GetMemoryEntryRequest, SearchMem
 
 if TYPE_CHECKING:
     from powercontext.builtin.runtime.application import ScopedMemoryApplication
+    from powercontext.builtin.runtime.models import MemoryEntriesPage, MemoryEntryRecord
 
 _WORD = re.compile(r"[^\W_]+", re.UNICODE)
 _STOP = frozenset([
@@ -146,6 +148,11 @@ _STOP = frozenset([
     "please",
     "following",
     "total",
+    "ongoing",
+    "include",
+    "including",
+    "within",
+    "based",
 ])
 # Financial vocabulary, independent of any company, question, document or evidence label.
 _CONCEPTS = (
@@ -183,21 +190,23 @@ _CONCEPTS = (
 _STATEMENTS = (
     (
         {"legal", "litigat", "lawsuit", "battle", "proceed"},
-        re.compile(r"\b(?:legal proceedings|litigation and contingencies)\b"),
+        re.compile(r"\b(?:legal proceedings|legal matters|litigation and contingencies)\b"),
     ),
     (
         {"geograph", "countr", "international", "region", "market"},
         re.compile(
-            r"\b(?:business overview|our (?:operations|divisions)|geographic(?:al)? (?:information|areas|segments)|international operations)\b"
+            r"\b(?:business overview|our (?:operations|divisions)|company overview|geographic(?:al)? (?:information|areas|segments)|international operations)\b"
         ),
     ),
     (
         {"income", "profit", "earning", "margin", "revenue", "sale", "ebitda", "restructur"},
-        re.compile(r"\b(?:consolidated )?(?:statements? of (?:income|earnings|operations)|income statements?)\b"),
+        re.compile(
+            r"\b(?:consolidated )?(?:statements? of (?:consolidated )?(?:income|earnings|operations)|income statements?)\b"
+        ),
     ),
     (
         {"cash", "capex", "ebitda", "depreciat", "amortiz"},
-        re.compile(r"\b(?:consolidated )?(?:statements? of cash flows|cash flow statements?)\b"),
+        re.compile(r"\b(?:consolidated )?(?:statements? of (?:consolidated )?cash flows|cash flow statements?)\b"),
     ),
     (
         {"asset", "liabil", "equity", "balance", "debt", "ratio", "working"},
@@ -213,9 +222,28 @@ def _terms(value: str) -> tuple[str, ...]:
 
 
 def _stem(term: str) -> str:
-    for suffix in ("ation", "ments", "ment", "ies", "ing", "es", "s"):
+    # Inflections are query/ranking normalization only; never rewrite page text.
+    aliases = {
+        "geographies": "geograph",
+        "geography": "geograph",
+        "geographical": "geograph",
+        "geographic": "geograph",
+        "countries": "country",
+        "revenues": "revenue",
+        "operations": "operat",
+        "operating": "operat",
+        "operates": "operat",
+        "earnings": "earning",
+        "expenses": "expense",
+        "liabilities": "liability",
+    }
+    if term in aliases:
+        return aliases[term]
+    if term.endswith("s") and not term.endswith(("ss", "us")) and len(term) > 4:
+        term = term[:-1]
+    for suffix in ("ation", "ment", "ing", "ed"):
         if len(term) > len(suffix) + 3 and term.endswith(suffix):
-            return term[: -len(suffix)] + ("y" if suffix == "ies" else "")
+            return term[: -len(suffix)]
     return term
 
 
@@ -238,38 +266,111 @@ def _queries(question: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
 
 
 def _company_matches(document_id: str, question: str) -> bool:
-    label = re.sub(r"(?:19|20)\d{2}|10[kq]|20f|annual|report", "", document_id.casefold())
-    label = "".join(character for character in label if character.isalnum())
-    question = "".join(character for character in question.casefold() if character.isalnum())
-    return len(label) > 2 and label in question
+    label = re.sub(r"(?:19|20)\d{2}|10[ _-]?[kq]|20[ _-]?f", " ", document_id.casefold())
+    words = tuple(
+        term
+        for term in _terms(label)
+        if term
+        not in {
+            "annual",
+            "report",
+            "inc",
+            "incorporated",
+            "corp",
+            "corporation",
+            "plc",
+            "company",
+            "ltd",
+            "limited",
+            "form",
+        }
+    )
+    normalized = "".join(words)
+    query = "".join(_terms(question))
+    return bool(normalized) and (normalized in _terms(question) if len(normalized) < 4 else normalized in query)
 
 
-def _ranking(hits: tuple[MemoryHit, ...], question: str, phrases: tuple[str, ...]) -> tuple[MemoryHit, ...]:
+@dataclass(frozen=True)
+class _PageScore:
+    hit: MemoryHit
+    score: float
+    facets: tuple[float, ...]
+
+
+_REGION = re.compile(
+    r"\b(?:north america|south america|latin america|europe|asia|africa|middle east|"
+    r"australia|pacific|united states|canada|china|india)\b"
+)
+
+
+def _is_contents_page(body: str) -> bool:
+    # Running "Table of Contents" links and several inline Item references are
+    # common on real content pages. Navigation entries need a trailing page number.
+    entries = re.findall(
+        r"(?im)^\s*(?:item\s+\d|(?:consolidated\s+)?(?:statement|balance))"
+        r"[^\n]{2,160}\s\d{1,4}\s*$",
+        body,
+    )
+    return len(entries) >= 5
+
+
+def _heading_scores(body: str, headings: tuple[re.Pattern[str], ...], toc: bool) -> tuple[float, ...]:
+    if toc:
+        return (0.0,) * len(headings)
+    lines = [" ".join(_terms(line)) for line in body.splitlines() if 0 < len(line.strip()) <= 110]
+    # Distinguish a section heading from a passing cross-reference. Preserve line
+    # boundaries for this decision, rather than searching a flattened whole page.
+    lines = [line for line in lines if not re.search(r"\b(?:see|refer|discussed|included)\b", line)]
+    normalized = " ".join(_terms(body))
+    return tuple(
+        12.0 if any(pattern.search(line) for line in lines) else 0.5 if pattern.search(normalized) else 0.0
+        for pattern in headings
+    )
+
+
+def _geographic_score(body: str) -> float:
+    regions = len(set(_REGION.findall(body)))
+    score = min(regions, 7) * 0.8
+    if regions >= 2 and re.search(r"\b(?:our (?:operations|divisions)|reportable segments|company overview)\b", body):
+        score += 5.0
+    return score
+
+
+def _rank_pages(hits: tuple[MemoryHit, ...], question: str, phrases: tuple[str, ...]) -> tuple[MemoryHit, ...]:
     if not hits:
         return ()
     documents = [hit.text.partition("\n") for hit in hits]
     bodies = [body if separator else label for label, separator, body in documents]
-    counts = [Counter(_stem(term) for term in _terms(body)) for body in bodies]
+    tokens = [_terms(body) for body in bodies]
+    counts = [Counter(_stem(term) for term in terms) for terms in tokens]
     lengths = [sum(count.values()) for count in counts]
     average = sum(lengths) / len(lengths) or 1
-    wanted = {_stem(term): 1.0 for term in _terms(question) if term not in _STOP and len(term) > 1}
+    query_terms = _terms(question)
+    companies = {term for label, _, _ in documents if _company_matches(label, question) for term in _terms(label)}
+    wanted = {
+        _stem(term): 1.0
+        for term in query_terms
+        if term not in _STOP and term not in companies and not term.isdigit() and len(term) > 1
+    }
+    original = set(wanted)
     for phrase in phrases:
         for term in _terms(phrase):
-            wanted.setdefault(_stem(term), 0.45)
+            wanted.setdefault(_stem(term), 0.35)
     frequencies = Counter(term for count in counts for term in count)
-    years = re.findall(r"(?:19|20)\d{2}", question)
-    company_found = any(_company_matches(label, question) for label, _, _ in documents)
-    query_terms = _terms(question)
+    years = set(re.findall(r"(?:19|20)\d{2}", question))
     headings = tuple(
         pattern
         for triggers, pattern in _STATEMENTS
         if any(any(term.startswith(trigger) for trigger in triggers) for term in query_terms)
     )
-
-    def score(index: int) -> tuple[float, str, str, str]:
+    geography = any(term.startswith(("geograph", "countr", "region")) for term in query_terms)
+    scores = []
+    for index, hit in enumerate(hits):
         count = counts[index]
         normalization = 1.2 * (0.4 + 0.6 * lengths[index] / average)
-        value = sum(
+        # Corpus statistics exclude the repeated document label and years: every
+        # page of an annual report carries these, so they are not evidence terms.
+        lexical = sum(
             weight
             * math.log1p((len(hits) - frequencies[term] + 0.5) / (frequencies[term] + 0.5))
             * (2.2 * count[term])
@@ -277,23 +378,53 @@ def _ranking(hits: tuple[MemoryHit, ...], question: str, phrases: tuple[str, ...
             for term, weight in sorted(wanted.items())
             if count[term]
         )
-        normalized_body = " ".join(_terms(bodies[index]))
-        value += sum(1.5 for phrase in phrases if phrase in normalized_body)
-        value += sum(4.0 for heading in headings if heading.search(normalized_body[:1200]))
-        label = documents[index][0]
-        if company_found and not _company_matches(label, question):
-            value *= 0.05
-        if years:
-            value *= 1.25 if years[0] in normalized_body else 0.8
-            label_years = re.findall(r"(?:19|20)\d{2}", label)
-            if label_years and label_years[0] != years[0]:
-                value *= 0.7
-        # Native fusion rank contributes only a small, stable tie-breaking prior.
-        value += 0.1 / (index + 1)
-        hit = hits[index]
-        return -value, hit.memory_ref.artifact_id, hit.entry_id, hit.entry_version_id
+        normalized_body = " ".join(tokens[index])
+        # Evaluate passage-local coverage so a short evidence paragraph is not
+        # buried by a long page repeating disconnected keywords.
+        words = tuple(_stem(term) for term in tokens[index])
+        passage = max(
+            (len(original.intersection(words[start : start + 100])) for start in range(0, len(words), 50)), default=0
+        )
+        value = lexical + 0.6 * passage
+        value += sum(1.2 for phrase in phrases if phrase in normalized_body)
+        # Headings can occur after another section on the same physical page.
+        # A table of contents mentions many headings but provides no evidence.
+        toc = _is_contents_page(bodies[index])
+        facets = _heading_scores(bodies[index], headings, toc)
+        value += max(facets, default=0.0)
+        value += _geographic_score(normalized_body) if geography else 0.0
+        if toc:
+            value *= 0.25
+        if years and years.intersection(tokens[index]):
+            value *= 1.1
+        # No lexical or expanded evidence means the page cannot answer this query.
+        if not lexical and not any(facets):
+            continue
+        scores.append(_PageScore(hit, value, facets))
+    scores.sort(
+        key=lambda item: (-item.score, item.hit.memory_ref.artifact_id, item.hit.entry_id, item.hit.entry_version_id)
+    )
+    # Preserve supporting statements for multi-part calculations rather than
+    # letting one repeated component monopolize every returned slot.
+    anchors = []
+    for facet in range(len(headings)):
+        supported = sorted(
+            (item for item in scores if item.facets[facet] >= 10),
+            key=lambda item: (-item.facets[facet], -item.score, item.hit.entry_id),
+        )
+        anchors.extend(supported[:2])
+    ordered = anchors + scores
+    unique = {}
+    for item in ordered:
+        hit = item.hit
+        unique.setdefault(
+            (hit.memory_ref.artifact_id, hit.memory_ref.revision, hit.entry_id, hit.entry_version_id), hit
+        )
+    return tuple(unique.values())
 
-    return tuple(hits[index] for index in sorted(range(len(hits)), key=score))
+
+def _citation_key(citation: MemoryCitation) -> tuple[str, int, str, str]:
+    return (citation.memory_ref.artifact_id, citation.memory_ref.revision, citation.entry_id, citation.entry_version_id)
 
 
 async def search_pdf_pages(
@@ -301,26 +432,31 @@ async def search_pdf_pages(
     question: str,
     limit: int = 10,
 ) -> tuple[MemoryCitation, ...]:
-    """Retrieve distinct captured PDF pages using only scoped public Memory APIs.
+    """Search the current scoped PDF pages and verify exact, distinct citations.
 
-    Candidate work is bounded by 24 lexical requests, each returning at most
-    160 entries. Ranking reads returned text, and citations are verified through
-    ``memory.get``; no private storage, model or process-global cache is used.
+    Discover document labels and the complete candidate budget through public
+    ``memory.list``. Each document is then retrieved through ``memory.search``.
+    This costs a scope inventory read and one search per selected document, plus
+    at most 24 fallback lexical queries and exact reads of returned citations.
+    There is no fixed top-k cutoff before page ranking and no process cache.
     """
     if type(limit) is not int or limit < 1:
         raise ValueError("PDF search limit must be a positive integer")  # noqa: TRY003
     if not isinstance(question, str) or not question.strip():
         raise ValueError("PDF search question must not be empty or blank")  # noqa: TRY003
+    inventory = await memory.list()
+    pages = {
+        _citation_key(record.citation): record
+        for record in inventory.entries
+        if len(record.entry.sources) == 1 and record.entry.sources[0].source_type == "pdf-page"
+    }
+    if not pages:
+        return ()
     queries, phrases = _queries(question)
-    candidates: dict[tuple[str, int, str, str], MemoryHit] = {}
-    for query in queries:
-        result = await memory.search(SearchMemoryRequest(query=query, mode="fts", limit=min(160, max(80, limit * 6))))
-        for hit in result.hits:
-            identity = (hit.memory_ref.artifact_id, hit.memory_ref.revision, hit.entry_id, hit.entry_version_id)
-            candidates.setdefault(identity, hit)
+    candidates = await _document_candidates(memory, inventory, pages, question, queries)
     citations = []
     seen_pages: set[str] = set()
-    for hit in _ranking(tuple(candidates.values()), question, phrases):
+    for hit in _rank_pages(candidates, question, phrases):
         citation = MemoryCitation(
             memory_ref=hit.memory_ref, entry_id=hit.entry_id, entry_version_id=hit.entry_version_id
         )
@@ -328,10 +464,37 @@ async def search_pdf_pages(
         if len(entry.sources) != 1 or entry.sources[0].source_type != "pdf-page":
             continue
         page_id = entry.sources[0].source_id
-        if page_id in seen_pages:
-            continue
-        seen_pages.add(page_id)
-        citations.append(citation)
+        if page_id not in seen_pages:
+            seen_pages.add(page_id)
+            citations.append(citation)
         if len(citations) == limit:
             break
     return tuple(citations)
+
+
+async def _document_candidates(
+    memory: ScopedMemoryApplication,
+    inventory: MemoryEntriesPage,
+    pages: dict[tuple[str, int, str, str], MemoryEntryRecord],
+    question: str,
+    queries: tuple[str, ...],
+) -> tuple[MemoryHit, ...]:
+    labels = tuple(sorted({record.entry.text.partition("\n")[0] for record in pages.values()}))
+    matching = tuple(label for label in labels if _company_matches(label, question))
+    selected = set(matching or labels)
+    # The Source text projection includes its document label on every page.
+    # Searching that label with the full scope budget avoids missing pages just
+    # because several reports share a keyword or hundreds of exhibits repeat it.
+    candidates: dict[tuple[str, int, str, str], MemoryHit] = {}
+    for query in (*sorted(selected), *queries):
+        result = await memory.search(SearchMemoryRequest(query=query, mode="fts", limit=len(inventory.entries)))
+        for hit in result.hits:
+            citation = MemoryCitation(
+                memory_ref=hit.memory_ref, entry_id=hit.entry_id, entry_version_id=hit.entry_version_id
+            )
+            record = pages.get(_citation_key(citation))
+            if record is not None and record.entry.text.partition("\n")[0] in selected:
+                candidates.setdefault(_citation_key(citation), hit)
+        if len(candidates) == sum(record.entry.text.partition("\n")[0] in selected for record in pages.values()):
+            break
+    return tuple(candidates.values())

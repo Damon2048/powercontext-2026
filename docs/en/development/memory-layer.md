@@ -243,11 +243,18 @@ ID, SHA-256 of the full original PDF, one-based physical page number and full te
 location fields, so file revisions cannot overwrite earlier evidence. The standard text projection is the document ID,
 a newline and page text; its metadata contains only `document_id`, `document_sha256` and `page_number`.
 
-`search_pdf_pages` uses scoped Memory full-text queries, generic financial vocabulary expansion, lexical ranking and
-report heading matches. It uses neither models nor external services. Up to 24 queries return at most 160 candidates
-each; ranking uses returned text. Exact `memory.get` reads verify each returned citation has one PDF page Source, and
-repeated references to that page are deduplicated. Work depends on the candidate pool and requested page limit;
-retrieval quality requires separate corpus evaluation. Source parsing alone does not establish evidence recall.
+`search_pdf_pages` discovers active PDF document labels through public scoped `memory.list`, then retrieves pages
+through `memory.search`. If the question identifies a company in those labels, its reports form the search pool.
+The candidate limit covers the current scope inventory, so an evidence page cannot disappear behind a fixed top-k
+window of similar exhibits. One inventory read and up to one search per selected report are required; at most 24
+fallback lexical queries handle labels that do not retrieve all pages. This reads and ranks whole reports on each
+request, with work and memory proportional to the scoped inventory; it maintains no shared or process-local cache.
+
+Ranking combines original question terms, generic financial vocabulary, passage-local coverage and section headings.
+Repeated document names and years do not count as topical evidence. Line boundaries distinguish headings from passing
+references, and multi-statement questions retain supporting statement candidates. Exact `memory.get` reads verify
+returned citations; repeated Sources are deduplicated. It uses neither models nor external services. Corpus quality
+requires separate evaluation; valid, nonempty citations alone do not establish evidence recall.
 
 ## Use seekdb hybrid candidates
 
