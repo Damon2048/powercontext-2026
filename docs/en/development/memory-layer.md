@@ -244,17 +244,35 @@ location fields, so file revisions cannot overwrite earlier evidence. The standa
 a newline and page text; its metadata contains only `document_id`, `document_sha256` and `page_number`.
 
 `search_pdf_pages` discovers active PDF document labels through public scoped `memory.list`, then retrieves pages
-through `memory.search`. If the question identifies a company in those labels, its reports form the search pool.
-The candidate limit covers the current scope inventory, so an evidence page cannot disappear behind a fixed top-k
-window of similar exhibits. One inventory read and up to one search per selected report are required; at most 24
-fallback lexical queries handle labels that do not retrieve all pages. This reads and ranks whole reports on each
-request, with work and memory proportional to the scoped inventory; it maintains no shared or process-local cache.
+through `memory.search`. Company names and report years adjust relevance without excluding unmatched document labels.
+The candidate limit covers the scope inventory. Each request reads that inventory and issues up to one search per report,
+plus at most 24 fallback lexical queries if labels do not retrieve every page. Memory's lexical admission still applies:
+a complete candidate budget does not guarantee complete recall. There is no shared or process-local cache.
 
-Ranking combines original question terms, generic financial vocabulary, passage-local coverage and section headings.
-Repeated document names and years do not count as topical evidence. Line boundaries distinguish headings from passing
-references, and multi-statement questions retain supporting statement candidates. Exact `memory.get` reads verify
-returned citations; repeated Sources are deduplicated. It uses neither models nor external services. Corpus quality
-requires separate evaluation; valid, nonempty citations alone do not establish evidence recall.
+Multiple Memory entries citing the same page are collapsed before corpus statistics and ranking. Ranking combines surface
+and stemmed terms, local passages, financial phrases and bounded heading scores. D&A, P&L and capex are expanded before
+tokenization; accounting qualifiers such as unadjusted are retained. Repeated passage terms count once, and normalization
+does not amplify near-zero IDF boilerplate. Company names and years are separate signals, not topical evidence. Headings
+never receive unconditional priority.
+
+The final page set balances relevance, additional financial metric coverage and textual redundancy. Exact `memory.get`
+reads verify returned citations. Work and memory grow with candidate text size. Selecting K pages compares candidates
+against previously selected term sets, with at most O(N K²) similarity comparisons for N candidate pages. No model or
+external service is used. Valid, nonempty citations alone do not establish evidence recall.
+
+From the repository root, an environment with the competition dependencies can generate a local diagnostic report:
+
+```bash
+PYTHONPATH=src competition/.venv/bin/python scripts/diagnose_pdf_retrieval.py \
+  competition/challenges/source-03-pdf-retrieval/workload/public/cases.json \
+  --output /tmp/pdf-audit.json
+```
+
+The diagnostic reads only document IDs, original PDF paths and questions, not answers or evidence labels. It ingests pages
+into temporary SQLite storage and reopens it before retrieval. The report records per-page token counts, parsing and search
+times, physical page locations, digests and exact citations, and checks the retrieved text. Temporary storage is removed;
+the JSON report remains. Official token coverage, F1 and Recall@20 require independent reference evidence and are not
+computed or inferred from citation counts.
 
 ## Use seekdb hybrid candidates
 

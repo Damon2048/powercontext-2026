@@ -125,7 +125,6 @@ _STOP = frozenset([
     "directly",
     "explicitly",
     "outlined",
-    "unadjusted",
     "quantity",
     "amount",
     "reported",
@@ -147,7 +146,6 @@ _STOP = frozenset([
     "important",
     "please",
     "following",
-    "total",
     "ongoing",
     "include",
     "including",
@@ -218,6 +216,10 @@ _STATEMENTS = (
 def _terms(value: str) -> tuple[str, ...]:
     value = unicodedata.normalize("NFKC", value).casefold()
     value = re.sub(r"\bfy\s*(\d{4})\b", r"\1", value)
+    # Expand before tokenization; punctuation otherwise destroys these concepts.
+    value = re.sub(r"\bd\s*&\s*a\b", "depreciation and amortization", value)
+    value = re.sub(r"\bp\s*&\s*l\b", "income statement", value)
+    value = re.sub(r"\bcapex\b", "capital expenditures", value)
     return tuple(_WORD.findall(value))
 
 
@@ -294,7 +296,27 @@ def _company_matches(document_id: str, question: str) -> bool:
 class _PageScore:
     hit: MemoryHit
     score: float
-    facets: tuple[float, ...]
+    facets: frozenset[int]
+    terms: frozenset[str]
+
+
+# Independently useful evidence requirements, not document- or question-specific rules.
+_METRICS = (
+    ("operating income", "operating profit"),
+    ("net income", "net earnings", "net profit"),
+    ("depreciation", "amortization"),
+    ("capital expenditures", "capital expenditure", "purchases of property", "additions to property"),
+    ("revenue", "revenues", "net sales", "turnover"),
+    ("income tax", "income taxes", "effective tax rate"),
+    ("working capital", "current assets", "current liabilities"),
+    ("inventory", "inventories"),
+    ("dividend", "dividends"),
+    ("repurchase", "repurchases", "buyback"),
+    ("pension", "retirement"),
+    ("debt", "borrowings"),
+    ("lease", "leases"),
+    ("restructuring", "reorganization"),
+)
 
 
 _REGION = re.compile(
@@ -336,27 +358,52 @@ def _geographic_score(body: str) -> float:
     return score
 
 
-def _rank_pages(hits: tuple[MemoryHit, ...], question: str, phrases: tuple[str, ...]) -> tuple[MemoryHit, ...]:
+def _bm25(
+    counts: Counter[str], weights: dict[str, float], frequencies: Counter[str], size: int, average: float
+) -> float:
+    normalization = 1.2 * (0.4 + 0.6 * counts.total() / max(average, 1))
+    return sum(
+        weight
+        * math.log1p((size - frequencies[term] + 0.5) / (frequencies[term] + 0.5))
+        * 2.2
+        * counts[term]
+        / (counts[term] + normalization)
+        for term, weight in weights.items()
+        if counts[term]
+    )
+
+
+def _has_phrase(words: tuple[str, ...], phrase: str) -> bool:
+    needle = " ".join(_stem(term) for term in _terms(phrase))
+    return f" {needle} " in f" {' '.join(words)} "
+
+
+def _rank_pages(
+    hits: tuple[MemoryHit, ...], question: str, phrases: tuple[str, ...], limit: int
+) -> tuple[MemoryHit, ...]:
     if not hits:
         return ()
     documents = [hit.text.partition("\n") for hit in hits]
-    bodies = [body if separator else label for label, separator, body in documents]
+    bodies = [body if separator else "" for _label, separator, body in documents]
     tokens = [_terms(body) for body in bodies]
-    counts = [Counter(_stem(term) for term in terms) for terms in tokens]
-    lengths = [sum(count.values()) for count in counts]
-    average = sum(lengths) / len(lengths) or 1
+    words = [tuple(_stem(term) for term in terms) for terms in tokens]
+    counts = [Counter(terms) for terms in words]
+    raw_counts = [Counter(terms) for terms in tokens]
+    average = sum(count.total() for count in counts) / len(counts)
     query_terms = _terms(question)
     companies = {term for label, _, _ in documents if _company_matches(label, question) for term in _terms(label)}
-    wanted = {
-        _stem(term): 1.0
+    original = {
+        term: 1.0
         for term in query_terms
         if term not in _STOP and term not in companies and not term.isdigit() and len(term) > 1
     }
-    original = set(wanted)
+    wanted = {_stem(term): weight for term, weight in original.items()}
     for phrase in phrases:
         for term in _terms(phrase):
-            wanted.setdefault(_stem(term), 0.35)
+            if term not in _STOP:
+                wanted.setdefault(_stem(term), 0.25)
     frequencies = Counter(term for count in counts for term in count)
+    raw_frequencies = Counter(term for count in raw_counts for term in count)
     years = set(re.findall(r"(?:19|20)\d{2}", question))
     headings = tuple(
         pattern
@@ -364,63 +411,82 @@ def _rank_pages(hits: tuple[MemoryHit, ...], question: str, phrases: tuple[str, 
         if any(any(term.startswith(trigger) for trigger in triggers) for term in query_terms)
     )
     geography = any(term.startswith(("geograph", "countr", "region")) for term in query_terms)
+    question_words = tuple(_stem(term) for term in query_terms)
+    metrics = tuple(group for group in _METRICS if any(_has_phrase(question_words, phrase) for phrase in group))
+    channels = []
+    facets = []
+    for index, body in enumerate(bodies):
+        lexical = _bm25(counts[index], wanted, frequencies, len(hits), average)
+        exact = _bm25(raw_counts[index], original, raw_frequencies, len(hits), average)
+        # Sliding passages preserve short evidence in a long physical page. Their
+        # statistics use the same page corpus, so scores remain comparable.
+        passage = max(
+            (
+                _bm25(Counter(set(words[index][start : start + 100])), wanted, frequencies, len(hits), 100)
+                for start in range(0, len(words[index]), 50)
+            ),
+            default=0.0,
+        )
+        toc = _is_contents_page(body)
+        title = max(_heading_scores(body, headings, toc), default=0.0) / 12
+        title += _geographic_score(" ".join(tokens[index])) / 12 if geography else 0
+        phrase_score = sum(_has_phrase(words[index], phrase) for phrase in phrases)
+        channels.append((lexical, exact, passage, phrase_score, min(title, 1.0)))
+        facets.append(
+            frozenset(
+                i for i, group in enumerate(metrics) if any(_has_phrase(words[index], phrase) for phrase in group)
+            )
+        )
+    # Ubiquitous boilerplate has near-zero IDF. Do not magnify that weak
+    # evidence to a full-strength channel merely because it is the maximum.
+    maxima = [max(1.0, max(channel[i] for channel in channels)) for i in range(5)]
     scores = []
     for index, hit in enumerate(hits):
-        count = counts[index]
-        normalization = 1.2 * (0.4 + 0.6 * lengths[index] / average)
-        # Corpus statistics exclude the repeated document label and years: every
-        # page of an annual report carries these, so they are not evidence terms.
-        lexical = sum(
-            weight
-            * math.log1p((len(hits) - frequencies[term] + 0.5) / (frequencies[term] + 0.5))
-            * (2.2 * count[term])
-            / (count[term] + normalization)
-            for term, weight in sorted(wanted.items())
-            if count[term]
-        )
-        normalized_body = " ".join(tokens[index])
-        # Evaluate passage-local coverage so a short evidence paragraph is not
-        # buried by a long page repeating disconnected keywords.
-        words = tuple(_stem(term) for term in tokens[index])
-        passage = max(
-            (len(original.intersection(words[start : start + 100])) for start in range(0, len(words), 50)), default=0
-        )
-        value = lexical + 0.6 * passage
-        value += sum(1.2 for phrase in phrases if phrase in normalized_body)
-        # Headings can occur after another section on the same physical page.
-        # A table of contents mentions many headings but provides no evidence.
-        toc = _is_contents_page(bodies[index])
-        facets = _heading_scores(bodies[index], headings, toc)
-        value += max(facets, default=0.0)
-        value += _geographic_score(normalized_body) if geography else 0.0
-        if toc:
-            value *= 0.25
-        if years and years.intersection(tokens[index]):
-            value *= 1.1
-        # No lexical or expanded evidence means the page cannot answer this query.
-        if not lexical and not any(facets):
+        channel = channels[index]
+        if not channel[0] and not channel[4]:
             continue
-        scores.append(_PageScore(hit, value, facets))
-    scores.sort(
-        key=lambda item: (-item.score, item.hit.memory_ref.artifact_id, item.hit.entry_id, item.hit.entry_version_id)
-    )
-    # Preserve supporting statements for multi-part calculations rather than
-    # letting one repeated component monopolize every returned slot.
-    anchors = []
-    for facet in range(len(headings)):
-        supported = sorted(
-            (item for item in scores if item.facets[facet] >= 10),
-            key=lambda item: (-item.facets[facet], -item.score, item.hit.entry_id),
+        # Normalize independent signals instead of allowing a heading constant to
+        # dominate lexical evidence. No heading receives unconditional admission.
+        value = sum(
+            weight * score / maximum
+            for weight, score, maximum in zip((1.0, 0.7, 1.2, 0.3, 1.2), channel, maxima, strict=True)
         )
-        anchors.extend(supported[:2])
-    ordered = anchors + scores
-    unique = {}
-    for item in ordered:
-        hit = item.hit
-        unique.setdefault(
-            (hit.memory_ref.artifact_id, hit.memory_ref.revision, hit.entry_id, hit.entry_version_id), hit
-        )
-    return tuple(unique.values())
+        value *= _document_weight(documents[index][0], question, years)
+        if _is_contents_page(bodies[index]):
+            value *= 0.25
+        scores.append(_PageScore(hit, value, facets[index], frozenset(words[index])))
+    return _cover_evidence(scores, limit)
+
+
+def _document_weight(label: str, question: str, years: set[str]) -> float:
+    """Use document metadata as a prior, never an irreversible candidate filter."""
+    weight = 1.6 if _company_matches(label, question) else 1.0
+    report_years = set(re.findall(r"(?:19|20)\d{2}", label))
+    if years and report_years:
+        weight *= 1.2 if max(years) in report_years else 0.75
+    return weight
+
+
+def _cover_evidence(scores: list[_PageScore], limit: int) -> tuple[MemoryHit, ...]:
+    """Spend a bounded page budget on relevance and additional evidence needs."""
+    scores.sort(key=lambda item: (-item.score, item.hit.text, item.hit.entry_id))
+    selected: list[_PageScore] = []
+    covered: set[int] = set()
+    while scores and len(selected) < limit:
+
+        def utility(item: _PageScore) -> float:
+            similarity = max(
+                (len(item.terms & prior.terms) / max(1, len(item.terms | prior.terms)) for prior in selected),
+                default=0.0,
+            )
+            novelty = len(item.facets - covered) / max(1, len(item.facets))
+            return item.score * (1 + 0.35 * novelty) * (1 - 0.3 * similarity)
+
+        best = max(scores, key=utility)
+        scores.remove(best)
+        selected.append(best)
+        covered.update(best.facets)
+    return tuple(item.hit for item in selected)
 
 
 def _citation_key(citation: MemoryCitation) -> tuple[str, int, str, str]:
@@ -456,7 +522,7 @@ async def search_pdf_pages(
     candidates = await _document_candidates(memory, inventory, pages, question, queries)
     citations = []
     seen_pages: set[str] = set()
-    for hit in _rank_pages(candidates, question, phrases):
+    for hit in _rank_pages(candidates, question, phrases, limit):
         citation = MemoryCitation(
             memory_ref=hit.memory_ref, entry_id=hit.entry_id, entry_version_id=hit.entry_version_id
         )
@@ -481,12 +547,12 @@ async def _document_candidates(
 ) -> tuple[MemoryHit, ...]:
     labels = tuple(sorted({record.entry.text.partition("\n")[0] for record in pages.values()}))
     matching = tuple(label for label in labels if _company_matches(label, question))
-    selected = set(matching or labels)
+    selected = set(labels)
     # The Source text projection includes its document label on every page.
     # Searching that label with the full scope budget avoids missing pages just
     # because several reports share a keyword or hundreds of exhibits repeat it.
     candidates: dict[tuple[str, int, str, str], MemoryHit] = {}
-    for query in (*sorted(selected), *queries):
+    for query in (*matching, *sorted(selected - set(matching)), *queries):
         result = await memory.search(SearchMemoryRequest(query=query, mode="fts", limit=len(inventory.entries)))
         for hit in result.hits:
             citation = MemoryCitation(
@@ -497,4 +563,16 @@ async def _document_candidates(
                 candidates.setdefault(_citation_key(citation), hit)
         if len(candidates) == sum(record.entry.text.partition("\n")[0] in selected for record in pages.values()):
             break
-    return tuple(candidates.values())
+    # Different Memory entries may cite the same physical page. Collapse those
+    # before corpus statistics and budget allocation, not after choosing top-k.
+    by_page: dict[str, MemoryHit] = {}
+    for key, hit in candidates.items():
+        source_id = pages[key].entry.sources[0].source_id
+        previous = by_page.get(source_id)
+        if previous is None or (len(hit.text), hit.text, hit.entry_id) < (
+            len(previous.text),
+            previous.text,
+            previous.entry_id,
+        ):
+            by_page[source_id] = hit
+    return tuple(by_page.values())

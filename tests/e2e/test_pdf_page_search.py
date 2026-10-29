@@ -77,3 +77,123 @@ def test_multi_statement_question_preserves_both_components_and_ignores_navigati
             ].source_id == observations[4].name
 
     asyncio.run(scenario())
+
+
+async def _search_reports(tmp_path, reports, queries):
+    """Exercise ingestion, a persisted head and public search after reopening."""
+    from powercontext.builtin.persistence.sqlite import SQLiteConfig
+    from powercontext.builtin.runtime import (
+        BuiltinConfig,
+        GetMemoryEntryRequest,
+        SubmitSourceObservation,
+        open_builtin_runtime,
+    )
+    from powercontext.builtin.scope import ScopeDraft
+    from powercontext.sources import SourceDefinitionRegistry, manifest_for_definition, project_source_for_transport
+    from powercontext.sources.pdf_pages import PDF_PAGE_SOURCE_DEFINITION, PDFDocumentInput, parse_pdf_document
+    from tests.test_pdf_pages import document
+
+    registry = SourceDefinitionRegistry((PDF_PAGE_SOURCE_DEFINITION,))
+    observations, locations = [], {}
+    for label, texts in reports:
+        for page in parse_pdf_document(PDFDocumentInput(document_id=label, content=document(*texts))):
+            observation = project_source_for_transport(registry, await registry.resolve(page))
+            observations.append(observation)
+            locations[observation.name] = (label, page.page_number)
+    config = BuiltinConfig(database=SQLiteConfig(url=f"sqlite+aiosqlite:///{tmp_path / 'ranking.db'}"))
+    async with open_builtin_runtime(config, candidate_pipeline=_Pages()) as runtime:
+        assert runtime.scopes is not None
+        scope = await runtime.scopes.create(ScopeDraft(title="Reports", summary="Ranking", idempotency_key="ranking"))
+        await runtime.ingestion.register(manifest_for_definition(PDF_PAGE_SOURCE_DEFINITION))
+        for observation in observations:
+            await runtime.ingestion.submit(SubmitSourceObservation(scope_id=scope.scope_id, observation=observation))
+        memory = runtime.memory.for_scope(scope.scope_id)
+        for _ in range(len(observations) + 1):
+            if not (await memory.flush()).processed:
+                break
+    results = []
+    async with open_builtin_runtime(config) as runtime:
+        memory = runtime.memory.for_scope(scope.scope_id)
+        for question, limit in queries:
+            citations = await search_pdf_pages(memory, question, limit)
+            result = []
+            for citation in citations:
+                entry = (await memory.get(GetMemoryEntryRequest(citation=citation))).entry
+                result.append(locations[entry.sources[0].source_id])
+            assert len(result) == len(set(result)) <= limit
+            results.append(result)
+    return results
+
+
+def test_abbreviations_retrieve_evidence_without_other_financial_query_words(tmp_path) -> None:
+    results = asyncio.run(
+        _search_reports(
+            tmp_path,
+            [
+                (
+                    "CYPRESS_2025_10K",
+                    (
+                        "Depreciation and amortization 37 29",
+                        "Consolidated Statement of Income\nNet income 92 81",
+                        "Administrative terminology and policies.",
+                    ),
+                )
+            ],
+            [("Cypress FY2025 D&A?", 1), ("Cypress FY2025 P&L?", 1)],
+        )
+    )
+    assert results == [[("CYPRESS_2025_10K", 1)], [("CYPRESS_2025_10K", 2)]]
+
+
+def test_company_name_match_does_not_discard_opaque_report_identity(tmp_path) -> None:
+    results = asyncio.run(
+        _search_reports(
+            tmp_path,
+            [
+                ("CYPRESS_2025_10K", ("Cypress ordinary operations and policies.",)),
+                ("filing-84e2", ("Cypress\nDefined benefit pension obligations and retirement liabilities 450.",)),
+            ],
+            [("What are Cypress defined benefit pension obligations?", 1)],
+        )
+    )
+    assert results == [[("filing-84e2", 1)]]
+
+
+def test_report_period_and_financial_qualifiers_are_preserved(tmp_path) -> None:
+    results = asyncio.run(
+        _search_reports(
+            tmp_path,
+            [
+                ("CYPRESS_2024_10K", ("Unadjusted operating income 900 for 2024 and 2023.",)),
+                (
+                    "CYPRESS_2025_10K",
+                    (
+                        "Adjusted operating income 900 for 2025 and 2024.",
+                        "Unadjusted operating income 820 for 2025 and 2024.",
+                    ),
+                ),
+            ],
+            [("Cypress FY2025 unadjusted operating income?", 1)],
+        )
+    )
+    assert results == [[("CYPRESS_2025_10K", 2)]]
+
+
+def test_specific_note_is_not_displaced_by_repeated_generic_statement_headings(tmp_path) -> None:
+    rows = (
+        *(
+            f"Consolidated Statements of Income\nRevenue and income tax expense for business unit {index}."
+            for index in range(24)
+        ),
+        "Tax reconciliation\nForeign tax credits reduced the effective income tax rate by 4 percent.",
+    )
+    results = asyncio.run(
+        _search_reports(
+            tmp_path,
+            [("CYPRESS_2025_10K", rows)],
+            [
+                ("How did foreign tax credits affect Cypress effective income tax rate?", 1),
+            ],
+        )
+    )
+    assert results == [[("CYPRESS_2025_10K", 25)]]
