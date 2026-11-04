@@ -1,0 +1,23 @@
+{
+  "dify_version": "1.9.2",
+  "dify_source": "https://github.com/langgenius/dify/archive/refs/tags/1.9.2.tar.gz",
+  "dify_source_archive_sha256": "1e09ac668ac0e832c1386bf4a18a86eaaaaa1b78a6dc66100696b9f29be59d7b",
+  "dify_source_modifications": "None; local .env only, not included in deliverables",
+  "dsl_sha256": "ae4c71ea5c845d78310cb8a4241f5b6a0cb0378d0d4914173c252fdf2623c923",
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "bridge_packages": {
+    "powercontext": "1.2.0",
+    "fastapi": "0.115.14",
+    "uvicorn": "0.34.3",
+    "httpx": "0.28.1"
+  },
+  "postgresql": "16.15",
+  "redis": "7.0.15",
+  "compose_validation": {
+    "tool": "Docker Compose 2.40.3",
+    "command": "docker-compose --project-name dify-pawnshop --env-file <official Dify docker/.env> -f <official Dify docker/docker-compose.yaml> -f deploy/compose.pawnshop.yml config --quiet",
+    "exit_code": 0,
+    "scope": "Static configuration merge only; no Docker daemon or image build executed"
+  }
+}

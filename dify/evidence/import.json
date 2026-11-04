@@ -1,0 +1,19 @@
+{
+  "dify_version": "1.9.2",
+  "method": "official Console HTTP import and publish endpoints",
+  "import": {
+    "id": "db191bde-3c13-41b0-bed5-b4646d71fd37",
+    "status": "completed",
+    "app_id": "d6297504-9264-4327-baf3-3e87685b87b0",
+    "app_mode": "workflow",
+    "current_dsl_version": "0.4.0",
+    "imported_dsl_version": "0.4.0",
+    "error": ""
+  },
+  "publish_status": 200,
+  "app_id": "d6297504-9264-4327-baf3-3e87685b87b0",
+  "environment_overrides": [
+    "BACKEND_URL: operator-supplied bridge URL",
+    "BACKEND_KEY: runtime secret, omitted"
+  ]
+}

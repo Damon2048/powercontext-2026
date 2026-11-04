@@ -1,0 +1,371 @@
+{
+  "source": "Real Dify PostgreSQL workflow_node_executions records",
+  "sql": "SELECT workflow_run_id, node_id, node_type, status, elapsed_time, outputs FROM workflow_node_executions WHERE workflow_run_id = ANY(%s::uuid[]) ORDER BY workflow_run_id, created_at, index",
+  "excluded_fields": "outputs used only to identify game scopes; HTTP headers and credentials are not exported",
+  "rows": [
+    {
+      "workflow_run_id": "25dc488b-6009-41df-abf9-bedb654e48e4",
+      "node_id": "read_ok",
+      "node_type": "if-else",
+      "status": "succeeded",
+      "elapsed_time": 0.020338
+    },
+    {
+      "workflow_run_id": "25dc488b-6009-41df-abf9-bedb654e48e4",
+      "node_id": "turn",
+      "node_type": "http-request",
+      "status": "succeeded",
+      "elapsed_time": 0.027906
+    },
+    {
+      "workflow_run_id": "25dc488b-6009-41df-abf9-bedb654e48e4",
+      "node_id": "write_ok",
+      "node_type": "if-else",
+      "status": "succeeded",
+      "elapsed_time": 0.020297
+    },
+    {
+      "workflow_run_id": "25dc488b-6009-41df-abf9-bedb654e48e4",
+      "node_id": "end",
+      "node_type": "end",
+      "status": "succeeded",
+      "elapsed_time": 0.020118
+    },
+    {
+      "workflow_run_id": "25dc488b-6009-41df-abf9-bedb654e48e4",
+      "node_id": "start",
+      "node_type": "start",
+      "status": "succeeded",
+      "elapsed_time": 0.007107
+    },
+    {
+      "workflow_run_id": "25dc488b-6009-41df-abf9-bedb654e48e4",
+      "node_id": "memory",
+      "node_type": "http-request",
+      "status": "succeeded",
+      "elapsed_time": 0.0
+    },
+    {
+      "workflow_run_id": "2b8f0d25-1192-4d41-84c8-6f0850429a40",
+      "node_id": "start",
+      "node_type": "start",
+      "status": "succeeded",
+      "elapsed_time": 0.007357
+    },
+    {
+      "workflow_run_id": "2b8f0d25-1192-4d41-84c8-6f0850429a40",
+      "node_id": "memory",
+      "node_type": "http-request",
+      "status": "succeeded",
+      "elapsed_time": 0.030368
+    },
+    {
+      "workflow_run_id": "2b8f0d25-1192-4d41-84c8-6f0850429a40",
+      "node_id": "read_ok",
+      "node_type": "if-else",
+      "status": "succeeded",
+      "elapsed_time": 0.022455
+    },
+    {
+      "workflow_run_id": "2b8f0d25-1192-4d41-84c8-6f0850429a40",
+      "node_id": "turn",
+      "node_type": "http-request",
+      "status": "succeeded",
+      "elapsed_time": 0.066231
+    },
+    {
+      "workflow_run_id": "2b8f0d25-1192-4d41-84c8-6f0850429a40",
+      "node_id": "write_ok",
+      "node_type": "if-else",
+      "status": "succeeded",
+      "elapsed_time": 0.020183
+    },
+    {
+      "workflow_run_id": "2b8f0d25-1192-4d41-84c8-6f0850429a40",
+      "node_id": "end",
+      "node_type": "end",
+      "status": "succeeded",
+      "elapsed_time": 0.023018
+    },
+    {
+      "workflow_run_id": "7d964be2-9ab8-4db1-8828-0d66c82a205f",
+      "node_id": "start",
+      "node_type": "start",
+      "status": "succeeded",
+      "elapsed_time": 0.006768
+    },
+    {
+      "workflow_run_id": "7d964be2-9ab8-4db1-8828-0d66c82a205f",
+      "node_id": "memory",
+      "node_type": "http-request",
+      "status": "succeeded",
+      "elapsed_time": 0.028654
+    },
+    {
+      "workflow_run_id": "7d964be2-9ab8-4db1-8828-0d66c82a205f",
+      "node_id": "read_ok",
+      "node_type": "if-else",
+      "status": "succeeded",
+      "elapsed_time": 0.01874
+    },
+    {
+      "workflow_run_id": "7d964be2-9ab8-4db1-8828-0d66c82a205f",
+      "node_id": "turn",
+      "node_type": "http-request",
+      "status": "succeeded",
+      "elapsed_time": 0.059556
+    },
+    {
+      "workflow_run_id": "7d964be2-9ab8-4db1-8828-0d66c82a205f",
+      "node_id": "write_ok",
+      "node_type": "if-else",
+      "status": "succeeded",
+      "elapsed_time": 0.019969
+    },
+    {
+      "workflow_run_id": "7d964be2-9ab8-4db1-8828-0d66c82a205f",
+      "node_id": "end",
+      "node_type": "end",
+      "status": "succeeded",
+      "elapsed_time": 0.02378
+    },
+    {
+      "workflow_run_id": "8ac02ff7-b9a2-4324-9f54-96b149d26674",
+      "node_id": "start",
+      "node_type": "start",
+      "status": "succeeded",
+      "elapsed_time": 0.006166
+    },
+    {
+      "workflow_run_id": "8ac02ff7-b9a2-4324-9f54-96b149d26674",
+      "node_id": "memory",
+      "node_type": "http-request",
+      "status": "succeeded",
+      "elapsed_time": 0.027463
+    },
+    {
+      "workflow_run_id": "8ac02ff7-b9a2-4324-9f54-96b149d26674",
+      "node_id": "read_ok",
+      "node_type": "if-else",
+      "status": "succeeded",
+      "elapsed_time": 0.018499
+    },
+    {
+      "workflow_run_id": "8ac02ff7-b9a2-4324-9f54-96b149d26674",
+      "node_id": "turn",
+      "node_type": "http-request",
+      "status": "succeeded",
+      "elapsed_time": 0.062893
+    },
+    {
+      "workflow_run_id": "8ac02ff7-b9a2-4324-9f54-96b149d26674",
+      "node_id": "write_ok",
+      "node_type": "if-else",
+      "status": "succeeded",
+      "elapsed_time": 0.019576
+    },
+    {
+      "workflow_run_id": "8ac02ff7-b9a2-4324-9f54-96b149d26674",
+      "node_id": "end",
+      "node_type": "end",
+      "status": "succeeded",
+      "elapsed_time": 0.021057
+    },
+    {
+      "workflow_run_id": "9de7d6dd-1915-483d-ad0b-78bb5b297fa4",
+      "node_id": "start",
+      "node_type": "start",
+      "status": "succeeded",
+      "elapsed_time": 0.00676
+    },
+    {
+      "workflow_run_id": "9de7d6dd-1915-483d-ad0b-78bb5b297fa4",
+      "node_id": "memory",
+      "node_type": "http-request",
+      "status": "exception",
+      "elapsed_time": 1.039477
+    },
+    {
+      "workflow_run_id": "9de7d6dd-1915-483d-ad0b-78bb5b297fa4",
+      "node_id": "read_ok",
+      "node_type": "if-else",
+      "status": "succeeded",
+      "elapsed_time": 0.0233
+    },
+    {
+      "workflow_run_id": "9de7d6dd-1915-483d-ad0b-78bb5b297fa4",
+      "node_id": "read_failed",
+      "node_type": "end",
+      "status": "succeeded",
+      "elapsed_time": 0.022438
+    },
+    {
+      "workflow_run_id": "9f346f23-9270-4768-82f6-61b893163aae",
+      "node_id": "start",
+      "node_type": "start",
+      "status": "succeeded",
+      "elapsed_time": 0.00747
+    },
+    {
+      "workflow_run_id": "9f346f23-9270-4768-82f6-61b893163aae",
+      "node_id": "memory",
+      "node_type": "http-request",
+      "status": "succeeded",
+      "elapsed_time": 0.041834
+    },
+    {
+      "workflow_run_id": "9f346f23-9270-4768-82f6-61b893163aae",
+      "node_id": "read_ok",
+      "node_type": "if-else",
+      "status": "succeeded",
+      "elapsed_time": 0.023325
+    },
+    {
+      "workflow_run_id": "9f346f23-9270-4768-82f6-61b893163aae",
+      "node_id": "turn",
+      "node_type": "http-request",
+      "status": "succeeded",
+      "elapsed_time": 0.023962
+    },
+    {
+      "workflow_run_id": "9f346f23-9270-4768-82f6-61b893163aae",
+      "node_id": "write_ok",
+      "node_type": "if-else",
+      "status": "succeeded",
+      "elapsed_time": 0.025227
+    },
+    {
+      "workflow_run_id": "9f346f23-9270-4768-82f6-61b893163aae",
+      "node_id": "end",
+      "node_type": "end",
+      "status": "succeeded",
+      "elapsed_time": 0.233032
+    },
+    {
+      "workflow_run_id": "dca5b745-457b-4ebb-9a82-2563565b017f",
+      "node_id": "start",
+      "node_type": "start",
+      "status": "succeeded",
+      "elapsed_time": 0.006793
+    },
+    {
+      "workflow_run_id": "dca5b745-457b-4ebb-9a82-2563565b017f",
+      "node_id": "memory",
+      "node_type": "http-request",
+      "status": "succeeded",
+      "elapsed_time": 0.02919
+    },
+    {
+      "workflow_run_id": "dca5b745-457b-4ebb-9a82-2563565b017f",
+      "node_id": "read_ok",
+      "node_type": "if-else",
+      "status": "succeeded",
+      "elapsed_time": 0.020361
+    },
+    {
+      "workflow_run_id": "dca5b745-457b-4ebb-9a82-2563565b017f",
+      "node_id": "turn",
+      "node_type": "http-request",
+      "status": "succeeded",
+      "elapsed_time": 0.068368
+    },
+    {
+      "workflow_run_id": "dca5b745-457b-4ebb-9a82-2563565b017f",
+      "node_id": "write_ok",
+      "node_type": "if-else",
+      "status": "succeeded",
+      "elapsed_time": 0.021834
+    },
+    {
+      "workflow_run_id": "dca5b745-457b-4ebb-9a82-2563565b017f",
+      "node_id": "end",
+      "node_type": "end",
+      "status": "succeeded",
+      "elapsed_time": 0.01988
+    },
+    {
+      "workflow_run_id": "fdee328a-4a49-4fc0-b9d5-8011ec0af027",
+      "node_id": "start",
+      "node_type": "start",
+      "status": "succeeded",
+      "elapsed_time": 0.00674
+    },
+    {
+      "workflow_run_id": "fdee328a-4a49-4fc0-b9d5-8011ec0af027",
+      "node_id": "memory",
+      "node_type": "http-request",
+      "status": "succeeded",
+      "elapsed_time": 0.028208
+    },
+    {
+      "workflow_run_id": "fdee328a-4a49-4fc0-b9d5-8011ec0af027",
+      "node_id": "read_ok",
+      "node_type": "if-else",
+      "status": "succeeded",
+      "elapsed_time": 0.02166
+    },
+    {
+      "workflow_run_id": "fdee328a-4a49-4fc0-b9d5-8011ec0af027",
+      "node_id": "turn",
+      "node_type": "http-request",
+      "status": "succeeded",
+      "elapsed_time": 0.061986
+    },
+    {
+      "workflow_run_id": "fdee328a-4a49-4fc0-b9d5-8011ec0af027",
+      "node_id": "write_ok",
+      "node_type": "if-else",
+      "status": "succeeded",
+      "elapsed_time": 0.019825
+    },
+    {
+      "workflow_run_id": "fdee328a-4a49-4fc0-b9d5-8011ec0af027",
+      "node_id": "end",
+      "node_type": "end",
+      "status": "succeeded",
+      "elapsed_time": 0.020168
+    },
+    {
+      "workflow_run_id": "ff0c208b-2a51-42fe-aed1-33db72990f46",
+      "node_id": "start",
+      "node_type": "start",
+      "status": "succeeded",
+      "elapsed_time": 0.008193
+    },
+    {
+      "workflow_run_id": "ff0c208b-2a51-42fe-aed1-33db72990f46",
+      "node_id": "memory",
+      "node_type": "http-request",
+      "status": "succeeded",
+      "elapsed_time": 0.024613
+    },
+    {
+      "workflow_run_id": "ff0c208b-2a51-42fe-aed1-33db72990f46",
+      "node_id": "read_ok",
+      "node_type": "if-else",
+      "status": "succeeded",
+      "elapsed_time": 0.022118
+    },
+    {
+      "workflow_run_id": "ff0c208b-2a51-42fe-aed1-33db72990f46",
+      "node_id": "turn",
+      "node_type": "http-request",
+      "status": "succeeded",
+      "elapsed_time": 0.050583
+    },
+    {
+      "workflow_run_id": "ff0c208b-2a51-42fe-aed1-33db72990f46",
+      "node_id": "write_ok",
+      "node_type": "if-else",
+      "status": "succeeded",
+      "elapsed_time": 0.02334
+    },
+    {
+      "workflow_run_id": "ff0c208b-2a51-42fe-aed1-33db72990f46",
+      "node_id": "end",
+      "node_type": "end",
+      "status": "succeeded",
+      "elapsed_time": 0.023425
+    }
+  ]
+}

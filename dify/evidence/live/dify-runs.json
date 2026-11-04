@@ -1,0 +1,162 @@
+[
+  {
+    "step": 0,
+    "request": {
+      "inputs": {
+        "passport": "review-ac9efdef9ac443949733",
+        "action": "账本",
+        "item": ""
+      },
+      "response_mode": "blocking",
+      "user": "review-session-0-review-ac9efdef9ac443949733"
+    },
+    "http_status": 200,
+    "workflow_run_id": "9f346f23-9270-4768-82f6-61b893163aae",
+    "workflow_id": "43f49c8a-2bdd-4134-a6ad-f1a2fefe72d3",
+    "status": "succeeded",
+    "total_steps": 6,
+    "reply": "掌柜翻开旧账：你可以换会话，但不能假装没来过。\n\n## 🕰️ 离谱典当行\n掌柜：本店不收正常物品，只收你舍不得的离谱。\n\n**离谱币：0** · 柜中物品：0/4 · 尚未结局\n\n**怎么玩：** 输入物品选「估价」→ 接受代价选「成交」；「赎回」需填写柜中完整物品名；「账本」查状态；「重开」清空本局。\n典当满 4 件会触发结局：80 币以上是「离谱行长」，否则是「奇物收藏家」。赎回会解除相应代价，但需多付 3 币。\n换 Dify 会话或重新打开页面时，使用相同通行证就能接着玩；换通行证开始独立角色。",
+    "expected_fragment": "离谱币：0",
+    "assertion_passed": true
+  },
+  {
+    "step": 1,
+    "request": {
+      "inputs": {
+        "passport": "review-ac9efdef9ac443949733",
+        "action": "估价",
+        "item": "一场忘记下完的雨"
+      },
+      "response_mode": "blocking",
+      "user": "review-session-1-review-ac9efdef9ac443949733"
+    },
+    "http_status": 200,
+    "workflow_run_id": "ff0c208b-2a51-42fe-aed1-33db72990f46",
+    "workflow_id": "43f49c8a-2bdd-4134-a6ad-f1a2fefe72d3",
+    "status": "succeeded",
+    "total_steps": 6,
+    "reply": "### 掌柜验货\n掌柜戴上泳镜，郑重收下这场天气。\n\n这是你的第一份报价，尚未扣下任何东西。\n\n愿意用 27 币交换吗？先看看代价，再选「成交」。\n\n## 🕰️ 离谱典当行\n掌柜：本店不收正常物品，只收你舍不得的离谱。\n\n**离谱币：0** · 柜中物品：0/4 · 尚未结局\n\n**待确认报价：一场忘记下完的雨 → 27 币**\n附带代价：打伞时头顶会出现一朵室内云。不喜欢就换一件重新估价；估价不会成交。\n\n**怎么玩：** 输入物品选「估价」→ 接受代价选「成交」；「赎回」需填写柜中完整物品名；「账本」查状态；「重开」清空本局。\n典当满 4 件会触发结局：80 币以上是「离谱行长」，否则是「奇物收藏家」。赎回会解除相应代价，但需多付 3 币。\n换 Dify 会话或重新打开页面时，使用相同通行证就能接着玩；换通行证开始独立角色。",
+    "expected_fragment": "待确认报价",
+    "assertion_passed": true
+  },
+  {
+    "step": 2,
+    "request": {
+      "inputs": {
+        "passport": "review-ac9efdef9ac443949733",
+        "action": "成交",
+        "item": ""
+      },
+      "response_mode": "blocking",
+      "user": "review-session-2-review-ac9efdef9ac443949733"
+    },
+    "http_status": 200,
+    "workflow_run_id": "2b8f0d25-1192-4d41-84c8-6f0850429a40",
+    "workflow_id": "43f49c8a-2bdd-4134-a6ad-f1a2fefe72d3",
+    "status": "succeeded",
+    "total_steps": 6,
+    "reply": "成交！「一场忘记下完的雨」已入柜。代价现在生效：打伞时头顶会出现一朵室内云。\n\n## 🕰️ 离谱典当行\n掌柜：本店不收正常物品，只收你舍不得的离谱。\n\n**离谱币：27** · 柜中物品：1/4 · 尚未结局\n\n### 柜台还记得\n- **一场忘记下完的雨**：换得 27 币；代价：打伞时头顶会出现一朵室内云。赎回价 30 币。\n\n### 掌柜的旧账\n- 典当「一场忘记下完的雨」，获得 27 币。\n\n**怎么玩：** 输入物品选「估价」→ 接受代价选「成交」；「赎回」需填写柜中完整物品名；「账本」查状态；「重开」清空本局。\n典当满 4 件会触发结局：80 币以上是「离谱行长」，否则是「奇物收藏家」。赎回会解除相应代价，但需多付 3 币。\n换 Dify 会话或重新打开页面时，使用相同通行证就能接着玩；换通行证开始独立角色。",
+    "expected_fragment": "成交！",
+    "assertion_passed": true
+  },
+  {
+    "step": 3,
+    "request": {
+      "inputs": {
+        "passport": "review-ac9efdef9ac443949733",
+        "action": "账本",
+        "item": ""
+      },
+      "response_mode": "blocking",
+      "user": "review-session-3-review-ac9efdef9ac443949733"
+    },
+    "http_status": 200,
+    "workflow_run_id": "25dc488b-6009-41df-abf9-bedb654e48e4",
+    "workflow_id": "43f49c8a-2bdd-4134-a6ad-f1a2fefe72d3",
+    "status": "succeeded",
+    "total_steps": 6,
+    "reply": "掌柜翻开旧账：你可以换会话，但不能假装没来过。\n\n## 🕰️ 离谱典当行\n掌柜：本店不收正常物品，只收你舍不得的离谱。\n\n**离谱币：27** · 柜中物品：1/4 · 尚未结局\n\n### 柜台还记得\n- **一场忘记下完的雨**：换得 27 币；代价：打伞时头顶会出现一朵室内云。赎回价 30 币。\n\n### 掌柜的旧账\n- 典当「一场忘记下完的雨」，获得 27 币。\n\n**怎么玩：** 输入物品选「估价」→ 接受代价选「成交」；「赎回」需填写柜中完整物品名；「账本」查状态；「重开」清空本局。\n典当满 4 件会触发结局：80 币以上是「离谱行长」，否则是「奇物收藏家」。赎回会解除相应代价，但需多付 3 币。\n换 Dify 会话或重新打开页面时，使用相同通行证就能接着玩；换通行证开始独立角色。",
+    "expected_fragment": "一场忘记下完的雨",
+    "assertion_passed": true
+  },
+  {
+    "step": 4,
+    "request": {
+      "inputs": {
+        "passport": "review-ac9efdef9ac443949733",
+        "action": "估价",
+        "item": "一只想辞职的影子"
+      },
+      "response_mode": "blocking",
+      "user": "review-session-4-review-ac9efdef9ac443949733"
+    },
+    "http_status": 200,
+    "workflow_run_id": "dca5b745-457b-4ebb-9a82-2563565b017f",
+    "workflow_id": "43f49c8a-2bdd-4134-a6ad-f1a2fefe72d3",
+    "status": "succeeded",
+    "total_steps": 6,
+    "reply": "### 掌柜验货\n你的影子已经替你签了字，但字迹很敷衍。\n\n他还记得你上次典当的「一场忘记下完的雨」，给老客加了 2 币。\n\n愿意用 28 币交换吗？先看看代价，再选「成交」。\n\n## 🕰️ 离谱典当行\n掌柜：本店不收正常物品，只收你舍不得的离谱。\n\n**离谱币：27** · 柜中物品：1/4 · 尚未结局\n\n### 柜台还记得\n- **一场忘记下完的雨**：换得 27 币；代价：打伞时头顶会出现一朵室内云。赎回价 30 币。\n\n**待确认报价：一只想辞职的影子 → 28 币**\n附带代价：影子会比本人先下班。不喜欢就换一件重新估价；估价不会成交。\n\n### 掌柜的旧账\n- 典当「一场忘记下完的雨」，获得 27 币。\n\n**怎么玩：** 输入物品选「估价」→ 接受代价选「成交」；「赎回」需填写柜中完整物品名；「账本」查状态；「重开」清空本局。\n典当满 4 件会触发结局：80 币以上是「离谱行长」，否则是「奇物收藏家」。赎回会解除相应代价，但需多付 3 币。\n换 Dify 会话或重新打开页面时，使用相同通行证就能接着玩；换通行证开始独立角色。",
+    "expected_fragment": "给老客加了 2 币",
+    "assertion_passed": true
+  },
+  {
+    "step": 5,
+    "request": {
+      "inputs": {
+        "passport": "review-ac9efdef9ac443949733",
+        "action": "成交",
+        "item": ""
+      },
+      "response_mode": "blocking",
+      "user": "review-session-5-review-ac9efdef9ac443949733"
+    },
+    "http_status": 200,
+    "workflow_run_id": "8ac02ff7-b9a2-4324-9f54-96b149d26674",
+    "workflow_id": "43f49c8a-2bdd-4134-a6ad-f1a2fefe72d3",
+    "status": "succeeded",
+    "total_steps": 6,
+    "reply": "成交！「一只想辞职的影子」已入柜。代价现在生效：影子会比本人先下班。\n\n## 🕰️ 离谱典当行\n掌柜：本店不收正常物品，只收你舍不得的离谱。\n\n**离谱币：55** · 柜中物品：2/4 · 尚未结局\n\n### 柜台还记得\n- **一场忘记下完的雨**：换得 27 币；代价：打伞时头顶会出现一朵室内云。赎回价 30 币。\n- **一只想辞职的影子**：换得 28 币；代价：影子会比本人先下班。赎回价 31 币。\n\n### 掌柜的旧账\n- 典当「一场忘记下完的雨」，获得 27 币。\n- 典当「一只想辞职的影子」，获得 28 币。\n\n**怎么玩：** 输入物品选「估价」→ 接受代价选「成交」；「赎回」需填写柜中完整物品名；「账本」查状态；「重开」清空本局。\n典当满 4 件会触发结局：80 币以上是「离谱行长」，否则是「奇物收藏家」。赎回会解除相应代价，但需多付 3 币。\n换 Dify 会话或重新打开页面时，使用相同通行证就能接着玩；换通行证开始独立角色。",
+    "expected_fragment": "一只想辞职的影子",
+    "assertion_passed": true
+  },
+  {
+    "step": 6,
+    "request": {
+      "inputs": {
+        "passport": "review-ac9efdef9ac443949733",
+        "action": "赎回",
+        "item": "一场忘记下完的雨"
+      },
+      "response_mode": "blocking",
+      "user": "review-session-6-review-ac9efdef9ac443949733"
+    },
+    "http_status": 200,
+    "workflow_run_id": "7d964be2-9ab8-4db1-8828-0d66c82a205f",
+    "workflow_id": "43f49c8a-2bdd-4134-a6ad-f1a2fefe72d3",
+    "status": "succeeded",
+    "total_steps": 6,
+    "reply": "赎回成功！「一场忘记下完的雨」回到你手里，对应的代价已解除。\n\n## 🕰️ 离谱典当行\n掌柜：本店不收正常物品，只收你舍不得的离谱。\n\n**离谱币：25** · 柜中物品：1/4 · 尚未结局\n\n### 柜台还记得\n- **一只想辞职的影子**：换得 28 币；代价：影子会比本人先下班。赎回价 31 币。\n\n### 掌柜的旧账\n- 典当「一场忘记下完的雨」，获得 27 币。\n- 典当「一只想辞职的影子」，获得 28 币。\n- 赎回「一场忘记下完的雨」，支付 30 币，解除相应代价。\n\n**怎么玩：** 输入物品选「估价」→ 接受代价选「成交」；「赎回」需填写柜中完整物品名；「账本」查状态；「重开」清空本局。\n典当满 4 件会触发结局：80 币以上是「离谱行长」，否则是「奇物收藏家」。赎回会解除相应代价，但需多付 3 币。\n换 Dify 会话或重新打开页面时，使用相同通行证就能接着玩；换通行证开始独立角色。",
+    "expected_fragment": "赎回成功",
+    "assertion_passed": true
+  },
+  {
+    "step": 7,
+    "request": {
+      "inputs": {
+        "passport": "review-ac9efdef9ac443949733",
+        "action": "重开",
+        "item": ""
+      },
+      "response_mode": "blocking",
+      "user": "review-session-7-review-ac9efdef9ac443949733"
+    },
+    "http_status": 200,
+    "workflow_run_id": "fdee328a-4a49-4fc0-b9d5-8011ec0af027",
+    "workflow_id": "43f49c8a-2bdd-4134-a6ad-f1a2fefe72d3",
+    "status": "succeeded",
+    "total_steps": 6,
+    "reply": "掌柜把本局柜台归零。旧账仍作为历史保存，但本局从零开始。\n\n## 🕰️ 离谱典当行\n掌柜：本店不收正常物品，只收你舍不得的离谱。\n\n**离谱币：0** · 柜中物品：0/4 · 尚未结局\n\n**怎么玩：** 输入物品选「估价」→ 接受代价选「成交」；「赎回」需填写柜中完整物品名；「账本」查状态；「重开」清空本局。\n典当满 4 件会触发结局：80 币以上是「离谱行长」，否则是「奇物收藏家」。赎回会解除相应代价，但需多付 3 币。\n换 Dify 会话或重新打开页面时，使用相同通行证就能接着玩；换通行证开始独立角色。",
+    "expected_fragment": "离谱币：0",
+    "assertion_passed": true
+  }
+]

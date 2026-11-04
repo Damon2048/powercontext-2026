@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/home/damon/code/powercontext-2026/dify/.venv/bin/python3",
+    "-m",
+    "pytest",
+    "-q",
+    "/home/damon/code/powercontext-2026/dify/tests"
+  ],
+  "exit_code": 0,
+  "source_sha256": {
+    "pawnshop/__init__.py": "b77a25bb14b71fdd3f16d3fa71f907559a8f38f1ee18fb1a4650df0b155d8b41",
+    "pawnshop/game.py": "b7cba6ecdbbcf84dd633dc950d836d28c3c6274f483a7b9ae4d5afc7d3f1cbf7",
+    "pawnshop/server.py": "b6e747e292e00445a7afabef30706811413c1c4499e04a09855f2735fd63c435",
+    "scripts/import_dify.py": "31d19be58e391e7f77196601298e8d3e01a5d04470cb764290d6b510a6cf4e0a",
+    "scripts/verify_dify.py": "bcb903bbb121d44d6dbf11b0477e5bb4e4f7136edf3529f376d5f2b0bde01bdb",
+    "tests/test_game.py": "30e55cd7e0f1c91bdabd43b1e8bde26838d628c046339455548765fa86243f65",
+    "tests/test_persistence.py": "47a13d74f02eda4249872a3ee8e2071e1b5e58a879065129a7f8cef7031eedb2"
+  }
+}

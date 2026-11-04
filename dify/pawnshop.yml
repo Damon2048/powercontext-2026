@@ -1,0 +1,416 @@
+app:
+  name: 离谱典当行 · 掌柜真的记仇
+  description: 把一场雨、一个影子或没做完的梦换成离谱币。报价附带荒诞代价；旧交易会改变新报价。PowerContext 保存柜台，换会话仍能续玩。基础玩法由规则驱动，无需模型密钥。
+  mode: workflow
+  icon: 🕰️
+  icon_background: '#FCE7C8'
+  use_icon_as_answer_icon: false
+kind: app
+version: 0.4.0
+dependencies: []
+workflow:
+  conversation_variables: []
+  environment_variables:
+  - id: ade352a4-1184-47ec-a47f-652ec265505a
+    name: BACKEND_URL
+    value: http://host.docker.internal:8787
+    value_type: string
+    description: Dify API/worker 能访问的后端地址，无末尾斜杠
+  - id: d77ff4e9-0a35-4b3d-ab89-385cb4119e50
+    name: BACKEND_KEY
+    value: ''
+    value_type: secret
+    description: 与 PAWNSHOP_API_KEY 一致，请在导入后填写
+  - id: 753ad827-ac0b-4950-a616-68f5d2b69432
+    name: ERROR_MESSAGE
+    value: 本回合未完成。请检查通行证、后端连接或重新查账核实，再重试；不要把此提示当作已成交。
+    value_type: string
+    description: 异常分支提示
+  features:
+    file_upload:
+      enabled: false
+      allowed_file_extensions: []
+      allowed_file_types: []
+      allowed_file_upload_methods:
+      - local_file
+      fileUploadConfig: {}
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    nodes:
+    - id: start
+      type: custom
+      position:
+        x: 30
+        y: 220
+      positionAbsolute:
+        x: 30
+        y: 220
+      width: 244
+      height: 100
+      sourcePosition: right
+      targetPosition: left
+      data:
+        title: 带上你的通行证
+        type: start
+        desc: ''
+        selected: false
+        variables:
+        - variable: passport
+          label: 通行证（自己设置，跨会话保持一致）
+          type: text-input
+          required: true
+          max_length: 64
+          options: []
+        - variable: action
+          label: 这次来做什么？
+          type: select
+          required: true
+          options:
+          - 估价
+          - 成交
+          - 赎回
+          - 账本
+          - 重开
+          max_length: 8
+        - variable: item
+          label: 离谱物品（估价或赎回时填写）
+          type: paragraph
+          required: false
+          max_length: 120
+          options: []
+    - id: memory
+      type: custom
+      position:
+        x: 340
+        y: 220
+      positionAbsolute:
+        x: 340
+        y: 220
+      width: 244
+      height: 100
+      sourcePosition: right
+      targetPosition: left
+      data:
+        title: 从 PowerContext 翻旧账
+        type: http-request
+        desc: ''
+        selected: false
+        method: post
+        url: '{{#env.BACKEND_URL#}}/v1/context'
+        authorization:
+          type: no-auth
+          config: null
+        headers: Authorization:Bearer {{#env.BACKEND_KEY#}}
+        params: ''
+        body:
+          type: x-www-form-urlencoded
+          data:
+          - key: passport
+            type: text
+            value: '{{#start.passport#}}'
+        timeout:
+          connect: 10
+          read: 60
+          write: 20
+        ssl_verify: true
+        retry_config:
+          retry_enabled: true
+          max_retries: 1
+          retry_interval: 1000
+        error_strategy: default-value
+        default_value:
+        - key: status_code
+          type: number
+          value: 0
+        - key: body
+          type: string
+          value: ''
+        - key: headers
+          type: object
+          value: {}
+        - key: files
+          type: array[file]
+          value: []
+    - id: read_ok
+      type: custom
+      position:
+        x: 650
+        y: 220
+      positionAbsolute:
+        x: 650
+        y: 220
+      width: 244
+      height: 100
+      sourcePosition: right
+      targetPosition: left
+      data:
+        title: 先确认账本可读
+        type: if-else
+        desc: ''
+        selected: false
+        cases:
+        - case_id: 'true'
+          logical_operator: and
+          conditions:
+          - id: e87f7a3b-f58b-4edb-8fbe-de60a310a50a
+            variable_selector:
+            - memory
+            - status_code
+            comparison_operator: '='
+            value: '200'
+            varType: number
+    - id: turn
+      type: custom
+      position:
+        x: 960
+        y: 120
+      positionAbsolute:
+        x: 960
+        y: 120
+      width: 244
+      height: 100
+      sourcePosition: right
+      targetPosition: left
+      data:
+        title: 按旧账行动并保存新交易
+        type: http-request
+        desc: ''
+        selected: false
+        method: post
+        url: '{{#env.BACKEND_URL#}}/v1/turn'
+        authorization:
+          type: no-auth
+          config: null
+        headers: Authorization:Bearer {{#env.BACKEND_KEY#}}
+        params: ''
+        body:
+          type: x-www-form-urlencoded
+          data:
+          - key: passport
+            type: text
+            value: '{{#start.passport#}}'
+          - key: action
+            type: text
+            value: '{{#start.action#}}'
+          - key: item
+            type: text
+            value: '{{#start.item#}}'
+          - key: memory_context
+            type: text
+            value: '{{#memory.body#}}'
+          - key: request_id
+            type: text
+            value: '{{#sys.workflow_run_id#}}'
+        timeout:
+          connect: 10
+          read: 60
+          write: 20
+        ssl_verify: true
+        retry_config:
+          retry_enabled: true
+          max_retries: 1
+          retry_interval: 1000
+        error_strategy: default-value
+        default_value:
+        - key: status_code
+          type: number
+          value: 0
+        - key: body
+          type: string
+          value: ''
+        - key: headers
+          type: object
+          value: {}
+        - key: files
+          type: array[file]
+          value: []
+    - id: write_ok
+      type: custom
+      position:
+        x: 1270
+        y: 120
+      positionAbsolute:
+        x: 1270
+        y: 120
+      width: 244
+      height: 100
+      sourcePosition: right
+      targetPosition: left
+      data:
+        title: 核对本回合结果
+        type: if-else
+        desc: ''
+        selected: false
+        cases:
+        - case_id: 'true'
+          logical_operator: and
+          conditions:
+          - id: f5164a59-c903-4b61-b762-5c925a4aab46
+            variable_selector:
+            - turn
+            - status_code
+            comparison_operator: '='
+            value: '200'
+            varType: number
+    - id: end
+      type: custom
+      position:
+        x: 1580
+        y: 40
+      positionAbsolute:
+        x: 1580
+        y: 40
+      width: 244
+      height: 100
+      sourcePosition: right
+      targetPosition: left
+      data:
+        title: 掌柜开口了
+        type: end
+        desc: ''
+        selected: false
+        outputs:
+        - variable: reply
+          value_selector:
+          - turn
+          - body
+          value_type: string
+    - id: read_failed
+      type: custom
+      position:
+        x: 960
+        y: 400
+      positionAbsolute:
+        x: 960
+        y: 400
+      width: 244
+      height: 100
+      sourcePosition: right
+      targetPosition: left
+      data:
+        title: 账本未读到
+        type: end
+        desc: ''
+        selected: false
+        outputs:
+        - variable: reply
+          value_selector:
+          - env
+          - ERROR_MESSAGE
+          value_type: string
+    - id: write_failed
+      type: custom
+      position:
+        x: 1580
+        y: 280
+      positionAbsolute:
+        x: 1580
+        y: 280
+      width: 244
+      height: 100
+      sourcePosition: right
+      targetPosition: left
+      data:
+        title: 本回合未完成
+        type: end
+        desc: ''
+        selected: false
+        outputs:
+        - variable: reply
+          value_selector:
+          - env
+          - ERROR_MESSAGE
+          value_type: string
+    edges:
+    - id: start-source-memory
+      type: custom
+      source: start
+      target: memory
+      sourceHandle: source
+      targetHandle: target
+      data:
+        sourceType: start
+        targetType: http-request
+        isInIteration: false
+    - id: memory-source-read_ok
+      type: custom
+      source: memory
+      target: read_ok
+      sourceHandle: source
+      targetHandle: target
+      data:
+        sourceType: http-request
+        targetType: if-else
+        isInIteration: false
+    - id: read_ok-true-turn
+      type: custom
+      source: read_ok
+      target: turn
+      sourceHandle: 'true'
+      targetHandle: target
+      data:
+        sourceType: if-else
+        targetType: http-request
+        isInIteration: false
+    - id: read_ok-false-read_failed
+      type: custom
+      source: read_ok
+      target: read_failed
+      sourceHandle: 'false'
+      targetHandle: target
+      data:
+        sourceType: if-else
+        targetType: end
+        isInIteration: false
+    - id: turn-source-write_ok
+      type: custom
+      source: turn
+      target: write_ok
+      sourceHandle: source
+      targetHandle: target
+      data:
+        sourceType: http-request
+        targetType: if-else
+        isInIteration: false
+    - id: write_ok-true-end
+      type: custom
+      source: write_ok
+      target: end
+      sourceHandle: 'true'
+      targetHandle: target
+      data:
+        sourceType: if-else
+        targetType: end
+        isInIteration: false
+    - id: write_ok-false-write_failed
+      type: custom
+      source: write_ok
+      target: write_failed
+      sourceHandle: 'false'
+      targetHandle: target
+      data:
+        sourceType: if-else
+        targetType: end
+        isInIteration: false
+    viewport:
+      x: 30
+      y: 80
+      zoom: 0.7

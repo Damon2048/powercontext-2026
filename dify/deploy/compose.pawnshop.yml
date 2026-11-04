@@ -1,0 +1,23 @@
+# Overlay for the unmodified official Dify 1.9.2 docker/docker-compose.yaml.
+# Set PAWNSHOP_SOURCE_DIR and PAWNSHOP_ENV_FILE to absolute paths before invoking Compose.
+services:
+  pawnshop:
+    build:
+      context: ${PAWNSHOP_SOURCE_DIR:?Set absolute path to the submitted dify directory}
+      dockerfile: Dockerfile
+    env_file:
+      - ${PAWNSHOP_ENV_FILE:?Set absolute path to the local .env file}
+    environment:
+      PAWNSHOP_DATA_DIR: /data
+    volumes:
+      - pawnshop_data:/data
+    networks:
+      - default
+      - ssrf_proxy_network
+    restart: unless-stopped
+  ssrf_proxy:
+    volumes:
+      - ${PAWNSHOP_SOURCE_DIR}/deploy/pawnshop.conf:/etc/squid/conf.d/pawnshop.conf:ro
+
+volumes:
+  pawnshop_data:

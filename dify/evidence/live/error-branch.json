@@ -1,0 +1,11 @@
+{
+  "http_status": 200,
+  "input": {
+    "passport": "bad",
+    "action": "成交"
+  },
+  "workflow_run_id": "9de7d6dd-1915-483d-ad0b-78bb5b297fa4",
+  "status": "partial-succeeded",
+  "reply": "本回合未完成。请检查通行证、后端连接或重新查账核实，再重试；不要把此提示当作已成交。",
+  "assertion": "No successful trade is claimed for invalid passport"
+}
