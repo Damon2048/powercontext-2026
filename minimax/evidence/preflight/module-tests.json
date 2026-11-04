@@ -1,0 +1,26 @@
+{
+  "command": [
+    "uv",
+    "run",
+    "--project",
+    "minimax",
+    "--locked",
+    "python",
+    "-m",
+    "pytest",
+    "-q",
+    "minimax/tests"
+  ],
+  "exit_code": 0,
+  "source_sha256": {
+    "sdd_context/__init__.py": "33d1dcf7fb03d0a821bc81d2221c5d3b0ba6256d3dd734e74a524ee8a34a4af0",
+    "sdd_context/__main__.py": "c84bf02682271ff9816a58fd682c5a2ee4fa4f83992797420132285bee3449ab",
+    "sdd_context/agent.py": "19365435c6f3a3697a3648130a94611b9da002c5dfc47758296d38938f00bbd2",
+    "sdd_context/cli.py": "71d7f37d31c63e2e2ac64b4936f570d3e7279129a82ad591bed4add4243a2418",
+    "sdd_context/index.py": "1a3be94a71f0320fc3f5824407c9b93cfeae6ca4adf5d9037a71a0bde1b9a480",
+    "sdd_context/state.py": "4db6cb8b2cf6c836951f53b22cbcc9729ef77a8990e2deded89bd01057af43a2",
+    "sdd_context/verification.py": "b02275ce9cfb5699db5819a662facc15858fa68f7ffaf0386011db7cae7db549",
+    "scripts/validate.py": "5aae31442fdd517a1eac56519d5278bbcd35deff8ccbf71d80cbe4a5b0efdd5b",
+    "tests/test_context.py": "cad73f03435eaae992906cf54f632d41fd6a9aad799c3e0ca523fc603b277fbe"
+  }
+}

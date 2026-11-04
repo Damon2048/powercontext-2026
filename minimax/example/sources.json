@@ -1,0 +1,9 @@
+[
+  {"id": "ORD-STATUS", "kind": "spec", "path": "specs/status.md", "symbol": "ORD-STATUS", "terms": "order status filtering select_orders"},
+  {"id": "ORD-COMPAT", "kind": "spec", "path": "specs/compatibility.md", "symbol": "ORD-COMPAT", "terms": "order customer_id filtering compatibility select_orders"},
+  {"id": "CODE-ORDERS", "kind": "code", "path": "orders.py", "symbol": "select_orders", "terms": "order status filtering select_orders"},
+  {"id": "TEST-STATUS", "kind": "test", "path": "tests/test_status.py", "symbol": "test_pending_status", "terms": "order status filtering select_orders"},
+  {"id": "TEST-REGRESSION", "kind": "test", "path": "tests/test_regression.py", "symbol": "test_customer_filter", "terms": "order customer_id filtering compatibility select_orders"},
+  {"id": "DATA-ORDERS", "kind": "data", "path": "data/orders.json", "symbol": "", "terms": "order status filtering select_orders"},
+  {"id": "SHIP-ETA", "kind": "spec", "path": "specs/shipping.md", "symbol": "SHIP-ETA", "terms": "shipping delivery carrier eta"}
+]

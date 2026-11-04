@@ -1,0 +1,29 @@
+{
+  "record_type": "sanitized observations from actual diagnostic requests; no headers or credentials retained",
+  "observations": [
+    {
+      "endpoint": "https://api.minimaxi.com/v1/chat/completions",
+      "http_status": 402,
+      "error_type": "insufficient_balance_error",
+      "message": "insufficient balance (1008)"
+    },
+    {
+      "endpoint": "https://www.minimaxi.com/v1/token_plan/remains",
+      "http_status": 200,
+      "status_code": 2062,
+      "status_msg": "no active token plan subscription"
+    },
+    {
+      "endpoint": "https://api.minimaxi.com/anthropic/v1/messages",
+      "http_status": 402,
+      "error_type": "insufficient_balance_error",
+      "message": "insufficient balance (1008)"
+    },
+    {
+      "endpoint": "https://www.minimax.io/v1/token_plan/remains",
+      "http_status": 200,
+      "status_code": 2049,
+      "status_msg": "invalid api key"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "id": "orders-status-filter",
+  "query": "Repair order status filtering in select_orders; preserve customer_id filtering compatibility and input order.",
+  "goal": "修复 orders.py::select_orders 忽略 status 参数的问题，按 ORD-STATUS 规范化并筛选，保持 ORD-COMPAT 的原有行为。只修改 orders.py。",
+  "required_sources": ["ORD-STATUS", "ORD-COMPAT", "CODE-ORDERS", "TEST-STATUS", "TEST-REGRESSION", "DATA-ORDERS"],
+  "done_when": ["相同目标测试在修改前发生行为断言失败，修改后全部通过", "回归测试修改前后全部通过", "重启后读到 PowerContext 中的验证结果并用于上下文"]
+}

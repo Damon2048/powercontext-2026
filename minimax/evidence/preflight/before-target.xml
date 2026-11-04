@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="9" skipped="0" tests="9" time="0.048" timestamp="2026-11-04T21:53:37.533730+08:00" hostname="LAPTOP-Damon"><testcase classname="tests.test_status" name="test_pending_status" time="0.001"><failure message="AssertionError: assert ['A1', 'B1', 'A2', 'B2', 'A3'] == ['A1', 'A3']&#10;  &#10;  At index 1 diff: 'B1' != 'A3'&#10;  Left contains 3 more items, first extra item: 'A2'&#10;  Use -v to get more diff">orders = [{'customer_id': 'alice', 'id': 'A1', 'status': 'pending', 'total': 100}, {'customer_id': 'bob', 'id': 'B1', 'status':...id': 'B2', 'status': 'cancelled', 'total': 70}, {'customer_id': 'alice', 'id': 'A3', 'status': 'pending', 'total': 90}]
+
+    def test_pending_status(orders):
+&gt;       assert [o["id"] for o in select_orders(orders, status="pending")] == ["A1", "A3"]
+E       AssertionError: assert ['A1', 'B1', 'A2', 'B2', 'A3'] == ['A1', 'A3']
+E
+E         At index 1 diff: 'B1' != 'A3'
+E         Left contains 3 more items, first extra item: 'A2'
+E         Use -v to get more diff
+
+tests/test_status.py:7: AssertionError</failure></testcase><testcase classname="tests.test_status" name="test_normalize_status" time="0.001"><failure message="AssertionError: assert ['A1', 'B1', 'A2', 'B2', 'A3'] == ['B1', 'A2']&#10;  &#10;  At index 0 diff: 'A1' != 'B1'&#10;  Left contains 3 more items, first extra item: 'A2'&#10;  Use -v to get more diff">orders = [{'customer_id': 'alice', 'id': 'A1', 'status': 'pending', 'total': 100}, {'customer_id': 'bob', 'id': 'B1', 'status':...id': 'B2', 'status': 'cancelled', 'total': 70}, {'customer_id': 'alice', 'id': 'A3', 'status': 'pending', 'total': 90}]
+
+    def test_normalize_status(orders):
+&gt;       assert [o["id"] for o in select_orders(orders, status=" PAID ")] == ["B1", "A2"]
+E       AssertionError: assert ['A1', 'B1', 'A2', 'B2', 'A3'] == ['B1', 'A2']
+E
+E         At index 0 diff: 'A1' != 'B1'
+E         Left contains 3 more items, first extra item: 'A2'
+E         Use -v to get more diff
+
+tests/test_status.py:11: AssertionError</failure></testcase><testcase classname="tests.test_status" name="test_status_and_customer_intersection" time="0.000"><failure message="AssertionError: assert ['A1', 'A2', 'A3'] == ['A2']&#10;  &#10;  At index 0 diff: 'A1' != 'A2'&#10;  Left contains 2 more items, first extra item: 'A2'&#10;  Use -v to get more diff">orders = [{'customer_id': 'alice', 'id': 'A1', 'status': 'pending', 'total': 100}, {'customer_id': 'bob', 'id': 'B1', 'status':...id': 'B2', 'status': 'cancelled', 'total': 70}, {'customer_id': 'alice', 'id': 'A3', 'status': 'pending', 'total': 90}]
+
+    def test_status_and_customer_intersection(orders):
+&gt;       assert [o["id"] for o in select_orders(orders, customer_id="alice", status="paid")] == ["A2"]
+E       AssertionError: assert ['A1', 'A2', 'A3'] == ['A2']
+E
+E         At index 0 diff: 'A1' != 'A2'
+E         Left contains 2 more items, first extra item: 'A2'
+E         Use -v to get more diff
+
+tests/test_status.py:15: AssertionError</failure></testcase><testcase classname="tests.test_status" name="test_no_matching_status" time="0.001"><failure message="AssertionError: assert [{'customer_i... 'total': 90}] == []&#10;  &#10;  Left contains 3 more items, first extra item: {'customer_id': 'alice', 'id': 'A1', 'status': 'pending', 'total': 100}&#10;  Use -v to get more diff">orders = [{'customer_id': 'alice', 'id': 'A1', 'status': 'pending', 'total': 100}, {'customer_id': 'bob', 'id': 'B1', 'status':...id': 'B2', 'status': 'cancelled', 'total': 70}, {'customer_id': 'alice', 'id': 'A3', 'status': 'pending', 'total': 90}]
+
+    def test_no_matching_status(orders):
+&gt;       assert select_orders(orders, customer_id="alice", status="cancelled") == []
+E       AssertionError: assert [{'customer_i... 'total': 90}] == []
+E
+E         Left contains 3 more items, first extra item: {'customer_id': 'alice', 'id': 'A1', 'status': 'pending', 'total': 100}
+E         Use -v to get more diff
+
+tests/test_status.py:19: AssertionError</failure></testcase><testcase classname="tests.test_status" name="test_invalid_status[]" time="0.001"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">orders = [{'customer_id': 'alice', 'id': 'A1', 'status': 'pending', 'total': 100}, {'customer_id': 'bob', 'id': 'B1', 'status':...id': 'B2', 'status': 'cancelled', 'total': 70}, {'customer_id': 'alice', 'id': 'A3', 'status': 'pending', 'total': 90}]
+status = ''
+
+    @pytest.mark.parametrize("status", ["", "  ", "refunded", 1, False])
+    def test_invalid_status(orders, status):
+&gt;       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE &lt;class 'ValueError'&gt;
+
+tests/test_status.py:24: Failed</failure></testcase><testcase classname="tests.test_status" name="test_invalid_status[  ]" time="0.000"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">orders = [{'customer_id': 'alice', 'id': 'A1', 'status': 'pending', 'total': 100}, {'customer_id': 'bob', 'id': 'B1', 'status':...id': 'B2', 'status': 'cancelled', 'total': 70}, {'customer_id': 'alice', 'id': 'A3', 'status': 'pending', 'total': 90}]
+status = '  '
+
+    @pytest.mark.parametrize("status", ["", "  ", "refunded", 1, False])
+    def test_invalid_status(orders, status):
+&gt;       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE &lt;class 'ValueError'&gt;
+
+tests/test_status.py:24: Failed</failure></testcase><testcase classname="tests.test_status" name="test_invalid_status[refunded]" time="0.001"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">orders = [{'customer_id': 'alice', 'id': 'A1', 'status': 'pending', 'total': 100}, {'customer_id': 'bob', 'id': 'B1', 'status':...id': 'B2', 'status': 'cancelled', 'total': 70}, {'customer_id': 'alice', 'id': 'A3', 'status': 'pending', 'total': 90}]
+status = 'refunded'
+
+    @pytest.mark.parametrize("status", ["", "  ", "refunded", 1, False])
+    def test_invalid_status(orders, status):
+&gt;       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE &lt;class 'ValueError'&gt;
+
+tests/test_status.py:24: Failed</failure></testcase><testcase classname="tests.test_status" name="test_invalid_status[1]" time="0.000"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">orders = [{'customer_id': 'alice', 'id': 'A1', 'status': 'pending', 'total': 100}, {'customer_id': 'bob', 'id': 'B1', 'status':...id': 'B2', 'status': 'cancelled', 'total': 70}, {'customer_id': 'alice', 'id': 'A3', 'status': 'pending', 'total': 90}]
+status = 1
+
+    @pytest.mark.parametrize("status", ["", "  ", "refunded", 1, False])
+    def test_invalid_status(orders, status):
+&gt;       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE &lt;class 'ValueError'&gt;
+
+tests/test_status.py:24: Failed</failure></testcase><testcase classname="tests.test_status" name="test_invalid_status[False]" time="0.000"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">orders = [{'customer_id': 'alice', 'id': 'A1', 'status': 'pending', 'total': 100}, {'customer_id': 'bob', 'id': 'B1', 'status':...id': 'B2', 'status': 'cancelled', 'total': 70}, {'customer_id': 'alice', 'id': 'A3', 'status': 'pending', 'total': 90}]
+status = False
+
+    @pytest.mark.parametrize("status", ["", "  ", "refunded", 1, False])
+    def test_invalid_status(orders, status):
+&gt;       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE &lt;class 'ValueError'&gt;
+
+tests/test_status.py:24: Failed</failure></testcase></testsuite></testsuites>

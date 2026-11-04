@@ -1,0 +1,83 @@
+[
+  {
+    "command": [
+      "/home/damon/code/powercontext-2026/minimax/.venv/bin/python",
+      "-m",
+      "sdd_context",
+      "--work",
+      "/home/damon/code/powercontext-2026/minimax/.work/q6-live",
+      "init"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/home/damon/code/powercontext-2026/minimax/.venv/bin/python",
+      "-m",
+      "sdd_context",
+      "--work",
+      "/home/damon/code/powercontext-2026/minimax/.work/q6-live",
+      "ingest"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/home/damon/code/powercontext-2026/minimax/.venv/bin/python",
+      "-m",
+      "sdd_context",
+      "--work",
+      "/home/damon/code/powercontext-2026/minimax/.work/q6-live",
+      "verify",
+      "--label",
+      "before"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/home/damon/code/powercontext-2026/minimax/.venv/bin/python",
+      "-m",
+      "sdd_context",
+      "--work",
+      "/home/damon/code/powercontext-2026/minimax/.work/q6-live",
+      "context"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/home/damon/code/powercontext-2026/minimax/.venv/bin/python",
+      "-m",
+      "sdd_context",
+      "--work",
+      "/home/damon/code/powercontext-2026/minimax/.work/q6-live",
+      "state",
+      "--file",
+      "/home/damon/code/powercontext-2026/minimax/.work/q6-live/pending.json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/home/damon/code/powercontext-2026/minimax/.venv/bin/python",
+      "-m",
+      "sdd_context",
+      "--work",
+      "/home/damon/code/powercontext-2026/minimax/.work/q6-live",
+      "context"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/home/damon/code/powercontext-2026/minimax/.venv/bin/python",
+      "-m",
+      "sdd_context",
+      "--work",
+      "/home/damon/code/powercontext-2026/minimax/.work/q6-live",
+      "generate"
+    ],
+    "exit_code": 1
+  }
+]

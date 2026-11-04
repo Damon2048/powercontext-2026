@@ -1,0 +1,7 @@
+[
+  {"id": "A1", "customer_id": "alice", "status": "pending", "total": 100},
+  {"id": "B1", "customer_id": "bob", "status": "paid", "total": 220},
+  {"id": "A2", "customer_id": "alice", "status": "paid", "total": 300},
+  {"id": "B2", "customer_id": "bob", "status": "cancelled", "total": 70},
+  {"id": "A3", "customer_id": "alice", "status": "pending", "total": 90}
+]
