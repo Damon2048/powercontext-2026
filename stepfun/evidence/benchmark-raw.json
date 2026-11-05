@@ -1,0 +1,5400 @@
+{
+  "conditions": {
+    "time": "2026-11-05T08:19:25.111Z",
+    "browser": "156.0.8078.80",
+    "os": "win32 10.0.26300",
+    "cpu": "AMD Ryzen 7 6800H with Radeon Graphics         ",
+    "logicalCpus": 16,
+    "memoryBytes": 16296271872,
+    "documents": 16,
+    "queries": 8,
+    "repeats": 3,
+    "threadLimit": 4,
+    "model": {
+      "id": "Xenova/all-MiniLM-L6-v2",
+      "revision": "751bff37182d3f1213fa05d7196b954e230abad9",
+      "license": "Apache-2.0",
+      "dimension": 384,
+      "pooling": "mean",
+      "normalize": true,
+      "max_tokens": 256,
+      "files": [
+        "config.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "special_tokens_map.json",
+        "vocab.txt",
+        "onnx/model.onnx",
+        "onnx/model_quantized.onnx",
+        "onnx/model_fp16.onnx"
+      ]
+    },
+    "adapter": {
+      "vendor": "nvidia",
+      "architecture": "ampere",
+      "device": "",
+      "description": "",
+      "features": [
+        "depth32float-stencil8",
+        "rg11b10ufloat-renderable",
+        "bgra8unorm-storage",
+        "texture-formats-tier1",
+        "chromium-experimental-multi-draw-indirect",
+        "texture-compression-bc",
+        "dual-source-blending",
+        "core-features-and-limits",
+        "chromium-experimental-sampling-resource-table",
+        "chromium-experimental-timestamp-query-inside-passes",
+        "float32-filterable",
+        "indirect-first-instance",
+        "float32-blendable",
+        "atomic-vec2u-min-max",
+        "subgroup-size-control",
+        "texture-compression-unaligned",
+        "depth-clip-control",
+        "texture-compression-bc-sliced-3d",
+        "shader-f16",
+        "timestamp-query",
+        "clip-distances",
+        "texture-formats-tier2",
+        "primitive-index",
+        "texture-component-swizzle",
+        "subgroups"
+      ]
+    },
+    "gpuNote": "Physical browser GPU adapter; see vendor/architecture/device.",
+    "fp16Attempt": {
+      "key": "fp16:auto",
+      "requestedDtype": "fp16",
+      "dtype": "fp16",
+      "backend": "webgpu",
+      "fallbackReason": "",
+      "loadMs": 978.2600000053644,
+      "downloads": [
+        {
+          "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+          "ms": 9.534999996423721,
+          "bytes": 711661,
+          "transferBytes": 711961
+        },
+        {
+          "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+          "ms": 10.379999995231628,
+          "bytes": 366,
+          "transferBytes": 666
+        },
+        {
+          "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+          "ms": 10.25500001013279,
+          "bytes": 650,
+          "transferBytes": 950
+        },
+        {
+          "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model_fp16.onnx",
+          "ms": 139.02500000596046,
+          "bytes": 45297825,
+          "transferBytes": 45298125
+        }
+      ],
+      "threads": 4,
+      "cached": false
+    }
+  },
+  "rows": [
+    {
+      "label": "fp32-wasm-b1",
+      "dtype": "fp32",
+      "backend": "wasm",
+      "batchSize": 1,
+      "load": {
+        "key": "fp32:wasm",
+        "requestedDtype": "fp32",
+        "dtype": "fp32",
+        "backend": "wasm",
+        "fallbackReason": "",
+        "loadMs": 1053.405000001192,
+        "downloads": [
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+            "ms": 8.609999999403954,
+            "bytes": 711661,
+            "transferBytes": 711961
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+            "ms": 7.11999998986721,
+            "bytes": 366,
+            "transferBytes": 666
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+            "ms": 8.890000000596046,
+            "bytes": 650,
+            "transferBytes": 950
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model.onnx",
+            "ms": 257.7549999952316,
+            "bytes": 90387606,
+            "transferBytes": 90387906
+          }
+        ],
+        "threads": 4,
+        "cached": false
+      },
+      "coldEmbeddingMs": 66.81000000238419,
+      "trials": [
+        {
+          "kb": "benchmw39yh7j00",
+          "import": {
+            "embedMs": 216.98000000417233,
+            "writeMs": 309.17241200001445,
+            "refreshMs": 524.9312970000319,
+            "count": 16,
+            "chunks": 16,
+            "totalMs": 1182.1850000023842,
+            "info": {
+              "key": "fp32:wasm",
+              "requestedDtype": "fp32",
+              "dtype": "fp32",
+              "backend": "wasm",
+              "fallbackReason": "",
+              "loadMs": 0,
+              "downloads": [
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+                  "ms": 8.609999999403954,
+                  "bytes": 711661,
+                  "transferBytes": 711961
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+                  "ms": 7.11999998986721,
+                  "bytes": 366,
+                  "transferBytes": 666
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+                  "ms": 8.890000000596046,
+                  "bytes": 650,
+                  "transferBytes": 950
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model.onnx",
+                  "ms": 257.7549999952316,
+                  "bytes": 90387606,
+                  "transferBytes": 90387906
+                }
+              ],
+              "threads": 4,
+              "cached": true
+            }
+          },
+          "results": [
+            {
+              "query": "Why do leaves appear green in sunlight?",
+              "relevant": [
+                "leaves"
+              ],
+              "hybridIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.885000005364418,
+              "searchMs": 18.05317600001581,
+              "endToEndMs": 33.07500000298023
+            },
+            {
+              "query": "How can I extend the life of my phone battery?",
+              "relevant": [
+                "battery"
+              ],
+              "hybridIds": [
+                "plants",
+                "sleep",
+                "tides"
+              ],
+              "vectorIds": [
+                "battery",
+                "sleep",
+                "leaves"
+              ],
+              "hybrid": {
+                "recall": 0,
+                "ndcg": 0
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.715000003576279,
+              "searchMs": 5.715892000007443,
+              "endToEndMs": 21.82999999821186
+            },
+            {
+              "query": "What makes sea levels rise and fall?",
+              "relevant": [
+                "tides"
+              ],
+              "hybridIds": [
+                "tides",
+                "bread",
+                "index"
+              ],
+              "vectorIds": [
+                "tides",
+                "bread",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.840000003576279,
+              "searchMs": 6.615504000103101,
+              "endToEndMs": 23.08500000834465
+            },
+            {
+              "query": "How do I repair a punctured bicycle tire?",
+              "relevant": [
+                "bicycle"
+              ],
+              "hybridIds": [
+                "bicycle",
+                "mars",
+                "bread"
+              ],
+              "vectorIds": [
+                "bicycle",
+                "mars",
+                "plants"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.969999998807907,
+              "searchMs": 6.16728900000453,
+              "endToEndMs": 38.224999994039536
+            },
+            {
+              "query": "What causes bread dough to rise?",
+              "relevant": [
+                "bread"
+              ],
+              "hybridIds": [
+                "bread",
+                "tides",
+                "leaves"
+              ],
+              "vectorIds": [
+                "bread",
+                "tides",
+                "recycle"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 8.114999994635582,
+              "searchMs": 10.63966700003948,
+              "endToEndMs": 37.25999999046326
+            },
+            {
+              "query": "How does a rainbow split white light?",
+              "relevant": [
+                "rainbow"
+              ],
+              "hybridIds": [
+                "rainbow",
+                "sleep",
+                "git"
+              ],
+              "vectorIds": [
+                "rainbow",
+                "leaves",
+                "mars"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.394999995827675,
+              "searchMs": 6.0942630000645295,
+              "endToEndMs": 21.679999992251396
+            },
+            {
+              "query": "Why is Mars red?",
+              "relevant": [
+                "mars"
+              ],
+              "hybridIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.034999996423721,
+              "searchMs": 5.774990999954753,
+              "endToEndMs": 26.125
+            },
+            {
+              "query": "How can I find the shortest path in a graph without weights?",
+              "relevant": [
+                "breadth"
+              ],
+              "hybridIds": [
+                "breadth",
+                "privacy",
+                "plants"
+              ],
+              "vectorIds": [
+                "breadth",
+                "coffee",
+                "privacy"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 6.969999998807907,
+              "searchMs": 5.412364999996498,
+              "endToEndMs": 23.54000000655651
+            }
+          ]
+        },
+        {
+          "kb": "benchmw39yig601",
+          "import": {
+            "embedMs": 209.74000000953674,
+            "writeMs": 185.65176300005987,
+            "refreshMs": 404.09758699999657,
+            "count": 16,
+            "chunks": 16,
+            "totalMs": 873.265000000596,
+            "info": {
+              "key": "fp32:wasm",
+              "requestedDtype": "fp32",
+              "dtype": "fp32",
+              "backend": "wasm",
+              "fallbackReason": "",
+              "loadMs": 0,
+              "downloads": [
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+                  "ms": 8.609999999403954,
+                  "bytes": 711661,
+                  "transferBytes": 711961
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+                  "ms": 7.11999998986721,
+                  "bytes": 366,
+                  "transferBytes": 666
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+                  "ms": 8.890000000596046,
+                  "bytes": 650,
+                  "transferBytes": 950
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model.onnx",
+                  "ms": 257.7549999952316,
+                  "bytes": 90387606,
+                  "transferBytes": 90387906
+                }
+              ],
+              "threads": 4,
+              "cached": true
+            }
+          },
+          "results": [
+            {
+              "query": "Why do leaves appear green in sunlight?",
+              "relevant": [
+                "leaves"
+              ],
+              "hybridIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 6.49499998986721,
+              "searchMs": 18.741777000017464,
+              "endToEndMs": 42.689999997615814
+            },
+            {
+              "query": "How can I extend the life of my phone battery?",
+              "relevant": [
+                "battery"
+              ],
+              "hybridIds": [
+                "plants",
+                "sleep",
+                "tides"
+              ],
+              "vectorIds": [
+                "battery",
+                "sleep",
+                "leaves"
+              ],
+              "hybrid": {
+                "recall": 0,
+                "ndcg": 0
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 6.7650000005960464,
+              "searchMs": 5.817432000068948,
+              "endToEndMs": 25.185000002384186
+            },
+            {
+              "query": "What makes sea levels rise and fall?",
+              "relevant": [
+                "tides"
+              ],
+              "hybridIds": [
+                "tides",
+                "bread",
+                "index"
+              ],
+              "vectorIds": [
+                "tides",
+                "bread",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 7.079999998211861,
+              "searchMs": 5.936365999979898,
+              "endToEndMs": 24.05000001192093
+            },
+            {
+              "query": "How do I repair a punctured bicycle tire?",
+              "relevant": [
+                "bicycle"
+              ],
+              "hybridIds": [
+                "bicycle",
+                "mars",
+                "bread"
+              ],
+              "vectorIds": [
+                "bicycle",
+                "mars",
+                "plants"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 6.454999998211861,
+              "searchMs": 8.409610999980941,
+              "endToEndMs": 26.580000013113022
+            },
+            {
+              "query": "What causes bread dough to rise?",
+              "relevant": [
+                "bread"
+              ],
+              "hybridIds": [
+                "bread",
+                "tides",
+                "leaves"
+              ],
+              "vectorIds": [
+                "bread",
+                "tides",
+                "recycle"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 6.189999997615814,
+              "searchMs": 7.024434000020847,
+              "endToEndMs": 25.34000000357628
+            },
+            {
+              "query": "How does a rainbow split white light?",
+              "relevant": [
+                "rainbow"
+              ],
+              "hybridIds": [
+                "rainbow",
+                "sleep",
+                "git"
+              ],
+              "vectorIds": [
+                "rainbow",
+                "leaves",
+                "mars"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.969999998807907,
+              "searchMs": 6.01692299998831,
+              "endToEndMs": 25.469999998807907
+            },
+            {
+              "query": "Why is Mars red?",
+              "relevant": [
+                "mars"
+              ],
+              "hybridIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.479999989271164,
+              "searchMs": 5.870560999959707,
+              "endToEndMs": 23.12000000476837
+            },
+            {
+              "query": "How can I find the shortest path in a graph without weights?",
+              "relevant": [
+                "breadth"
+              ],
+              "hybridIds": [
+                "breadth",
+                "privacy",
+                "plants"
+              ],
+              "vectorIds": [
+                "breadth",
+                "coffee",
+                "privacy"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 7.935000002384186,
+              "searchMs": 6.5230170000577345,
+              "endToEndMs": 26.555000007152557
+            }
+          ]
+        },
+        {
+          "kb": "benchmw39yjgo02",
+          "import": {
+            "embedMs": 226.07999999821186,
+            "writeMs": 144.634117999929,
+            "refreshMs": 503.37842700001784,
+            "count": 16,
+            "chunks": 16,
+            "totalMs": 953.6149999946356,
+            "info": {
+              "key": "fp32:wasm",
+              "requestedDtype": "fp32",
+              "dtype": "fp32",
+              "backend": "wasm",
+              "fallbackReason": "",
+              "loadMs": 0,
+              "downloads": [
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+                  "ms": 8.609999999403954,
+                  "bytes": 711661,
+                  "transferBytes": 711961
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+                  "ms": 7.11999998986721,
+                  "bytes": 366,
+                  "transferBytes": 666
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+                  "ms": 8.890000000596046,
+                  "bytes": 650,
+                  "transferBytes": 950
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model.onnx",
+                  "ms": 257.7549999952316,
+                  "bytes": 90387606,
+                  "transferBytes": 90387906
+                }
+              ],
+              "threads": 4,
+              "cached": true
+            }
+          },
+          "results": [
+            {
+              "query": "Why do leaves appear green in sunlight?",
+              "relevant": [
+                "leaves"
+              ],
+              "hybridIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.084999993443489,
+              "searchMs": 10.113765000016429,
+              "endToEndMs": 25.99500000476837
+            },
+            {
+              "query": "How can I extend the life of my phone battery?",
+              "relevant": [
+                "battery"
+              ],
+              "hybridIds": [
+                "plants",
+                "sleep",
+                "tides"
+              ],
+              "vectorIds": [
+                "battery",
+                "sleep",
+                "leaves"
+              ],
+              "hybrid": {
+                "recall": 0,
+                "ndcg": 0
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.685000002384186,
+              "searchMs": 4.884670999948867,
+              "endToEndMs": 19.08499999344349
+            },
+            {
+              "query": "What makes sea levels rise and fall?",
+              "relevant": [
+                "tides"
+              ],
+              "hybridIds": [
+                "tides",
+                "bread",
+                "index"
+              ],
+              "vectorIds": [
+                "tides",
+                "bread",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.91499999165535,
+              "searchMs": 5.875525999930687,
+              "endToEndMs": 20.950000002980232
+            },
+            {
+              "query": "How do I repair a punctured bicycle tire?",
+              "relevant": [
+                "bicycle"
+              ],
+              "hybridIds": [
+                "bicycle",
+                "mars",
+                "bread"
+              ],
+              "vectorIds": [
+                "bicycle",
+                "mars",
+                "plants"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 6.100000008940697,
+              "searchMs": 5.052882999996655,
+              "endToEndMs": 20.894999995827675
+            },
+            {
+              "query": "What causes bread dough to rise?",
+              "relevant": [
+                "bread"
+              ],
+              "hybridIds": [
+                "bread",
+                "tides",
+                "leaves"
+              ],
+              "vectorIds": [
+                "bread",
+                "tides",
+                "recycle"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.7750000059604645,
+              "searchMs": 5.053686000057496,
+              "endToEndMs": 20.114999994635582
+            },
+            {
+              "query": "How does a rainbow split white light?",
+              "relevant": [
+                "rainbow"
+              ],
+              "hybridIds": [
+                "rainbow",
+                "sleep",
+                "git"
+              ],
+              "vectorIds": [
+                "rainbow",
+                "leaves",
+                "mars"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.180000007152557,
+              "searchMs": 5.1057769999606535,
+              "endToEndMs": 20.515000000596046
+            },
+            {
+              "query": "Why is Mars red?",
+              "relevant": [
+                "mars"
+              ],
+              "hybridIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 3.7000000029802322,
+              "searchMs": 5.079202000051737,
+              "endToEndMs": 18.44999998807907
+            },
+            {
+              "query": "How can I find the shortest path in a graph without weights?",
+              "relevant": [
+                "breadth"
+              ],
+              "hybridIds": [
+                "breadth",
+                "privacy",
+                "plants"
+              ],
+              "vectorIds": [
+                "breadth",
+                "coffee",
+                "privacy"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 6.575000002980232,
+              "searchMs": 4.82558499998413,
+              "endToEndMs": 21.525000005960464
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "q8-wasm-b1",
+      "dtype": "q8",
+      "backend": "wasm",
+      "batchSize": 1,
+      "load": {
+        "key": "q8:wasm",
+        "requestedDtype": "q8",
+        "dtype": "q8",
+        "backend": "wasm",
+        "fallbackReason": "",
+        "loadMs": 717.9350000023842,
+        "downloads": [
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+            "ms": 8.415000006556511,
+            "bytes": 711661,
+            "transferBytes": 711961
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+            "ms": 6.524999991059303,
+            "bytes": 366,
+            "transferBytes": 666
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+            "ms": 8.75500001013279,
+            "bytes": 650,
+            "transferBytes": 950
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model_quantized.onnx",
+            "ms": 58.59499999880791,
+            "bytes": 22972370,
+            "transferBytes": 22972670
+          }
+        ],
+        "threads": 4,
+        "cached": false
+      },
+      "coldEmbeddingMs": 64.51500000059605,
+      "trials": [
+        {
+          "kb": "benchmw39ylfs10",
+          "import": {
+            "embedMs": 182.3349999934435,
+            "writeMs": 160.9948109999532,
+            "refreshMs": 507.50182800006587,
+            "count": 16,
+            "chunks": 16,
+            "totalMs": 906.0049999952316,
+            "info": {
+              "key": "q8:wasm",
+              "requestedDtype": "q8",
+              "dtype": "q8",
+              "backend": "wasm",
+              "fallbackReason": "",
+              "loadMs": 0,
+              "downloads": [
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+                  "ms": 8.415000006556511,
+                  "bytes": 711661,
+                  "transferBytes": 711961
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+                  "ms": 6.524999991059303,
+                  "bytes": 366,
+                  "transferBytes": 666
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+                  "ms": 8.75500001013279,
+                  "bytes": 650,
+                  "transferBytes": 950
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model_quantized.onnx",
+                  "ms": 58.59499999880791,
+                  "bytes": 22972370,
+                  "transferBytes": 22972670
+                }
+              ],
+              "threads": 4,
+              "cached": true
+            }
+          },
+          "results": [
+            {
+              "query": "Why do leaves appear green in sunlight?",
+              "relevant": [
+                "leaves"
+              ],
+              "hybridIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 3.740000009536743,
+              "searchMs": 12.178563000052236,
+              "endToEndMs": 25.645000010728836
+            },
+            {
+              "query": "How can I extend the life of my phone battery?",
+              "relevant": [
+                "battery"
+              ],
+              "hybridIds": [
+                "plants",
+                "sleep",
+                "mars"
+              ],
+              "vectorIds": [
+                "battery",
+                "sleep",
+                "leaves"
+              ],
+              "hybrid": {
+                "recall": 0,
+                "ndcg": 0
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.840000003576279,
+              "searchMs": 4.953887000097893,
+              "endToEndMs": 19.95499999821186
+            },
+            {
+              "query": "What makes sea levels rise and fall?",
+              "relevant": [
+                "tides"
+              ],
+              "hybridIds": [
+                "tides",
+                "bread",
+                "index"
+              ],
+              "vectorIds": [
+                "tides",
+                "bread",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.25,
+              "searchMs": 6.741217999951914,
+              "endToEndMs": 22.194999992847443
+            },
+            {
+              "query": "How do I repair a punctured bicycle tire?",
+              "relevant": [
+                "bicycle"
+              ],
+              "hybridIds": [
+                "bicycle",
+                "rainbow",
+                "mars"
+              ],
+              "vectorIds": [
+                "bicycle",
+                "mars",
+                "plants"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.754999995231628,
+              "searchMs": 5.649802000029013,
+              "endToEndMs": 21.830000013113022
+            },
+            {
+              "query": "What causes bread dough to rise?",
+              "relevant": [
+                "bread"
+              ],
+              "hybridIds": [
+                "bread",
+                "tides",
+                "leaves"
+              ],
+              "vectorIds": [
+                "bread",
+                "tides",
+                "recycle"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.084999993443489,
+              "searchMs": 5.443696000031196,
+              "endToEndMs": 20.12999999523163
+            },
+            {
+              "query": "How does a rainbow split white light?",
+              "relevant": [
+                "rainbow"
+              ],
+              "hybridIds": [
+                "rainbow",
+                "sleep",
+                "git"
+              ],
+              "vectorIds": [
+                "rainbow",
+                "leaves",
+                "mars"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 3.530000001192093,
+              "searchMs": 5.306427999981679,
+              "endToEndMs": 19.030000001192093
+            },
+            {
+              "query": "Why is Mars red?",
+              "relevant": [
+                "mars"
+              ],
+              "hybridIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.924999997019768,
+              "searchMs": 4.84509600000456,
+              "endToEndMs": 20.67000000178814
+            },
+            {
+              "query": "How can I find the shortest path in a graph without weights?",
+              "relevant": [
+                "breadth"
+              ],
+              "hybridIds": [
+                "breadth",
+                "privacy",
+                "plants"
+              ],
+              "vectorIds": [
+                "breadth",
+                "coffee",
+                "privacy"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.5,
+              "searchMs": 5.140498999971896,
+              "endToEndMs": 21.030000001192093
+            }
+          ]
+        },
+        {
+          "kb": "benchmw39yme511",
+          "import": {
+            "embedMs": 152.74000000953674,
+            "writeMs": 177.47556599997915,
+            "refreshMs": 703.6445850000018,
+            "count": 16,
+            "chunks": 16,
+            "totalMs": 1081.0450000017881,
+            "info": {
+              "key": "q8:wasm",
+              "requestedDtype": "q8",
+              "dtype": "q8",
+              "backend": "wasm",
+              "fallbackReason": "",
+              "loadMs": 0,
+              "downloads": [
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+                  "ms": 8.415000006556511,
+                  "bytes": 711661,
+                  "transferBytes": 711961
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+                  "ms": 6.524999991059303,
+                  "bytes": 366,
+                  "transferBytes": 666
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+                  "ms": 8.75500001013279,
+                  "bytes": 650,
+                  "transferBytes": 950
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model_quantized.onnx",
+                  "ms": 58.59499999880791,
+                  "bytes": 22972370,
+                  "transferBytes": 22972670
+                }
+              ],
+              "threads": 4,
+              "cached": true
+            }
+          },
+          "results": [
+            {
+              "query": "Why do leaves appear green in sunlight?",
+              "relevant": [
+                "leaves"
+              ],
+              "hybridIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.920000001788139,
+              "searchMs": 15.53582600003574,
+              "endToEndMs": 31.854999989271164
+            },
+            {
+              "query": "How can I extend the life of my phone battery?",
+              "relevant": [
+                "battery"
+              ],
+              "hybridIds": [
+                "plants",
+                "sleep",
+                "mars"
+              ],
+              "vectorIds": [
+                "battery",
+                "sleep",
+                "leaves"
+              ],
+              "hybrid": {
+                "recall": 0,
+                "ndcg": 0
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.805000007152557,
+              "searchMs": 6.413125000079162,
+              "endToEndMs": 23.644999995827675
+            },
+            {
+              "query": "What makes sea levels rise and fall?",
+              "relevant": [
+                "tides"
+              ],
+              "hybridIds": [
+                "tides",
+                "bread",
+                "index"
+              ],
+              "vectorIds": [
+                "tides",
+                "bread",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.5,
+              "searchMs": 5.882051000022329,
+              "endToEndMs": 23.20999999344349
+            },
+            {
+              "query": "How do I repair a punctured bicycle tire?",
+              "relevant": [
+                "bicycle"
+              ],
+              "hybridIds": [
+                "bicycle",
+                "rainbow",
+                "mars"
+              ],
+              "vectorIds": [
+                "bicycle",
+                "mars",
+                "plants"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.6099999994039536,
+              "searchMs": 5.463993999990635,
+              "endToEndMs": 22
+            },
+            {
+              "query": "What causes bread dough to rise?",
+              "relevant": [
+                "bread"
+              ],
+              "hybridIds": [
+                "bread",
+                "tides",
+                "leaves"
+              ],
+              "vectorIds": [
+                "bread",
+                "tides",
+                "recycle"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 7.0350000113248825,
+              "searchMs": 6.041464000009,
+              "endToEndMs": 24.155000001192093
+            },
+            {
+              "query": "How does a rainbow split white light?",
+              "relevant": [
+                "rainbow"
+              ],
+              "hybridIds": [
+                "rainbow",
+                "sleep",
+                "git"
+              ],
+              "vectorIds": [
+                "rainbow",
+                "leaves",
+                "mars"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.920000001788139,
+              "searchMs": 6.783954999991693,
+              "endToEndMs": 22.980000004172325
+            },
+            {
+              "query": "Why is Mars red?",
+              "relevant": [
+                "mars"
+              ],
+              "hybridIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.2650000005960464,
+              "searchMs": 6.730350999976508,
+              "endToEndMs": 22.50499999523163
+            },
+            {
+              "query": "How can I find the shortest path in a graph without weights?",
+              "relevant": [
+                "breadth"
+              ],
+              "hybridIds": [
+                "breadth",
+                "privacy",
+                "plants"
+              ],
+              "vectorIds": [
+                "breadth",
+                "coffee",
+                "privacy"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 6.08500000834465,
+              "searchMs": 5.128664000076242,
+              "endToEndMs": 22.344999998807907
+            }
+          ]
+        },
+        {
+          "kb": "benchmw39yniq12",
+          "import": {
+            "embedMs": 178.2099999934435,
+            "writeMs": 169.6632840000093,
+            "refreshMs": 708.4448189999675,
+            "count": 16,
+            "chunks": 16,
+            "totalMs": 1111.5450000017881,
+            "info": {
+              "key": "q8:wasm",
+              "requestedDtype": "q8",
+              "dtype": "q8",
+              "backend": "wasm",
+              "fallbackReason": "",
+              "loadMs": 0,
+              "downloads": [
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+                  "ms": 8.415000006556511,
+                  "bytes": 711661,
+                  "transferBytes": 711961
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+                  "ms": 6.524999991059303,
+                  "bytes": 366,
+                  "transferBytes": 666
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+                  "ms": 8.75500001013279,
+                  "bytes": 650,
+                  "transferBytes": 950
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model_quantized.onnx",
+                  "ms": 58.59499999880791,
+                  "bytes": 22972370,
+                  "transferBytes": 22972670
+                }
+              ],
+              "threads": 4,
+              "cached": true
+            }
+          },
+          "results": [
+            {
+              "query": "Why do leaves appear green in sunlight?",
+              "relevant": [
+                "leaves"
+              ],
+              "hybridIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.424999997019768,
+              "searchMs": 14.937352000037208,
+              "endToEndMs": 31.359999999403954
+            },
+            {
+              "query": "How can I extend the life of my phone battery?",
+              "relevant": [
+                "battery"
+              ],
+              "hybridIds": [
+                "plants",
+                "sleep",
+                "mars"
+              ],
+              "vectorIds": [
+                "battery",
+                "sleep",
+                "leaves"
+              ],
+              "hybrid": {
+                "recall": 0,
+                "ndcg": 0
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 6.24499998986721,
+              "searchMs": 10.34208299999591,
+              "endToEndMs": 32.310000002384186
+            },
+            {
+              "query": "What makes sea levels rise and fall?",
+              "relevant": [
+                "tides"
+              ],
+              "hybridIds": [
+                "tides",
+                "bread",
+                "index"
+              ],
+              "vectorIds": [
+                "tides",
+                "bread",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 6,
+              "searchMs": 5.544797999900766,
+              "endToEndMs": 26.45499999821186
+            },
+            {
+              "query": "How do I repair a punctured bicycle tire?",
+              "relevant": [
+                "bicycle"
+              ],
+              "hybridIds": [
+                "bicycle",
+                "rainbow",
+                "mars"
+              ],
+              "vectorIds": [
+                "bicycle",
+                "mars",
+                "plants"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 6.555000007152557,
+              "searchMs": 6.606065999949351,
+              "endToEndMs": 24.70499999821186
+            },
+            {
+              "query": "What causes bread dough to rise?",
+              "relevant": [
+                "bread"
+              ],
+              "hybridIds": [
+                "bread",
+                "tides",
+                "leaves"
+              ],
+              "vectorIds": [
+                "bread",
+                "tides",
+                "recycle"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.495000004768372,
+              "searchMs": 5.172821999993175,
+              "endToEndMs": 20.21500000357628
+            },
+            {
+              "query": "How does a rainbow split white light?",
+              "relevant": [
+                "rainbow"
+              ],
+              "hybridIds": [
+                "rainbow",
+                "sleep",
+                "git"
+              ],
+              "vectorIds": [
+                "rainbow",
+                "leaves",
+                "mars"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.615000009536743,
+              "searchMs": 4.9195789999794215,
+              "endToEndMs": 19.87000000476837
+            },
+            {
+              "query": "Why is Mars red?",
+              "relevant": [
+                "mars"
+              ],
+              "hybridIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 3.8499999940395355,
+              "searchMs": 4.4381849999772385,
+              "endToEndMs": 17.79000000655651
+            },
+            {
+              "query": "How can I find the shortest path in a graph without weights?",
+              "relevant": [
+                "breadth"
+              ],
+              "hybridIds": [
+                "breadth",
+                "privacy",
+                "plants"
+              ],
+              "vectorIds": [
+                "breadth",
+                "coffee",
+                "privacy"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.8900000005960464,
+              "searchMs": 5.387302999966778,
+              "endToEndMs": 20.86999998986721
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "q8-wasm-b4",
+      "dtype": "q8",
+      "backend": "wasm",
+      "batchSize": 4,
+      "load": {
+        "key": "q8:wasm",
+        "requestedDtype": "q8",
+        "dtype": "q8",
+        "backend": "wasm",
+        "fallbackReason": "",
+        "loadMs": 706.9249999970198,
+        "downloads": [
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+            "ms": 7.810000002384186,
+            "bytes": 711661,
+            "transferBytes": 711961
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+            "ms": 6.28999999165535,
+            "bytes": 366,
+            "transferBytes": 666
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+            "ms": 8.134999990463257,
+            "bytes": 650,
+            "transferBytes": 950
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model_quantized.onnx",
+            "ms": 63.21000000834465,
+            "bytes": 22972370,
+            "transferBytes": 22972670
+          }
+        ],
+        "threads": 4,
+        "cached": false
+      },
+      "coldEmbeddingMs": 74.95000000298023,
+      "trials": [
+        {
+          "kb": "benchmw39ypnn20",
+          "import": {
+            "embedMs": 133.8049999922514,
+            "writeMs": 189.9079779998865,
+            "refreshMs": 503.9182570000412,
+            "count": 16,
+            "chunks": 16,
+            "totalMs": 875.6500000059605,
+            "info": {
+              "key": "q8:wasm",
+              "requestedDtype": "q8",
+              "dtype": "q8",
+              "backend": "wasm",
+              "fallbackReason": "",
+              "loadMs": 0,
+              "downloads": [
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+                  "ms": 7.810000002384186,
+                  "bytes": 711661,
+                  "transferBytes": 711961
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+                  "ms": 6.28999999165535,
+                  "bytes": 366,
+                  "transferBytes": 666
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+                  "ms": 8.134999990463257,
+                  "bytes": 650,
+                  "transferBytes": 950
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model_quantized.onnx",
+                  "ms": 63.21000000834465,
+                  "bytes": 22972370,
+                  "transferBytes": 22972670
+                }
+              ],
+              "threads": 4,
+              "cached": true
+            }
+          },
+          "results": [
+            {
+              "query": "Why do leaves appear green in sunlight?",
+              "relevant": [
+                "leaves"
+              ],
+              "hybridIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 3.8799999952316284,
+              "searchMs": 13.231309000053443,
+              "endToEndMs": 29.17000000178814
+            },
+            {
+              "query": "How can I extend the life of my phone battery?",
+              "relevant": [
+                "battery"
+              ],
+              "hybridIds": [
+                "plants",
+                "sleep",
+                "mars"
+              ],
+              "vectorIds": [
+                "battery",
+                "sleep",
+                "leaves"
+              ],
+              "hybrid": {
+                "recall": 0,
+                "ndcg": 0
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.544999986886978,
+              "searchMs": 5.24147200002335,
+              "endToEndMs": 19.890000000596046
+            },
+            {
+              "query": "What makes sea levels rise and fall?",
+              "relevant": [
+                "tides"
+              ],
+              "hybridIds": [
+                "tides",
+                "bread",
+                "index"
+              ],
+              "vectorIds": [
+                "tides",
+                "bread",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.719999998807907,
+              "searchMs": 5.130574999959208,
+              "endToEndMs": 19.99499998986721
+            },
+            {
+              "query": "How do I repair a punctured bicycle tire?",
+              "relevant": [
+                "bicycle"
+              ],
+              "hybridIds": [
+                "bicycle",
+                "git",
+                "mars"
+              ],
+              "vectorIds": [
+                "bicycle",
+                "mars",
+                "plants"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.905000001192093,
+              "searchMs": 5.445564999943599,
+              "endToEndMs": 23.84000000357628
+            },
+            {
+              "query": "What causes bread dough to rise?",
+              "relevant": [
+                "bread"
+              ],
+              "hybridIds": [
+                "bread",
+                "tides",
+                "leaves"
+              ],
+              "vectorIds": [
+                "bread",
+                "tides",
+                "recycle"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 3.8400000035762787,
+              "searchMs": 7.300112999975681,
+              "endToEndMs": 22.21500000357628
+            },
+            {
+              "query": "How does a rainbow split white light?",
+              "relevant": [
+                "rainbow"
+              ],
+              "hybridIds": [
+                "rainbow",
+                "sleep",
+                "git"
+              ],
+              "vectorIds": [
+                "rainbow",
+                "leaves",
+                "mars"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.429999992251396,
+              "searchMs": 4.803200000082143,
+              "endToEndMs": 20.125
+            },
+            {
+              "query": "Why is Mars red?",
+              "relevant": [
+                "mars"
+              ],
+              "hybridIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.470000013709068,
+              "searchMs": 8.764912999933586,
+              "endToEndMs": 27.035000011324883
+            },
+            {
+              "query": "How can I find the shortest path in a graph without weights?",
+              "relevant": [
+                "breadth"
+              ],
+              "hybridIds": [
+                "breadth",
+                "privacy",
+                "plants"
+              ],
+              "vectorIds": [
+                "breadth",
+                "privacy",
+                "coffee"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 6.1400000005960464,
+              "searchMs": 8.739104000036605,
+              "endToEndMs": 27.364999994635582
+            }
+          ]
+        },
+        {
+          "kb": "benchmw39yqme21",
+          "import": {
+            "embedMs": 140.3449999988079,
+            "writeMs": 163.98686399997678,
+            "refreshMs": 506.20649400004186,
+            "count": 16,
+            "chunks": 16,
+            "totalMs": 868.375,
+            "info": {
+              "key": "q8:wasm",
+              "requestedDtype": "q8",
+              "dtype": "q8",
+              "backend": "wasm",
+              "fallbackReason": "",
+              "loadMs": 0,
+              "downloads": [
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+                  "ms": 7.810000002384186,
+                  "bytes": 711661,
+                  "transferBytes": 711961
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+                  "ms": 6.28999999165535,
+                  "bytes": 366,
+                  "transferBytes": 666
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+                  "ms": 8.134999990463257,
+                  "bytes": 650,
+                  "transferBytes": 950
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model_quantized.onnx",
+                  "ms": 63.21000000834465,
+                  "bytes": 22972370,
+                  "transferBytes": 22972670
+                }
+              ],
+              "threads": 4,
+              "cached": true
+            }
+          },
+          "results": [
+            {
+              "query": "Why do leaves appear green in sunlight?",
+              "relevant": [
+                "leaves"
+              ],
+              "hybridIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.329999998211861,
+              "searchMs": 12.290997999953106,
+              "endToEndMs": 29.564999997615814
+            },
+            {
+              "query": "How can I extend the life of my phone battery?",
+              "relevant": [
+                "battery"
+              ],
+              "hybridIds": [
+                "plants",
+                "sleep",
+                "mars"
+              ],
+              "vectorIds": [
+                "battery",
+                "sleep",
+                "leaves"
+              ],
+              "hybrid": {
+                "recall": 0,
+                "ndcg": 0
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.524999991059303,
+              "searchMs": 5.867199000087567,
+              "endToEndMs": 23.510000005364418
+            },
+            {
+              "query": "What makes sea levels rise and fall?",
+              "relevant": [
+                "tides"
+              ],
+              "hybridIds": [
+                "tides",
+                "bread",
+                "index"
+              ],
+              "vectorIds": [
+                "tides",
+                "bread",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.9649999886751175,
+              "searchMs": 6.616153999930248,
+              "endToEndMs": 24.99499998986721
+            },
+            {
+              "query": "How do I repair a punctured bicycle tire?",
+              "relevant": [
+                "bicycle"
+              ],
+              "hybridIds": [
+                "bicycle",
+                "git",
+                "mars"
+              ],
+              "vectorIds": [
+                "bicycle",
+                "mars",
+                "plants"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.730000004172325,
+              "searchMs": 5.301389000029303,
+              "endToEndMs": 21.769999995827675
+            },
+            {
+              "query": "What causes bread dough to rise?",
+              "relevant": [
+                "bread"
+              ],
+              "hybridIds": [
+                "bread",
+                "tides",
+                "leaves"
+              ],
+              "vectorIds": [
+                "bread",
+                "tides",
+                "recycle"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 3.8199999928474426,
+              "searchMs": 4.575116000021808,
+              "endToEndMs": 18.38000001013279
+            },
+            {
+              "query": "How does a rainbow split white light?",
+              "relevant": [
+                "rainbow"
+              ],
+              "hybridIds": [
+                "rainbow",
+                "sleep",
+                "git"
+              ],
+              "vectorIds": [
+                "rainbow",
+                "leaves",
+                "mars"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.230000004172325,
+              "searchMs": 5.286012000055052,
+              "endToEndMs": 22.724999994039536
+            },
+            {
+              "query": "Why is Mars red?",
+              "relevant": [
+                "mars"
+              ],
+              "hybridIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.179999992251396,
+              "searchMs": 5.969357999972999,
+              "endToEndMs": 19.24500000476837
+            },
+            {
+              "query": "How can I find the shortest path in a graph without weights?",
+              "relevant": [
+                "breadth"
+              ],
+              "hybridIds": [
+                "breadth",
+                "privacy",
+                "plants"
+              ],
+              "vectorIds": [
+                "breadth",
+                "privacy",
+                "coffee"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.730000004172325,
+              "searchMs": 4.423456999938935,
+              "endToEndMs": 19.825000002980232
+            }
+          ]
+        },
+        {
+          "kb": "benchmw39yrlc22",
+          "import": {
+            "embedMs": 142.45000000298023,
+            "writeMs": 185.39761799992993,
+            "refreshMs": 813.2265880000778,
+            "count": 16,
+            "chunks": 16,
+            "totalMs": 1186.1700000017881,
+            "info": {
+              "key": "q8:wasm",
+              "requestedDtype": "q8",
+              "dtype": "q8",
+              "backend": "wasm",
+              "fallbackReason": "",
+              "loadMs": 0,
+              "downloads": [
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+                  "ms": 7.810000002384186,
+                  "bytes": 711661,
+                  "transferBytes": 711961
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+                  "ms": 6.28999999165535,
+                  "bytes": 366,
+                  "transferBytes": 666
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+                  "ms": 8.134999990463257,
+                  "bytes": 650,
+                  "transferBytes": 950
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model_quantized.onnx",
+                  "ms": 63.21000000834465,
+                  "bytes": 22972370,
+                  "transferBytes": 22972670
+                }
+              ],
+              "threads": 4,
+              "cached": true
+            }
+          },
+          "results": [
+            {
+              "query": "Why do leaves appear green in sunlight?",
+              "relevant": [
+                "leaves"
+              ],
+              "hybridIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.679999992251396,
+              "searchMs": 10.272849999950267,
+              "endToEndMs": 24.724999994039536
+            },
+            {
+              "query": "How can I extend the life of my phone battery?",
+              "relevant": [
+                "battery"
+              ],
+              "hybridIds": [
+                "plants",
+                "sleep",
+                "mars"
+              ],
+              "vectorIds": [
+                "battery",
+                "sleep",
+                "leaves"
+              ],
+              "hybrid": {
+                "recall": 0,
+                "ndcg": 0
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.340000003576279,
+              "searchMs": 4.530864000087604,
+              "endToEndMs": 20.344999998807907
+            },
+            {
+              "query": "What makes sea levels rise and fall?",
+              "relevant": [
+                "tides"
+              ],
+              "hybridIds": [
+                "tides",
+                "bread",
+                "index"
+              ],
+              "vectorIds": [
+                "tides",
+                "bread",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.459999993443489,
+              "searchMs": 4.542710999958217,
+              "endToEndMs": 18.265000000596046
+            },
+            {
+              "query": "How do I repair a punctured bicycle tire?",
+              "relevant": [
+                "bicycle"
+              ],
+              "hybridIds": [
+                "bicycle",
+                "git",
+                "mars"
+              ],
+              "vectorIds": [
+                "bicycle",
+                "mars",
+                "plants"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.100000008940697,
+              "searchMs": 5.358544999966398,
+              "endToEndMs": 20.16499999165535
+            },
+            {
+              "query": "What causes bread dough to rise?",
+              "relevant": [
+                "bread"
+              ],
+              "hybridIds": [
+                "bread",
+                "tides",
+                "leaves"
+              ],
+              "vectorIds": [
+                "bread",
+                "tides",
+                "recycle"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.2249999940395355,
+              "searchMs": 4.6359389999415725,
+              "endToEndMs": 18.90999999642372
+            },
+            {
+              "query": "How does a rainbow split white light?",
+              "relevant": [
+                "rainbow"
+              ],
+              "hybridIds": [
+                "rainbow",
+                "sleep",
+                "git"
+              ],
+              "vectorIds": [
+                "rainbow",
+                "leaves",
+                "mars"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.629999995231628,
+              "searchMs": 4.273534000036307,
+              "endToEndMs": 19.010000005364418
+            },
+            {
+              "query": "Why is Mars red?",
+              "relevant": [
+                "mars"
+              ],
+              "hybridIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.1600000113248825,
+              "searchMs": 5.4175080000422895,
+              "endToEndMs": 20.099999994039536
+            },
+            {
+              "query": "How can I find the shortest path in a graph without weights?",
+              "relevant": [
+                "breadth"
+              ],
+              "hybridIds": [
+                "breadth",
+                "privacy",
+                "plants"
+              ],
+              "vectorIds": [
+                "breadth",
+                "privacy",
+                "coffee"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.754999995231628,
+              "searchMs": 4.529866999946535,
+              "endToEndMs": 19.54500000178814
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "q8-wasm-refresh-each",
+      "dtype": "q8",
+      "backend": "wasm",
+      "batchSize": 4,
+      "refreshEvery": true,
+      "load": {
+        "key": "q8:wasm",
+        "requestedDtype": "q8",
+        "dtype": "q8",
+        "backend": "wasm",
+        "fallbackReason": "",
+        "loadMs": 648.9100000113249,
+        "downloads": [
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+            "ms": 6.815000012516975,
+            "bytes": 711661,
+            "transferBytes": 711961
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+            "ms": 5.41499999165535,
+            "bytes": 366,
+            "transferBytes": 666
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+            "ms": 8.024999991059303,
+            "bytes": 650,
+            "transferBytes": 950
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model_quantized.onnx",
+            "ms": 59.95499999821186,
+            "bytes": 22972370,
+            "transferBytes": 22972670
+          }
+        ],
+        "threads": 4,
+        "cached": false
+      },
+      "coldEmbeddingMs": 67.81499999761581,
+      "trials": [
+        {
+          "kb": "benchmw39ytnz30",
+          "import": {
+            "embedMs": 147.60500000417233,
+            "writeMs": 166.81717499985825,
+            "refreshMs": 10826.014592000167,
+            "count": 16,
+            "chunks": 16,
+            "totalMs": 11033.780000001192,
+            "info": {
+              "key": "q8:wasm",
+              "requestedDtype": "q8",
+              "dtype": "q8",
+              "backend": "wasm",
+              "fallbackReason": "",
+              "loadMs": 0,
+              "downloads": [
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+                  "ms": 6.815000012516975,
+                  "bytes": 711661,
+                  "transferBytes": 711961
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+                  "ms": 5.41499999165535,
+                  "bytes": 366,
+                  "transferBytes": 666
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+                  "ms": 8.024999991059303,
+                  "bytes": 650,
+                  "transferBytes": 950
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model_quantized.onnx",
+                  "ms": 59.95499999821186,
+                  "bytes": 22972370,
+                  "transferBytes": 22972670
+                }
+              ],
+              "threads": 4,
+              "cached": true
+            }
+          },
+          "results": [
+            {
+              "query": "Why do leaves appear green in sunlight?",
+              "relevant": [
+                "leaves"
+              ],
+              "hybridIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 6.439999997615814,
+              "searchMs": 12.043149000033736,
+              "endToEndMs": 34.50999999046326
+            },
+            {
+              "query": "How can I extend the life of my phone battery?",
+              "relevant": [
+                "battery"
+              ],
+              "hybridIds": [
+                "plants",
+                "sleep",
+                "mars"
+              ],
+              "vectorIds": [
+                "battery",
+                "sleep",
+                "leaves"
+              ],
+              "hybrid": {
+                "recall": 0,
+                "ndcg": 0
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 6.129999995231628,
+              "searchMs": 5.580016000079922,
+              "endToEndMs": 21.535000011324883
+            },
+            {
+              "query": "What makes sea levels rise and fall?",
+              "relevant": [
+                "tides"
+              ],
+              "hybridIds": [
+                "tides",
+                "bread",
+                "index"
+              ],
+              "vectorIds": [
+                "tides",
+                "bread",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.825000002980232,
+              "searchMs": 7.231859999941662,
+              "endToEndMs": 24.594999998807907
+            },
+            {
+              "query": "How do I repair a punctured bicycle tire?",
+              "relevant": [
+                "bicycle"
+              ],
+              "hybridIds": [
+                "bicycle",
+                "git",
+                "mars"
+              ],
+              "vectorIds": [
+                "bicycle",
+                "mars",
+                "plants"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 6.3499999940395355,
+              "searchMs": 5.484046999947168,
+              "endToEndMs": 24.21000000834465
+            },
+            {
+              "query": "What causes bread dough to rise?",
+              "relevant": [
+                "bread"
+              ],
+              "hybridIds": [
+                "bread",
+                "tides",
+                "leaves"
+              ],
+              "vectorIds": [
+                "bread",
+                "tides",
+                "recycle"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.905000001192093,
+              "searchMs": 10.306126000010408,
+              "endToEndMs": 28.75499999523163
+            },
+            {
+              "query": "How does a rainbow split white light?",
+              "relevant": [
+                "rainbow"
+              ],
+              "hybridIds": [
+                "rainbow",
+                "sleep",
+                "git"
+              ],
+              "vectorIds": [
+                "rainbow",
+                "leaves",
+                "mars"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.319999992847443,
+              "searchMs": 6.88199300004635,
+              "endToEndMs": 23.939999997615814
+            },
+            {
+              "query": "Why is Mars red?",
+              "relevant": [
+                "mars"
+              ],
+              "hybridIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.9100000113248825,
+              "searchMs": 5.885736000025645,
+              "endToEndMs": 24.265000000596046
+            },
+            {
+              "query": "How can I find the shortest path in a graph without weights?",
+              "relevant": [
+                "breadth"
+              ],
+              "hybridIds": [
+                "breadth",
+                "privacy",
+                "plants"
+              ],
+              "vectorIds": [
+                "breadth",
+                "privacy",
+                "coffee"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 6.944999992847443,
+              "searchMs": 6.349649999989197,
+              "endToEndMs": 27.65999999642372
+            }
+          ]
+        },
+        {
+          "kb": "benchmw39z2hj31",
+          "import": {
+            "embedMs": 141.76999999582767,
+            "writeMs": 160.6788260001922,
+            "refreshMs": 11161.51029099978,
+            "count": 16,
+            "chunks": 16,
+            "totalMs": 11198.394999995828,
+            "info": {
+              "key": "q8:wasm",
+              "requestedDtype": "q8",
+              "dtype": "q8",
+              "backend": "wasm",
+              "fallbackReason": "",
+              "loadMs": 0,
+              "downloads": [
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+                  "ms": 6.815000012516975,
+                  "bytes": 711661,
+                  "transferBytes": 711961
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+                  "ms": 5.41499999165535,
+                  "bytes": 366,
+                  "transferBytes": 666
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+                  "ms": 8.024999991059303,
+                  "bytes": 650,
+                  "transferBytes": 950
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model_quantized.onnx",
+                  "ms": 59.95499999821186,
+                  "bytes": 22972370,
+                  "transferBytes": 22972670
+                }
+              ],
+              "threads": 4,
+              "cached": true
+            }
+          },
+          "results": [
+            {
+              "query": "Why do leaves appear green in sunlight?",
+              "relevant": [
+                "leaves"
+              ],
+              "hybridIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.209999993443489,
+              "searchMs": 10.47003000008408,
+              "endToEndMs": 27.780000001192093
+            },
+            {
+              "query": "How can I extend the life of my phone battery?",
+              "relevant": [
+                "battery"
+              ],
+              "hybridIds": [
+                "plants",
+                "sleep",
+                "mars"
+              ],
+              "vectorIds": [
+                "battery",
+                "sleep",
+                "leaves"
+              ],
+              "hybrid": {
+                "recall": 0,
+                "ndcg": 0
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.66499999165535,
+              "searchMs": 6.122881000046618,
+              "endToEndMs": 22.189999997615814
+            },
+            {
+              "query": "What makes sea levels rise and fall?",
+              "relevant": [
+                "tides"
+              ],
+              "hybridIds": [
+                "tides",
+                "bread",
+                "index"
+              ],
+              "vectorIds": [
+                "tides",
+                "bread",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.5,
+              "searchMs": 5.193438999936916,
+              "endToEndMs": 20.11999998986721
+            },
+            {
+              "query": "How do I repair a punctured bicycle tire?",
+              "relevant": [
+                "bicycle"
+              ],
+              "hybridIds": [
+                "bicycle",
+                "git",
+                "mars"
+              ],
+              "vectorIds": [
+                "bicycle",
+                "mars",
+                "plants"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.549999997019768,
+              "searchMs": 4.951371000031941,
+              "endToEndMs": 20.535000011324883
+            },
+            {
+              "query": "What causes bread dough to rise?",
+              "relevant": [
+                "bread"
+              ],
+              "hybridIds": [
+                "bread",
+                "tides",
+                "leaves"
+              ],
+              "vectorIds": [
+                "bread",
+                "tides",
+                "recycle"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.719999998807907,
+              "searchMs": 4.974801999982446,
+              "endToEndMs": 20.34000000357628
+            },
+            {
+              "query": "How does a rainbow split white light?",
+              "relevant": [
+                "rainbow"
+              ],
+              "hybridIds": [
+                "rainbow",
+                "sleep",
+                "git"
+              ],
+              "vectorIds": [
+                "rainbow",
+                "leaves",
+                "mars"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.094999998807907,
+              "searchMs": 5.202183999936096,
+              "endToEndMs": 19.924999997019768
+            },
+            {
+              "query": "Why is Mars red?",
+              "relevant": [
+                "mars"
+              ],
+              "hybridIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.135000005364418,
+              "searchMs": 4.644469000049867,
+              "endToEndMs": 19.189999997615814
+            },
+            {
+              "query": "How can I find the shortest path in a graph without weights?",
+              "relevant": [
+                "breadth"
+              ],
+              "hybridIds": [
+                "breadth",
+                "privacy",
+                "plants"
+              ],
+              "vectorIds": [
+                "breadth",
+                "privacy",
+                "coffee"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.740000009536743,
+              "searchMs": 4.452591000008397,
+              "endToEndMs": 19.34000000357628
+            }
+          ]
+        },
+        {
+          "kb": "benchmw39zbdz32",
+          "import": {
+            "embedMs": 141.71500000357628,
+            "writeMs": 160.61056200019084,
+            "refreshMs": 11088.976068999735,
+            "count": 16,
+            "chunks": 16,
+            "totalMs": 11161.870000004768,
+            "info": {
+              "key": "q8:wasm",
+              "requestedDtype": "q8",
+              "dtype": "q8",
+              "backend": "wasm",
+              "fallbackReason": "",
+              "loadMs": 0,
+              "downloads": [
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+                  "ms": 6.815000012516975,
+                  "bytes": 711661,
+                  "transferBytes": 711961
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+                  "ms": 5.41499999165535,
+                  "bytes": 366,
+                  "transferBytes": 666
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+                  "ms": 8.024999991059303,
+                  "bytes": 650,
+                  "transferBytes": 950
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model_quantized.onnx",
+                  "ms": 59.95499999821186,
+                  "bytes": 22972370,
+                  "transferBytes": 22972670
+                }
+              ],
+              "threads": 4,
+              "cached": true
+            }
+          },
+          "results": [
+            {
+              "query": "Why do leaves appear green in sunlight?",
+              "relevant": [
+                "leaves"
+              ],
+              "hybridIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.4849999994039536,
+              "searchMs": 10.277988000074401,
+              "endToEndMs": 30.314999997615814
+            },
+            {
+              "query": "How can I extend the life of my phone battery?",
+              "relevant": [
+                "battery"
+              ],
+              "hybridIds": [
+                "plants",
+                "sleep",
+                "mars"
+              ],
+              "vectorIds": [
+                "battery",
+                "sleep",
+                "leaves"
+              ],
+              "hybrid": {
+                "recall": 0,
+                "ndcg": 0
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.6099999994039536,
+              "searchMs": 5.180964999948628,
+              "endToEndMs": 20.855000004172325
+            },
+            {
+              "query": "What makes sea levels rise and fall?",
+              "relevant": [
+                "tides"
+              ],
+              "hybridIds": [
+                "tides",
+                "bread",
+                "index"
+              ],
+              "vectorIds": [
+                "tides",
+                "bread",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.905000001192093,
+              "searchMs": 4.910612000036053,
+              "endToEndMs": 19.655000001192093
+            },
+            {
+              "query": "How do I repair a punctured bicycle tire?",
+              "relevant": [
+                "bicycle"
+              ],
+              "hybridIds": [
+                "bicycle",
+                "git",
+                "mars"
+              ],
+              "vectorIds": [
+                "bicycle",
+                "mars",
+                "plants"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.625,
+              "searchMs": 6.435010000015609,
+              "endToEndMs": 22
+            },
+            {
+              "query": "What causes bread dough to rise?",
+              "relevant": [
+                "bread"
+              ],
+              "hybridIds": [
+                "bread",
+                "tides",
+                "leaves"
+              ],
+              "vectorIds": [
+                "bread",
+                "tides",
+                "recycle"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.819999992847443,
+              "searchMs": 5.517078000004403,
+              "endToEndMs": 20.515000000596046
+            },
+            {
+              "query": "How does a rainbow split white light?",
+              "relevant": [
+                "rainbow"
+              ],
+              "hybridIds": [
+                "rainbow",
+                "sleep",
+                "git"
+              ],
+              "vectorIds": [
+                "rainbow",
+                "leaves",
+                "mars"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.209999993443489,
+              "searchMs": 5.996082999976352,
+              "endToEndMs": 21.20499999821186
+            },
+            {
+              "query": "Why is Mars red?",
+              "relevant": [
+                "mars"
+              ],
+              "hybridIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 4.719999998807907,
+              "searchMs": 4.7944879999849945,
+              "endToEndMs": 20.174999997019768
+            },
+            {
+              "query": "How can I find the shortest path in a graph without weights?",
+              "relevant": [
+                "breadth"
+              ],
+              "hybridIds": [
+                "breadth",
+                "privacy",
+                "plants"
+              ],
+              "vectorIds": [
+                "breadth",
+                "privacy",
+                "coffee"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 5.340000003576279,
+              "searchMs": 4.431364999967627,
+              "endToEndMs": 18.92000000178814
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "fp32-webgpu-b4",
+      "dtype": "fp32",
+      "backend": "auto",
+      "batchSize": 4,
+      "load": {
+        "key": "fp32:auto",
+        "requestedDtype": "fp32",
+        "dtype": "fp32",
+        "backend": "webgpu",
+        "fallbackReason": "",
+        "loadMs": 1267.2549999952316,
+        "downloads": [
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+            "ms": 7.295000001788139,
+            "bytes": 711661,
+            "transferBytes": 711961
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+            "ms": 9.239999994635582,
+            "bytes": 366,
+            "transferBytes": 666
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+            "ms": 9.160000011324883,
+            "bytes": 650,
+            "transferBytes": 950
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model.onnx",
+            "ms": 225.8800000101328,
+            "bytes": 90387606,
+            "transferBytes": 90387906
+          }
+        ],
+        "threads": 4,
+        "cached": false
+      },
+      "coldEmbeddingMs": 516.8699999898672,
+      "trials": [
+        {
+          "kb": "benchmw39zm0240",
+          "import": {
+            "embedMs": 125.4050000011921,
+            "writeMs": 187.89721899991855,
+            "refreshMs": 607.9234350000042,
+            "count": 16,
+            "chunks": 16,
+            "totalMs": 1004.5949999988079,
+            "info": {
+              "key": "fp32:auto",
+              "requestedDtype": "fp32",
+              "dtype": "fp32",
+              "backend": "webgpu",
+              "fallbackReason": "",
+              "loadMs": 0,
+              "downloads": [
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+                  "ms": 7.295000001788139,
+                  "bytes": 711661,
+                  "transferBytes": 711961
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+                  "ms": 9.239999994635582,
+                  "bytes": 366,
+                  "transferBytes": 666
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+                  "ms": 9.160000011324883,
+                  "bytes": 650,
+                  "transferBytes": 950
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model.onnx",
+                  "ms": 225.8800000101328,
+                  "bytes": 90387606,
+                  "transferBytes": 90387906
+                }
+              ],
+              "threads": 4,
+              "cached": true
+            }
+          },
+          "results": [
+            {
+              "query": "Why do leaves appear green in sunlight?",
+              "relevant": [
+                "leaves"
+              ],
+              "hybridIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 11.059999987483025,
+              "searchMs": 15.101174999959767,
+              "endToEndMs": 39.29500000178814
+            },
+            {
+              "query": "How can I extend the life of my phone battery?",
+              "relevant": [
+                "battery"
+              ],
+              "hybridIds": [
+                "plants",
+                "sleep",
+                "tides"
+              ],
+              "vectorIds": [
+                "battery",
+                "sleep",
+                "leaves"
+              ],
+              "hybrid": {
+                "recall": 0,
+                "ndcg": 0
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 16.92000000178814,
+              "searchMs": 5.9132230000104755,
+              "endToEndMs": 34.435000002384186
+            },
+            {
+              "query": "What makes sea levels rise and fall?",
+              "relevant": [
+                "tides"
+              ],
+              "hybridIds": [
+                "tides",
+                "bread",
+                "index"
+              ],
+              "vectorIds": [
+                "tides",
+                "bread",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 13.394999995827675,
+              "searchMs": 8.484725999995135,
+              "endToEndMs": 38.14000000059605
+            },
+            {
+              "query": "How do I repair a punctured bicycle tire?",
+              "relevant": [
+                "bicycle"
+              ],
+              "hybridIds": [
+                "bicycle",
+                "mars",
+                "bread"
+              ],
+              "vectorIds": [
+                "bicycle",
+                "mars",
+                "plants"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 12.185000002384186,
+              "searchMs": 6.307780000031926,
+              "endToEndMs": 31.269999995827675
+            },
+            {
+              "query": "What causes bread dough to rise?",
+              "relevant": [
+                "bread"
+              ],
+              "hybridIds": [
+                "bread",
+                "tides",
+                "leaves"
+              ],
+              "vectorIds": [
+                "bread",
+                "tides",
+                "recycle"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 15.959999993443489,
+              "searchMs": 6.464480999973603,
+              "endToEndMs": 36.1499999910593
+            },
+            {
+              "query": "How does a rainbow split white light?",
+              "relevant": [
+                "rainbow"
+              ],
+              "hybridIds": [
+                "rainbow",
+                "sleep",
+                "git"
+              ],
+              "vectorIds": [
+                "rainbow",
+                "leaves",
+                "mars"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 17.549999997019768,
+              "searchMs": 7.622702999971807,
+              "endToEndMs": 38.974999994039536
+            },
+            {
+              "query": "Why is Mars red?",
+              "relevant": [
+                "mars"
+              ],
+              "hybridIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 121.5,
+              "searchMs": 5.961790999979712,
+              "endToEndMs": 140.1899999976158
+            },
+            {
+              "query": "How can I find the shortest path in a graph without weights?",
+              "relevant": [
+                "breadth"
+              ],
+              "hybridIds": [
+                "breadth",
+                "privacy",
+                "plants"
+              ],
+              "vectorIds": [
+                "breadth",
+                "coffee",
+                "privacy"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 33.50999999046326,
+              "searchMs": 8.200428000069223,
+              "endToEndMs": 61.355000004172325
+            }
+          ]
+        },
+        {
+          "kb": "benchmw39znbf41",
+          "import": {
+            "embedMs": 97.8449999988079,
+            "writeMs": 147.34857699996792,
+            "refreshMs": 708.0918019999517,
+            "count": 16,
+            "chunks": 16,
+            "totalMs": 1016.0799999982119,
+            "info": {
+              "key": "fp32:auto",
+              "requestedDtype": "fp32",
+              "dtype": "fp32",
+              "backend": "webgpu",
+              "fallbackReason": "",
+              "loadMs": 0,
+              "downloads": [
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+                  "ms": 7.295000001788139,
+                  "bytes": 711661,
+                  "transferBytes": 711961
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+                  "ms": 9.239999994635582,
+                  "bytes": 366,
+                  "transferBytes": 666
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+                  "ms": 9.160000011324883,
+                  "bytes": 650,
+                  "transferBytes": 950
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model.onnx",
+                  "ms": 225.8800000101328,
+                  "bytes": 90387606,
+                  "transferBytes": 90387906
+                }
+              ],
+              "threads": 4,
+              "cached": true
+            }
+          },
+          "results": [
+            {
+              "query": "Why do leaves appear green in sunlight?",
+              "relevant": [
+                "leaves"
+              ],
+              "hybridIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 14.594999998807907,
+              "searchMs": 10.966476999921724,
+              "endToEndMs": 36.5
+            },
+            {
+              "query": "How can I extend the life of my phone battery?",
+              "relevant": [
+                "battery"
+              ],
+              "hybridIds": [
+                "plants",
+                "sleep",
+                "tides"
+              ],
+              "vectorIds": [
+                "battery",
+                "sleep",
+                "leaves"
+              ],
+              "hybrid": {
+                "recall": 0,
+                "ndcg": 0
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 13.915000006556511,
+              "searchMs": 5.918489999952726,
+              "endToEndMs": 32.01000000536442
+            },
+            {
+              "query": "What makes sea levels rise and fall?",
+              "relevant": [
+                "tides"
+              ],
+              "hybridIds": [
+                "tides",
+                "bread",
+                "index"
+              ],
+              "vectorIds": [
+                "tides",
+                "bread",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 15.134999990463257,
+              "searchMs": 4.731496999971569,
+              "endToEndMs": 30.734999999403954
+            },
+            {
+              "query": "How do I repair a punctured bicycle tire?",
+              "relevant": [
+                "bicycle"
+              ],
+              "hybridIds": [
+                "bicycle",
+                "mars",
+                "bread"
+              ],
+              "vectorIds": [
+                "bicycle",
+                "mars",
+                "plants"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 14.010000005364418,
+              "searchMs": 5.241785999969579,
+              "endToEndMs": 29.375
+            },
+            {
+              "query": "What causes bread dough to rise?",
+              "relevant": [
+                "bread"
+              ],
+              "hybridIds": [
+                "bread",
+                "tides",
+                "leaves"
+              ],
+              "vectorIds": [
+                "bread",
+                "tides",
+                "recycle"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 13.355000004172325,
+              "searchMs": 6.051729999948293,
+              "endToEndMs": 30.849999994039536
+            },
+            {
+              "query": "How does a rainbow split white light?",
+              "relevant": [
+                "rainbow"
+              ],
+              "hybridIds": [
+                "rainbow",
+                "sleep",
+                "git"
+              ],
+              "vectorIds": [
+                "rainbow",
+                "leaves",
+                "mars"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 16.189999997615814,
+              "searchMs": 5.854729000013322,
+              "endToEndMs": 33.92499999701977
+            },
+            {
+              "query": "Why is Mars red?",
+              "relevant": [
+                "mars"
+              ],
+              "hybridIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 13.45499999821186,
+              "searchMs": 6.022170000011101,
+              "endToEndMs": 30.04500000178814
+            },
+            {
+              "query": "How can I find the shortest path in a graph without weights?",
+              "relevant": [
+                "breadth"
+              ],
+              "hybridIds": [
+                "breadth",
+                "privacy",
+                "plants"
+              ],
+              "vectorIds": [
+                "breadth",
+                "coffee",
+                "privacy"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 14.555000007152557,
+              "searchMs": 4.29103900003247,
+              "endToEndMs": 29.45499999821186
+            }
+          ]
+        },
+        {
+          "kb": "benchmw39zohk42",
+          "import": {
+            "embedMs": 74.99500000476837,
+            "writeMs": 151.07221999997273,
+            "refreshMs": 605.2174210000085,
+            "count": 16,
+            "chunks": 16,
+            "totalMs": 884.3950000107288,
+            "info": {
+              "key": "fp32:auto",
+              "requestedDtype": "fp32",
+              "dtype": "fp32",
+              "backend": "webgpu",
+              "fallbackReason": "",
+              "loadMs": 0,
+              "downloads": [
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+                  "ms": 7.295000001788139,
+                  "bytes": 711661,
+                  "transferBytes": 711961
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+                  "ms": 9.239999994635582,
+                  "bytes": 366,
+                  "transferBytes": 666
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+                  "ms": 9.160000011324883,
+                  "bytes": 650,
+                  "transferBytes": 950
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model.onnx",
+                  "ms": 225.8800000101328,
+                  "bytes": 90387606,
+                  "transferBytes": 90387906
+                }
+              ],
+              "threads": 4,
+              "cached": true
+            }
+          },
+          "results": [
+            {
+              "query": "Why do leaves appear green in sunlight?",
+              "relevant": [
+                "leaves"
+              ],
+              "hybridIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 11.090000003576279,
+              "searchMs": 10.341216000029817,
+              "endToEndMs": 31.859999999403954
+            },
+            {
+              "query": "How can I extend the life of my phone battery?",
+              "relevant": [
+                "battery"
+              ],
+              "hybridIds": [
+                "plants",
+                "sleep",
+                "tides"
+              ],
+              "vectorIds": [
+                "battery",
+                "sleep",
+                "leaves"
+              ],
+              "hybrid": {
+                "recall": 0,
+                "ndcg": 0
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 9.685000002384186,
+              "searchMs": 4.986100999987684,
+              "endToEndMs": 24.57499998807907
+            },
+            {
+              "query": "What makes sea levels rise and fall?",
+              "relevant": [
+                "tides"
+              ],
+              "hybridIds": [
+                "tides",
+                "bread",
+                "index"
+              ],
+              "vectorIds": [
+                "tides",
+                "bread",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 10.724999994039536,
+              "searchMs": 4.322148999897763,
+              "endToEndMs": 25.055000007152557
+            },
+            {
+              "query": "How do I repair a punctured bicycle tire?",
+              "relevant": [
+                "bicycle"
+              ],
+              "hybridIds": [
+                "bicycle",
+                "mars",
+                "bread"
+              ],
+              "vectorIds": [
+                "bicycle",
+                "mars",
+                "plants"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 13.53999999165535,
+              "searchMs": 4.933608999941498,
+              "endToEndMs": 28.385000005364418
+            },
+            {
+              "query": "What causes bread dough to rise?",
+              "relevant": [
+                "bread"
+              ],
+              "hybridIds": [
+                "bread",
+                "tides",
+                "leaves"
+              ],
+              "vectorIds": [
+                "bread",
+                "tides",
+                "recycle"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 11.885000005364418,
+              "searchMs": 4.965800000005402,
+              "endToEndMs": 27.50499999523163
+            },
+            {
+              "query": "How does a rainbow split white light?",
+              "relevant": [
+                "rainbow"
+              ],
+              "hybridIds": [
+                "rainbow",
+                "sleep",
+                "git"
+              ],
+              "vectorIds": [
+                "rainbow",
+                "leaves",
+                "mars"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 10.890000000596046,
+              "searchMs": 4.805447999970056,
+              "endToEndMs": 26.424999997019768
+            },
+            {
+              "query": "Why is Mars red?",
+              "relevant": [
+                "mars"
+              ],
+              "hybridIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 10.824999988079071,
+              "searchMs": 4.1335840000538155,
+              "endToEndMs": 24.91500000655651
+            },
+            {
+              "query": "How can I find the shortest path in a graph without weights?",
+              "relevant": [
+                "breadth"
+              ],
+              "hybridIds": [
+                "breadth",
+                "privacy",
+                "plants"
+              ],
+              "vectorIds": [
+                "breadth",
+                "coffee",
+                "privacy"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 11.5,
+              "searchMs": 4.993184000020847,
+              "endToEndMs": 25.894999995827675
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "fp16-webgpu-b4",
+      "dtype": "fp16",
+      "backend": "auto",
+      "batchSize": 4,
+      "load": {
+        "key": "fp16:auto",
+        "requestedDtype": "fp16",
+        "dtype": "fp16",
+        "backend": "webgpu",
+        "fallbackReason": "",
+        "loadMs": 933.9699999988079,
+        "downloads": [
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+            "ms": 7.090000003576279,
+            "bytes": 711661,
+            "transferBytes": 711961
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+            "ms": 4.955000013113022,
+            "bytes": 366,
+            "transferBytes": 666
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+            "ms": 6.534999996423721,
+            "bytes": 650,
+            "transferBytes": 950
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model_fp16.onnx",
+            "ms": 121.38000001013279,
+            "bytes": 45297825,
+            "transferBytes": 45298125
+          }
+        ],
+        "threads": 4,
+        "cached": false
+      },
+      "coldEmbeddingMs": 404.044999986887,
+      "trials": [
+        {
+          "kb": "benchmw39zqwc50",
+          "import": {
+            "embedMs": 109.75,
+            "writeMs": 169.48631100007333,
+            "refreshMs": 610.7259959999938,
+            "count": 16,
+            "chunks": 16,
+            "totalMs": 952.9699999988079,
+            "info": {
+              "key": "fp16:auto",
+              "requestedDtype": "fp16",
+              "dtype": "fp16",
+              "backend": "webgpu",
+              "fallbackReason": "",
+              "loadMs": 0,
+              "downloads": [
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+                  "ms": 7.090000003576279,
+                  "bytes": 711661,
+                  "transferBytes": 711961
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+                  "ms": 4.955000013113022,
+                  "bytes": 366,
+                  "transferBytes": 666
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+                  "ms": 6.534999996423721,
+                  "bytes": 650,
+                  "transferBytes": 950
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model_fp16.onnx",
+                  "ms": 121.38000001013279,
+                  "bytes": 45297825,
+                  "transferBytes": 45298125
+                }
+              ],
+              "threads": 4,
+              "cached": true
+            }
+          },
+          "results": [
+            {
+              "query": "Why do leaves appear green in sunlight?",
+              "relevant": [
+                "leaves"
+              ],
+              "hybridIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 11.184999987483025,
+              "searchMs": 11.925854000030085,
+              "endToEndMs": 33.9750000089407
+            },
+            {
+              "query": "How can I extend the life of my phone battery?",
+              "relevant": [
+                "battery"
+              ],
+              "hybridIds": [
+                "plants",
+                "sleep",
+                "tides"
+              ],
+              "vectorIds": [
+                "battery",
+                "sleep",
+                "leaves"
+              ],
+              "hybrid": {
+                "recall": 0,
+                "ndcg": 0
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 12.440000012516975,
+              "searchMs": 5.827153000049293,
+              "endToEndMs": 28.194999992847443
+            },
+            {
+              "query": "What makes sea levels rise and fall?",
+              "relevant": [
+                "tides"
+              ],
+              "hybridIds": [
+                "tides",
+                "bread",
+                "index"
+              ],
+              "vectorIds": [
+                "tides",
+                "bread",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 13.195000007748604,
+              "searchMs": 4.949717000010423,
+              "endToEndMs": 28.075000002980232
+            },
+            {
+              "query": "How do I repair a punctured bicycle tire?",
+              "relevant": [
+                "bicycle"
+              ],
+              "hybridIds": [
+                "bicycle",
+                "mars",
+                "bread"
+              ],
+              "vectorIds": [
+                "bicycle",
+                "mars",
+                "plants"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 17.680000007152557,
+              "searchMs": 5.726622999995016,
+              "endToEndMs": 34.45999999344349
+            },
+            {
+              "query": "What causes bread dough to rise?",
+              "relevant": [
+                "bread"
+              ],
+              "hybridIds": [
+                "bread",
+                "tides",
+                "leaves"
+              ],
+              "vectorIds": [
+                "bread",
+                "tides",
+                "recycle"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 13.04500000178814,
+              "searchMs": 5.045870000030845,
+              "endToEndMs": 29.219999998807907
+            },
+            {
+              "query": "How does a rainbow split white light?",
+              "relevant": [
+                "rainbow"
+              ],
+              "hybridIds": [
+                "rainbow",
+                "sleep",
+                "git"
+              ],
+              "vectorIds": [
+                "rainbow",
+                "leaves",
+                "mars"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 13.924999997019768,
+              "searchMs": 6.0799109999788925,
+              "endToEndMs": 30.33499999344349
+            },
+            {
+              "query": "Why is Mars red?",
+              "relevant": [
+                "mars"
+              ],
+              "hybridIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 114.46499998867512,
+              "searchMs": 5.823241000063717,
+              "endToEndMs": 132.1650000065565
+            },
+            {
+              "query": "How can I find the shortest path in a graph without weights?",
+              "relevant": [
+                "breadth"
+              ],
+              "hybridIds": [
+                "breadth",
+                "privacy",
+                "plants"
+              ],
+              "vectorIds": [
+                "breadth",
+                "coffee",
+                "privacy"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 14.719999998807907,
+              "searchMs": 7.67849900003057,
+              "endToEndMs": 34.185000002384186
+            }
+          ]
+        },
+        {
+          "kb": "benchmw39zs3g51",
+          "import": {
+            "embedMs": 75.36499999463558,
+            "writeMs": 170.59359699999914,
+            "refreshMs": 710.3984789999668,
+            "count": 16,
+            "chunks": 16,
+            "totalMs": 1016.75,
+            "info": {
+              "key": "fp16:auto",
+              "requestedDtype": "fp16",
+              "dtype": "fp16",
+              "backend": "webgpu",
+              "fallbackReason": "",
+              "loadMs": 0,
+              "downloads": [
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+                  "ms": 7.090000003576279,
+                  "bytes": 711661,
+                  "transferBytes": 711961
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+                  "ms": 4.955000013113022,
+                  "bytes": 366,
+                  "transferBytes": 666
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+                  "ms": 6.534999996423721,
+                  "bytes": 650,
+                  "transferBytes": 950
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model_fp16.onnx",
+                  "ms": 121.38000001013279,
+                  "bytes": 45297825,
+                  "transferBytes": 45298125
+                }
+              ],
+              "threads": 4,
+              "cached": true
+            }
+          },
+          "results": [
+            {
+              "query": "Why do leaves appear green in sunlight?",
+              "relevant": [
+                "leaves"
+              ],
+              "hybridIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 15.04500000178814,
+              "searchMs": 9.969483000109904,
+              "endToEndMs": 34.730000004172325
+            },
+            {
+              "query": "How can I extend the life of my phone battery?",
+              "relevant": [
+                "battery"
+              ],
+              "hybridIds": [
+                "plants",
+                "sleep",
+                "tides"
+              ],
+              "vectorIds": [
+                "battery",
+                "sleep",
+                "leaves"
+              ],
+              "hybrid": {
+                "recall": 0,
+                "ndcg": 0
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 12.760000005364418,
+              "searchMs": 4.923700999934226,
+              "endToEndMs": 28.015000000596046
+            },
+            {
+              "query": "What makes sea levels rise and fall?",
+              "relevant": [
+                "tides"
+              ],
+              "hybridIds": [
+                "tides",
+                "bread",
+                "index"
+              ],
+              "vectorIds": [
+                "tides",
+                "bread",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 14.530000001192093,
+              "searchMs": 5.6905980000738055,
+              "endToEndMs": 30.865000009536743
+            },
+            {
+              "query": "How do I repair a punctured bicycle tire?",
+              "relevant": [
+                "bicycle"
+              ],
+              "hybridIds": [
+                "bicycle",
+                "mars",
+                "bread"
+              ],
+              "vectorIds": [
+                "bicycle",
+                "mars",
+                "plants"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 15.935000002384186,
+              "searchMs": 5.021646999986842,
+              "endToEndMs": 31.58500000834465
+            },
+            {
+              "query": "What causes bread dough to rise?",
+              "relevant": [
+                "bread"
+              ],
+              "hybridIds": [
+                "bread",
+                "tides",
+                "leaves"
+              ],
+              "vectorIds": [
+                "bread",
+                "tides",
+                "recycle"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 19.650000005960464,
+              "searchMs": 4.96785000001546,
+              "endToEndMs": 33.30500000715256
+            },
+            {
+              "query": "How does a rainbow split white light?",
+              "relevant": [
+                "rainbow"
+              ],
+              "hybridIds": [
+                "rainbow",
+                "sleep",
+                "git"
+              ],
+              "vectorIds": [
+                "rainbow",
+                "leaves",
+                "mars"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 14.809999987483025,
+              "searchMs": 4.794175999937579,
+              "endToEndMs": 28.810000002384186
+            },
+            {
+              "query": "Why is Mars red?",
+              "relevant": [
+                "mars"
+              ],
+              "hybridIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 18.84000000357628,
+              "searchMs": 4.752273999969475,
+              "endToEndMs": 33.71999999880791
+            },
+            {
+              "query": "How can I find the shortest path in a graph without weights?",
+              "relevant": [
+                "breadth"
+              ],
+              "hybridIds": [
+                "breadth",
+                "privacy",
+                "plants"
+              ],
+              "vectorIds": [
+                "breadth",
+                "coffee",
+                "privacy"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 15.25,
+              "searchMs": 5.446883999975398,
+              "endToEndMs": 32.36499999463558
+            }
+          ]
+        },
+        {
+          "kb": "benchmw39zt9r52",
+          "import": {
+            "embedMs": 81.3049999922514,
+            "writeMs": 155.4462249999633,
+            "refreshMs": 513.483171000029,
+            "count": 16,
+            "chunks": 16,
+            "totalMs": 805.8250000029802,
+            "info": {
+              "key": "fp16:auto",
+              "requestedDtype": "fp16",
+              "dtype": "fp16",
+              "backend": "webgpu",
+              "fallbackReason": "",
+              "loadMs": 0,
+              "downloads": [
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+                  "ms": 7.090000003576279,
+                  "bytes": 711661,
+                  "transferBytes": 711961
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+                  "ms": 4.955000013113022,
+                  "bytes": 366,
+                  "transferBytes": 666
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+                  "ms": 6.534999996423721,
+                  "bytes": 650,
+                  "transferBytes": 950
+                },
+                {
+                  "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model_fp16.onnx",
+                  "ms": 121.38000001013279,
+                  "bytes": 45297825,
+                  "transferBytes": 45298125
+                }
+              ],
+              "threads": 4,
+              "cached": true
+            }
+          },
+          "results": [
+            {
+              "query": "Why do leaves appear green in sunlight?",
+              "relevant": [
+                "leaves"
+              ],
+              "hybridIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "leaves",
+                "mars",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 13.929999992251396,
+              "searchMs": 9.352358000003733,
+              "endToEndMs": 33.20999999344349
+            },
+            {
+              "query": "How can I extend the life of my phone battery?",
+              "relevant": [
+                "battery"
+              ],
+              "hybridIds": [
+                "plants",
+                "sleep",
+                "tides"
+              ],
+              "vectorIds": [
+                "battery",
+                "sleep",
+                "leaves"
+              ],
+              "hybrid": {
+                "recall": 0,
+                "ndcg": 0
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 13.270000010728836,
+              "searchMs": 5.334906999953091,
+              "endToEndMs": 28.364999994635582
+            },
+            {
+              "query": "What makes sea levels rise and fall?",
+              "relevant": [
+                "tides"
+              ],
+              "hybridIds": [
+                "tides",
+                "bread",
+                "index"
+              ],
+              "vectorIds": [
+                "tides",
+                "bread",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 14.024999991059303,
+              "searchMs": 5.240773999947123,
+              "endToEndMs": 28.905000001192093
+            },
+            {
+              "query": "How do I repair a punctured bicycle tire?",
+              "relevant": [
+                "bicycle"
+              ],
+              "hybridIds": [
+                "bicycle",
+                "mars",
+                "bread"
+              ],
+              "vectorIds": [
+                "bicycle",
+                "mars",
+                "plants"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 14.555000007152557,
+              "searchMs": 4.4044640000211075,
+              "endToEndMs": 28.46500000357628
+            },
+            {
+              "query": "What causes bread dough to rise?",
+              "relevant": [
+                "bread"
+              ],
+              "hybridIds": [
+                "bread",
+                "tides",
+                "leaves"
+              ],
+              "vectorIds": [
+                "bread",
+                "tides",
+                "recycle"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 12.159999996423721,
+              "searchMs": 4.851251999964006,
+              "endToEndMs": 26.240000009536743
+            },
+            {
+              "query": "How does a rainbow split white light?",
+              "relevant": [
+                "rainbow"
+              ],
+              "hybridIds": [
+                "rainbow",
+                "sleep",
+                "git"
+              ],
+              "vectorIds": [
+                "rainbow",
+                "leaves",
+                "mars"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 13.215000003576279,
+              "searchMs": 4.5667840000241995,
+              "endToEndMs": 26.984999999403954
+            },
+            {
+              "query": "Why is Mars red?",
+              "relevant": [
+                "mars"
+              ],
+              "hybridIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "vectorIds": [
+                "mars",
+                "leaves",
+                "rainbow"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 12.909999996423721,
+              "searchMs": 4.255732000106946,
+              "endToEndMs": 26.969999998807907
+            },
+            {
+              "query": "How can I find the shortest path in a graph without weights?",
+              "relevant": [
+                "breadth"
+              ],
+              "hybridIds": [
+                "breadth",
+                "privacy",
+                "plants"
+              ],
+              "vectorIds": [
+                "breadth",
+                "coffee",
+                "privacy"
+              ],
+              "hybrid": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "vector": {
+                "recall": 1,
+                "ndcg": 1
+              },
+              "queryEmbedMs": 12.555000007152557,
+              "searchMs": 5.048546000034548,
+              "endToEndMs": 27.36999998986721
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "fallback": {
+    "config": {
+      "kb": "fallbackmw39zush",
+      "dtype": "auto",
+      "backend": "auto",
+      "batchSize": 4
+    },
+    "first": {
+      "embedMs": 138.95499999821186,
+      "writeMs": 100.10516200005077,
+      "refreshMs": 509.84123000002,
+      "count": 8,
+      "chunks": 8,
+      "totalMs": 1590.625,
+      "info": {
+        "key": "auto:auto",
+        "requestedDtype": "auto",
+        "dtype": "q8",
+        "backend": "wasm",
+        "fallbackReason": "没有可用的 WebGPU adapter",
+        "loadMs": 696.4000000059605,
+        "downloads": [
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+            "ms": 7.38000001013279,
+            "bytes": 711661,
+            "transferBytes": 711961
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+            "ms": 6.1400000005960464,
+            "bytes": 366,
+            "transferBytes": 666
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+            "ms": 5.9000000059604645,
+            "bytes": 650,
+            "transferBytes": 950
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model_quantized.onnx",
+            "ms": 58.269999995827675,
+            "bytes": 22972370,
+            "transferBytes": 22972670
+          }
+        ],
+        "threads": 4,
+        "cached": false
+      }
+    },
+    "second": {
+      "embedMs": 57.34500001370907,
+      "writeMs": 54.93541999987792,
+      "refreshMs": 513.5653660000535,
+      "count": 16,
+      "chunks": 8,
+      "totalMs": 623.8949999958277,
+      "info": {
+        "key": "auto:auto",
+        "requestedDtype": "auto",
+        "dtype": "q8",
+        "backend": "wasm",
+        "fallbackReason": "没有可用的 WebGPU adapter",
+        "loadMs": 0,
+        "downloads": [
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+            "ms": 7.38000001013279,
+            "bytes": 711661,
+            "transferBytes": 711961
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+            "ms": 6.1400000005960464,
+            "bytes": 366,
+            "transferBytes": 666
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+            "ms": 5.9000000059604645,
+            "bytes": 650,
+            "transferBytes": 950
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model_quantized.onnx",
+            "ms": 58.269999995827675,
+            "bytes": 22972370,
+            "transferBytes": 22972670
+          }
+        ],
+        "threads": 4,
+        "cached": true
+      }
+    },
+    "repeated": {
+      "embedMs": 66.70000000298023,
+      "writeMs": 78.40226199990138,
+      "refreshMs": 405.13139200001024,
+      "count": 16,
+      "chunks": 8,
+      "totalMs": 551.5799999982119,
+      "info": {
+        "key": "auto:auto",
+        "requestedDtype": "auto",
+        "dtype": "q8",
+        "backend": "wasm",
+        "fallbackReason": "没有可用的 WebGPU adapter",
+        "loadMs": 0,
+        "downloads": [
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+            "ms": 7.38000001013279,
+            "bytes": 711661,
+            "transferBytes": 711961
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+            "ms": 6.1400000005960464,
+            "bytes": 366,
+            "transferBytes": 666
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+            "ms": 5.9000000059604645,
+            "bytes": 650,
+            "transferBytes": 950
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model_quantized.onnx",
+            "ms": 58.269999995827675,
+            "bytes": 22972370,
+            "transferBytes": 22972670
+          }
+        ],
+        "threads": 4,
+        "cached": true
+      }
+    },
+    "result": {
+      "result": {
+        "ids": [
+          [
+            "mars",
+            "leaves",
+            "rainbow"
+          ]
+        ],
+        "distances": [
+          [
+            0.0328,
+            0.0323,
+            0.0317
+          ]
+        ],
+        "documents": [
+          [
+            "Mars looks red because iron minerals in its soil oxidize, producing rust. The planet has a thin atmosphere, polar ice caps and evidence of ancient liquid water.",
+            "Leaves look green because chlorophyll absorbs red and blue light. Photosynthesis uses sunlight to turn carbon dioxide and water into sugar and oxygen.",
+            "A rainbow appears when sunlight is refracted and reflected inside water droplets. Different colors bend by different amounts, spreading white light into a spectrum."
+          ]
+        ],
+        "metadatas": [
+          [
+            {
+              "dtype": "q8",
+              "model": "Xenova/all-MiniLM-L6-v2",
+              "title": "The red planet",
+              "source": "mars",
+              "revision": "751bff37182d3f1213fa05d7196b954e230abad9"
+            },
+            {
+              "dtype": "q8",
+              "model": "Xenova/all-MiniLM-L6-v2",
+              "title": "Why leaves are green",
+              "source": "leaves",
+              "revision": "751bff37182d3f1213fa05d7196b954e230abad9"
+            },
+            {
+              "dtype": "q8",
+              "model": "Xenova/all-MiniLM-L6-v2",
+              "title": "How rainbows form",
+              "source": "rainbow",
+              "revision": "751bff37182d3f1213fa05d7196b954e230abad9"
+            }
+          ]
+        ]
+      },
+      "searchMs": 11.134054999914952,
+      "collection": "browser_fallbackmw39zush_q8",
+      "queryEmbedMs": 4.429999992251396,
+      "totalMs": 25.194999992847443,
+      "info": {
+        "key": "auto:auto",
+        "requestedDtype": "auto",
+        "dtype": "q8",
+        "backend": "wasm",
+        "fallbackReason": "没有可用的 WebGPU adapter",
+        "loadMs": 0,
+        "downloads": [
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+            "ms": 7.38000001013279,
+            "bytes": 711661,
+            "transferBytes": 711961
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+            "ms": 6.1400000005960464,
+            "bytes": 366,
+            "transferBytes": 666
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/config.json",
+            "ms": 5.9000000059604645,
+            "bytes": 650,
+            "transferBytes": 950
+          },
+          {
+            "file": "/models/Xenova/all-MiniLM-L6-v2/onnx/model_quantized.onnx",
+            "ms": 58.269999995827675,
+            "bytes": 22972370,
+            "transferBytes": 22972670
+          }
+        ],
+        "threads": 4,
+        "cached": true
+      }
+    }
+  },
+  "blockedOrigins": [],
+  "requestedPaths": [
+    "/",
+    "/@vite/client",
+    "/src/style.css",
+    "/src/app.js",
+    "/node_modules/vite/dist/client/env.mjs",
+    "/src/engine.js",
+    "/api/info",
+    "/api/collections",
+    "/src/embedding.worker.js",
+    "/node_modules/.vite/deps/@huggingface_transformers.js",
+    "/models/Xenova/all-MiniLM-L6-v2/tokenizer.json",
+    "/models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json",
+    "/models/Xenova/all-MiniLM-L6-v2/config.json",
+    "/models/Xenova/all-MiniLM-L6-v2/onnx/model_fp16.onnx",
+    "/ort/ort-wasm-simd-threaded.jsep.mjs",
+    "/ort/ort-wasm-simd-threaded.jsep.wasm",
+    "/models/Xenova/all-MiniLM-L6-v2/onnx/model.onnx",
+    "/api/import",
+    "/api/search",
+    "/models/Xenova/all-MiniLM-L6-v2/onnx/model_quantized.onnx"
+  ],
+  "browserErrors": []
+}

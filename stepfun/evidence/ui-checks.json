@@ -1,0 +1,23 @@
+{
+  "browser": "156.0.8078.80",
+  "records": [
+    {
+      "action": "sample import through UI",
+      "count": 16,
+      "backend": "WEBGPU · FP16"
+    },
+    {
+      "action": "incremental import, duplicate import and new source search",
+      "count": 17,
+      "query": "LENS-482",
+      "resultPresent": true
+    },
+    {
+      "action": "switch to empty collection, switch back, reload session",
+      "restored": "uimw3afnqq",
+      "count": 17
+    }
+  ],
+  "errors": [],
+  "responsiveWidth": 390
+}

@@ -1,0 +1,28 @@
+{
+  "runtime": "Transformers.js 3.8.1",
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere"
+  },
+  "sentences": [
+    "Why is Mars red?",
+    "A red planet has rust in the soil."
+  ],
+  "reference": "FP32/WASM normalized embeddings",
+  "observed_cosine": {
+    "q8_webgpu": [
+      0.0795802756186679,
+      0.023977692908366786
+    ],
+    "fp16_webgpu": [
+      0.999989507585052,
+      0.9999837438010273
+    ],
+    "fp32_webgpu": [
+      1.000000044287616,
+      1.0000000193071386
+    ]
+  },
+  "decision": "Do not use q8 on WebGPU in this pinned runtime. Prefer fp16/WebGPU when shader-f16 exists; otherwise q8/WASM.",
+  "record_type": "Selected observations from real browser consistency probes; not retrieval benchmark results"
+}

@@ -1,0 +1,18 @@
+{
+  "time": "2026-11-05T08:40:09.289Z",
+  "procedure": "Fresh browser retrieval of the previous UI sample; operator must restart both services before running this check",
+  "kb": "uimw3afnqq",
+  "backend": "webgpu",
+  "dtype": "fp16",
+  "collection": "browser_uimw3afnqq_fp16",
+  "ids": [
+    [
+      "8b541a9bc0d72ab32f1d232d9ae742fb872e98f4b2a28db20c79232924dbe5b0",
+      "leaves",
+      "rainbow",
+      "mars",
+      "bicycle"
+    ]
+  ],
+  "sourcePresent": true
+}

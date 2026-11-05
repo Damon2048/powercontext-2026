@@ -1,0 +1,18 @@
+[
+  {"id":"leaves","title":"Why leaves are green","text":"Leaves look green because chlorophyll absorbs red and blue light. Photosynthesis uses sunlight to turn carbon dioxide and water into sugar and oxygen."},
+  {"id":"battery","title":"Battery care","text":"Lithium batteries last longer when kept cool. Avoid extreme heat and frequent full discharge. Store a device partly charged if it will not be used for months."},
+  {"id":"coffee","title":"A better cup of coffee","text":"Coffee extraction depends on grind size, water temperature and brewing time. A finer grind increases extraction. Bitter coffee may be over-extracted."},
+  {"id":"tides","title":"Ocean tides","text":"The Moon's gravity pulls on Earth's oceans and causes tides. The Sun also affects tides. Coastal water levels usually rise and fall twice each day."},
+  {"id":"bicycle","title":"Fixing a bicycle puncture","text":"To repair a flat bicycle tire, remove the inner tube, locate the leak, roughen the surface and apply a patch. Check the tire for glass before reinstalling it."},
+  {"id":"bread","title":"Bread dough","text":"Yeast makes bread rise by producing carbon dioxide during fermentation. Warm dough rises faster, while a long cool fermentation develops more flavor."},
+  {"id":"sleep","title":"Healthy sleep","text":"A regular bedtime, a dark quiet bedroom and limited evening caffeine improve sleep. Morning daylight helps synchronize the body's internal clock."},
+  {"id":"rainbow","title":"How rainbows form","text":"A rainbow appears when sunlight is refracted and reflected inside water droplets. Different colors bend by different amounts, spreading white light into a spectrum."},
+  {"id":"git","title":"Git branches","text":"A Git branch is a movable pointer to a commit. Create a branch to develop a feature independently. Merging combines changes from branches into a shared history."},
+  {"id":"index","title":"Database indexes","text":"A database index accelerates queries by storing an organized lookup structure. Indexes consume storage and add work to writes. Refreshing a search index makes new documents visible."},
+  {"id":"privacy","title":"Browser inference","text":"Running an embedding model in the browser keeps inference on the user's device. Model files may be downloaded once and cached. A remote inference API is not required."},
+  {"id":"hybrid","title":"Hybrid retrieval","text":"Hybrid search combines lexical keyword relevance with semantic vector similarity. Reciprocal rank fusion combines ranked lists inside the database into a single result ranking."},
+  {"id":"mars","title":"The red planet","text":"Mars looks red because iron minerals in its soil oxidize, producing rust. The planet has a thin atmosphere, polar ice caps and evidence of ancient liquid water."},
+  {"id":"recycle","title":"Recycling paper","text":"Used paper is mixed with water to make pulp. Sorting and cleaning remove contaminants before new sheets are pressed and dried. Fibers get shorter each time they are recycled."},
+  {"id":"plants","title":"Watering houseplants","text":"Check the soil before watering indoor plants. Roots need air as well as moisture. Constantly wet soil can cause root rot, while pots with drainage holes help remove excess water."},
+  {"id":"breadth","title":"Breadth first search","text":"Breadth first search explores a graph level by level using a queue. In an unweighted graph it finds the shortest path measured in number of edges."}
+]

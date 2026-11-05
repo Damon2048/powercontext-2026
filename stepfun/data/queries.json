@@ -1,0 +1,10 @@
+[
+ {"query":"Why do leaves appear green in sunlight?","relevant":["leaves"]},
+ {"query":"How can I extend the life of my phone battery?","relevant":["battery"]},
+ {"query":"What makes sea levels rise and fall?","relevant":["tides"]},
+ {"query":"How do I repair a punctured bicycle tire?","relevant":["bicycle"]},
+ {"query":"What causes bread dough to rise?","relevant":["bread"]},
+ {"query":"How does a rainbow split white light?","relevant":["rainbow"]},
+ {"query":"Why is Mars red?","relevant":["mars"]},
+ {"query":"How can I find the shortest path in a graph without weights?","relevant":["breadth"]}
+]

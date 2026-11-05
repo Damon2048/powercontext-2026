@@ -1,0 +1,20 @@
+fp32-wasm-b1 trial 0 import 1182 ms
+fp32-wasm-b1 trial 1 import 873 ms
+fp32-wasm-b1 trial 2 import 954 ms
+q8-wasm-b1 trial 0 import 906 ms
+q8-wasm-b1 trial 1 import 1081 ms
+q8-wasm-b1 trial 2 import 1112 ms
+q8-wasm-b4 trial 0 import 876 ms
+q8-wasm-b4 trial 1 import 868 ms
+q8-wasm-b4 trial 2 import 1186 ms
+q8-wasm-refresh-each trial 0 import 11034 ms
+q8-wasm-refresh-each trial 1 import 11198 ms
+q8-wasm-refresh-each trial 2 import 11162 ms
+fp32-webgpu-b4 trial 0 import 1005 ms
+fp32-webgpu-b4 trial 1 import 1016 ms
+fp32-webgpu-b4 trial 2 import 884 ms
+fp16-webgpu-b4 trial 0 import 953 ms
+fp16-webgpu-b4 trial 1 import 1017 ms
+fp16-webgpu-b4 trial 2 import 806 ms
+fallback wasm 8 16 16
+Benchmark complete; all inference ran in browser workers.
