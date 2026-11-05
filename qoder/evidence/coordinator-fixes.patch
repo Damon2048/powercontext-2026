@@ -1,0 +1,45 @@
+--- qoder-generated/readledger/static/app.js
++++ submitted/readledger/static/app.js
+@@ -9,0 +10,2 @@
++let searchSequence = 0;
++let reportSequence = 0;
+@@ -505,0 +508 @@
++    const sequence = ++searchSequence;
+@@ -514 +517 @@
+-    const thisEpoch = ++requestEpoch;
++    const thisEpoch = requestEpoch;
+@@ -523 +526 @@
+-        if (isCurrentContext(projectId, thisEpoch)) {
++        if (isCurrentContext(projectId, thisEpoch) && sequence === searchSequence) {
+@@ -527 +530 @@
+-        if (isCurrentContext(projectId, thisEpoch)) {
++        if (isCurrentContext(projectId, thisEpoch) && sequence === searchSequence) {
+@@ -892 +895,2 @@
+-    const thisEpoch = ++requestEpoch;
++    const thisEpoch = requestEpoch;
++    const sequence = ++reportSequence;
+@@ -897 +901 @@
+-        if (!isCurrentContext(projectId, thisEpoch)) return;
++        if (!isCurrentContext(projectId, thisEpoch) || sequence !== reportSequence) return;
+@@ -909 +913 @@
+-        if (isCurrentContext(projectId, thisEpoch)) {
++        if (isCurrentContext(projectId, thisEpoch) && sequence === reportSequence) {
+--- qoder-generated/readledger/app.py
++++ submitted/readledger/app.py
+@@ -66 +66,4 @@
+-        return request.get_json(), None
++        data = request.get_json()
++        if not isinstance(data, dict):
++            return None, '请求体必须是 JSON 对象'
++        return data, None
+--- qoder-generated/readledger/db.py
++++ submitted/readledger/db.py
+@@ -300,0 +301,4 @@
++                        if refresh_result.get('status') == 'error':
++                            return {'status': 'error', 'code': 503,
++                                    'error': '文档已保存，但索引刷新失败；请重试导入',
++                                    'document_id': existing[0], 'refresh': refresh_result}
+@@ -336 +340,2 @@
+-                            'status': 'imported_with_warning',
++                            'status': 'error', 'code': 503,
++                            'error': '文档已保存，但索引刷新失败；请重试导入',

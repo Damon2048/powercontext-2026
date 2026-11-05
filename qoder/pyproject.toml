@@ -1,0 +1,20 @@
+[project]
+name = "readledger"
+version = "1.0.0"
+description = "研读台 ReadLedger - 本地笔记检索与阅读报告工具"
+requires-python = ">=3.12"
+dependencies = [
+    "flask>=3.1.3",
+    "pylibseekdb==1.4.0.post2",
+    "pymysql==1.2.0",
+]
+
+[project.scripts]
+readledger = "readledger.app:main"
+
+[tool.uv.build-backend]
+module-root = ""
+
+[build-system]
+requires = ["uv_build>=0.12.13,<0.13.0"]
+build-backend = "uv_build"

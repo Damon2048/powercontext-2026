@@ -1,0 +1,25 @@
+{
+  "source": "Actual native Qoder CLI Sites responses; selected public fields only",
+  "qoderCli": "CN 1.1.83",
+  "qoderUid": "1606898987615340",
+  "url": "https://readledger-sa0015mll8y.qoder.zone",
+  "published": true,
+  "readiness": "publication_completed",
+  "policy": {
+    "mode": "public",
+    "auth_integration_status": "not_required"
+  },
+  "actionId": "118d40e0-6ddc-49ce-bc91-d334f6dd368d",
+  "projectId": "01a1ab69-7639-7c62-a258-c1cd7e290bbc",
+  "siteId": "01a1ab69-763a-7baf-935e-82be03bbb233",
+  "sourceIndexSHA256": "e120053fc18280790e2c9a3f6ff643a5330cfd0ae7af1b88988240dc0b02832b",
+  "descriptor": ".ReadLedger.qoder.site",
+  "firstPublicationSession": "59a8ae21-54c0-4416-9cb3-a9bb55860a9b",
+  "publicationSession": "13f4e538-ddc0-43b5-b199-7adf266c1a5e",
+  "uidSource": "User supplied profile UID",
+  "publicOutputFiles": [
+    "index.html",
+    "style.css",
+    "assets/app-report.png"
+  ]
+}

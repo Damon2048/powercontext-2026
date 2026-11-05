@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.work/
+.env
+.qoder/
+node_modules/
+dist/
+*.pyc
+seekdb_data/
+seekdb.db/

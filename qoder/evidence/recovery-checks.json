@@ -1,0 +1,12 @@
+{
+  "database": "5.7.25-OceanBase seekdb-v1.4.0.0",
+  "refreshOutage": "injected method result; not an actual provider outage",
+  "checks": [
+    "Non-object JSON receives 400",
+    "Injected refresh outage returns 503 after durable write; failed retry does not duplicate",
+    "Restored real refresh and retry recover searchable original without duplicate"
+  ],
+  "returnedParagraphIds": [
+    1
+  ]
+}

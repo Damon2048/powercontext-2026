@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>研读台 ReadLedger</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <h1 class="app-title">
+                    <span class="title-icon">📖</span>
+                    研读台
+                </h1>
+                <span class="title-subtitle">ReadLedger</span>
+            </div>
+            <div class="header-right">
+                <div class="project-selector">
+                    <label>当前项目：</label>
+                    <select id="project-select" onchange="switchProject()">
+                        <option value="">加载中...</option>
+                    </select>
+                    <button class="btn btn-sm" onclick="showNewProjectDialog()">+ 新建</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main content -->
+        <main class="main-content">
+            <!-- Navigation tabs -->
+            <nav class="tab-nav">
+                <button class="tab-btn active" data-tab="import" onclick="switchTab('import')">导入笔记</button>
+                <button class="tab-btn" data-tab="search" onclick="switchTab('search')">检索研读</button>
+                <button class="tab-btn" data-tab="bookmarks" onclick="switchTab('bookmarks')">收藏证据</button>
+                <button class="tab-btn" data-tab="report" onclick="switchTab('report')">导出报告</button>
+            </nav>
+
+            <!-- Tab: Import -->
+            <section id="tab-import" class="tab-content active">
+                <div class="panel">
+                    <h2>导入笔记文档</h2>
+                    <p class="hint">支持 Markdown 和纯文本格式。导入相同文档会自动去重。</p>
+
+                    <div class="import-methods">
+                        <div class="import-method">
+                            <h3>文件上传</h3>
+                            <div class="file-upload-area" id="file-upload-area">
+                                <input type="file" id="file-input" accept=".md,.txt,.markdown" multiple>
+                                <p>点击或拖拽文件到此处</p>
+                                <p class="hint">支持 .md, .txt 文件</p>
+                            </div>
+                        </div>
+
+                        <div class="import-method">
+                            <h3>粘贴内容</h3>
+                            <div class="paste-area">
+                                <input type="text" id="paste-title" placeholder="文档标题">
+                                <textarea id="paste-content" placeholder="在此粘贴笔记内容..." rows="8"></textarea>
+                                <button class="btn btn-primary" onclick="importPasted()">导入</button>
+                            </div>
+                        </div>
+
+                        <div class="import-method">
+                            <h3>示例笔记</h3>
+                            <p class="hint">以下为演示材料，非真实论文，用于展示完整工作流程。</p>
+                            <div id="sample-list" class="sample-list">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="document-list-section">
+                        <h3>已导入文档</h3>
+                        <div id="document-list" class="document-list">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Search -->
+            <section id="tab-search" class="tab-content">
+                <div class="panel">
+                    <h2>全文检索</h2>
+                    <div class="search-bar">
+                        <input type="text" id="search-input" placeholder="输入关键词检索笔记..." onkeyup="handleSearchKeyup(event)">
+                        <button class="btn btn-primary" onclick="doSearch()">检索</button>
+                    </div>
+
+                    <div class="search-filters">
+                        <label>按主题筛选：</label>
+                        <select id="topic-filter" onchange="doSearch()">
+                            <option value="">全部主题</option>
+                        </select>
+                        <button class="btn btn-sm" onclick="showNewTopicDialog()">+ 新主题</button>
+                    </div>
+
+                    <div id="search-results" class="search-results">
+                        <p class="empty-hint">输入关键词开始检索</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Bookmarks -->
+            <section id="tab-bookmarks" class="tab-content">
+                <div class="panel">
+                    <h2>收藏的证据</h2>
+                    <p class="hint">在此管理已收藏的原文证据和您的解读。</p>
+                    <div id="bookmark-list" class="bookmark-list">
+                        <p class="empty-hint">暂无收藏。在检索结果中点击"收藏"按钮添加证据。</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Report -->
+            <section id="tab-report" class="tab-content">
+                <div class="panel">
+                    <h2>导出研读报告</h2>
+                    <p class="hint">报告从您收藏的证据和解读构建，包含真实来源出处。</p>
+
+                    <div class="report-actions">
+                        <button class="btn btn-primary" onclick="generateReport()">生成报告预览</button>
+                        <button class="btn" onclick="downloadReport()">下载 Markdown</button>
+                    </div>
+
+                    <div id="report-preview" class="report-preview">
+                        <p class="empty-hint">点击"生成报告预览"查看报告内容</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>研读台 ReadLedger · 本地笔记检索与阅读报告工具 · 数据存储于本地 seekdb</p>
+        </footer>
+    </div>
+
+    <!-- Modal: New Project -->
+    <div id="modal-new-project" class="modal" style="display:none">
+        <div class="modal-content">
+            <h3>新建阅读项目</h3>
+            <input type="text" id="new-project-name" placeholder="项目名称">
+            <textarea id="new-project-desc" placeholder="项目描述（可选）" rows="3"></textarea>
+            <div class="modal-actions">
+                <button class="btn" onclick="closeModal('modal-new-project')">取消</button>
+                <button class="btn btn-primary" onclick="createProject()">创建</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: New Topic -->
+    <div id="modal-new-topic" class="modal" style="display:none">
+        <div class="modal-content">
+            <h3>新建主题</h3>
+            <input type="text" id="new-topic-name" placeholder="主题名称">
+            <div class="modal-actions">
+                <button class="btn" onclick="closeModal('modal-new-topic')">取消</button>
+                <button class="btn btn-primary" onclick="createTopic()">创建</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Edit Annotation -->
+    <div id="modal-edit-annotation" class="modal" style="display:none">
+        <div class="modal-content">
+            <h3>编辑解读</h3>
+            <textarea id="edit-annotation-text" placeholder="写下你对这段证据的解读..." rows="5"></textarea>
+            <input type="hidden" id="edit-annotation-bookmark-id">
+            <div class="modal-actions">
+                <button class="btn" onclick="closeModal('modal-edit-annotation')">取消</button>
+                <button class="btn btn-primary" onclick="saveAnnotation()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast notification -->
+    <div id="toast" class="toast" style="display:none"></div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

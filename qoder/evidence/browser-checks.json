@@ -1,0 +1,27 @@
+{
+  "time": "2026-11-05T11:08:00.548Z",
+  "browser": "156.0.8078.80",
+  "records": [
+    {
+      "action": "UI sample import and duplicate import",
+      "project": 1000004,
+      "documents": 1
+    },
+    {
+      "action": "UI search, bookmark and annotation",
+      "original": "机器学习是人工智能的核心技术之一。它使计算机能够从数据中学习，而不需要显式编程。Tom Mitchell在1997年给出了经典定义：如果计算机程序在任务T上的性能P随着经验E而改进，则称该系统在学习。",
+      "annotation": "验收解读：这段原文用于界定机器学习；O'Reilly \\ atlas，保留出处。"
+    },
+    {
+      "action": "Preview and actual Markdown download preserve selected source and interpretation",
+      "filename": "研读报告_2026-11-05.md"
+    },
+    {
+      "action": "Empty-project isolation, switching back and page reload",
+      "emptyProject": 1000005,
+      "restoredProject": 1000004
+    }
+  ],
+  "errors": [],
+  "responsiveWidth": 390
+}

@@ -1,0 +1,16 @@
+{
+  "time": "2026-11-05T11:31:47.057Z",
+  "browser": "156.0.8078.80",
+  "requestedUrl": "https://readledger-sa0015mll8y.qoder.zone",
+  "finalUrl": "https://readledger-sa0015mll8y.qoder.zone/",
+  "status": 200,
+  "freshBrowserContext": true,
+  "signedIn": false,
+  "projectVisible": true,
+  "requiredSections": 6,
+  "repositoryLink": "https://github.com/Damon2048/powercontext-2026/tree/2026-competition-ecosystem/qoder",
+  "screenshotsLoaded": true,
+  "deploymentInputsAbsent": true,
+  "responsiveWidth": 390,
+  "browserErrors": []
+}
