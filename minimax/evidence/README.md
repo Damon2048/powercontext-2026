@@ -1,39 +1,18 @@
-# 验证记录与当前验收状态
+# 验证记录
 
-本目录保存实际执行的记录，不包含模型私有思维链、API Key 或认证头。当前 **尚未满足全部六项验收要求**，不能将该提交视为完整通过的参赛产物。
+2026 年 11 月 7 日的 `live/` 记录来自一次完整运行。MiniMax 国内 Chat Completions 接口返回 HTTP 200，响应模型为 `MiniMax-M3.1-Flash`，生成的 `orders.py` 原样保存在 [修改后快照](../example/after/orders.py)。
 
-导出的日志与 JUnit 文件仅去除行尾空白，不改变测试结果或失败信息。
+| 验收内容 | 核对文件 |
+| --- | --- |
+| 从空工作目录初始化、导入及调用各 CLI 入口 | `live/commands.json`、`live/summary.json` |
+| seekdb 保存工程资料并查询六个必要来源 | `live/database.jsonl`、`live/initial-context.json` |
+| MiniMax 使用检索结果和恢复的任务进度生成代码 | `live/minimax-request.json`、`live/minimax-response.json`、`live/minimax-edit.json`、`live/code.diff` |
+| 固定目标测试由 9 项失败转为 9 项通过，前后各 6 项回归通过 | `live/before-verification.json`、`live/after-verification.json`、相应文本日志和 JUnit |
+| PowerContext 从空状态保存进展，后续进程读取进展及已完成验证 | `live/powercontext.jsonl`、`live/resumed-context.json`、`live/final-context.json` |
+| 重新导入后读取新规格，标记旧验证需要复核 | `live/changed-spec-context.json` |
 
-## 已执行的流程
+对照 [修改前快照](../example/before/orders.py) 和修改后快照的 SHA-256，可核对模型输出、差异和测试结果对应同一次修改。前后报告还记录了测试与初始数据的相同摘要。日志与 JUnit 的行尾空白已整理。代码差异从两个快照生成。模型响应记录保留最终代码与用量统计。
 
-- 从空工作目录初始化业务工程，使用真实本地 seekdb 导入规格、代码、测试和初始数据。
-- SQL 查询返回六个必要来源，正文、文件、符号、行范围与摘要进入任务上下文；数据库实际版本查询及检索记录见 `preflight/database.jsonl`。
-- 修改前目标测试有 9 个行为失败，无环境错误；6 个回归用例通过。命令、退出码、JUnit 与代码/测试/数据摘要保留于 `before-*` 文件。
-- 将进行中的任务及测试结果写入 PowerContext Memory，重新启动 CLI 进程后读回，用于构造后续上下文；精确 Revision 见 `preflight/powercontext.jsonl` 和 `preflight/resumed-context.json`。
-- 模块测试验证规格更新后重新导入、移除资料、跨进程状态使用及旧验证失效，实际结果见 `preflight/module-tests.log`。
+从提交文件的干净副本安装依赖后，回放和 3 项模块测试均通过。[回放与模块测试记录](replay-verification.json)
 
-## MiniMax 调用结果
-
-实际向 MiniMax 提交了任务、数据库选出的上下文、固定测试及恢复的进度。请求正文见 `preflight/minimax-request.json`，其中不包含密钥。该请求返回 HTTP **402**，未返回代码修改；原始 HTTP 状态见 `preflight/minimax-error.json`。
-
-脱敏诊断记录见 `preflight/provider-diagnostics.json`：国内生成接口返回 `insufficient balance (1008)`，国内额度接口返回 `no active token plan subscription`（2062）；国际站额度接口返回 `invalid api key`（2049）。这些是实际诊断请求的选定字段，不是完整原始响应。
-
-因此未生成修改后快照、代码差异或通过的修改后测试，也未把失败调用当作 MiniMax 参与成功。总状态见 `preflight/status.json`。
-
-## 完成验收所需操作
-
-为对应账户激活 Token Plan 或提供有可用额度的凭据；国内、国际站的 Key 与 endpoint 需匹配。更新本机 `.env` 后，从 `minimax/` 执行：
-
-```bash
-uv run --locked python scripts/validate.py --env-file .env --mode live \
-  --work .work/funded-live --export evidence/live
-```
-
-必须选择不存在的新工作目录。完整流程成功后，应将 `.work/funded-live/project/orders.py` 原样保留为 `example/after/orders.py`，与 `evidence/live/minimax-edit.json` 的输出摘要核对，再执行无需重新调用模型的复现：
-
-```bash
-uv run --locked python scripts/validate.py --mode replay \
-  --work .work/replay --export evidence/replay
-```
-
-live 与 replay 均会检查测试及初始数据没有变化、目标行为由失败转为通过、回归通过，以及状态重启复用与规格更新。只有实际成功的流程和相应产物才能支持完整验收。
+`preflight/` 保存此前接口余额不足时的历史记录。当前验收以 `live/` 为准。复现命令见 [运行说明](../README.md)。

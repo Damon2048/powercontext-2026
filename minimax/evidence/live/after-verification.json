@@ -1,0 +1,54 @@
+{
+  "label": "after",
+  "versions": {
+    "orders.py": "d03f0db0a87173ed3ef9b05bd974e88b0d30b4c0be724233637abfa7dc3a1a50",
+    "tests/conftest.py": "23019c907fc085d006707507996a84c06edee9236d1de1c7e71495758d503f9f",
+    "tests/test_regression.py": "933fb6094a1f86b04d92d18e72cebf5977a2b70ce7cc30e5ba9296c6dd1a1edd",
+    "tests/test_status.py": "7d1f94d80ba66b0431bffcc73ca4b5b19a157227ec634c98c786fbd437d66d59",
+    "data/orders.json": "b2a4a54619028b51cb49504b94a545a0888d9ebab54f52523f15fbaaabb99ac3"
+  },
+  "suites": {
+    "target": {
+      "command": [
+        "/home/damon/code/powercontext-2026/minimax/.venv/bin/python3",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-c",
+        "pytest.ini",
+        "--junitxml=/home/damon/code/powercontext-2026/minimax/.work/q6-2-current-20261107.5iJHgg/workflow/evidence/after-target.xml",
+        "tests/test_status.py"
+      ],
+      "cwd": "/home/damon/code/powercontext-2026/minimax/.work/q6-2-current-20261107.5iJHgg/workflow/project",
+      "exit_code": 0,
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "code_sha256": "d03f0db0a87173ed3ef9b05bd974e88b0d30b4c0be724233637abfa7dc3a1a50"
+    },
+    "regression": {
+      "command": [
+        "/home/damon/code/powercontext-2026/minimax/.venv/bin/python3",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-c",
+        "pytest.ini",
+        "--junitxml=/home/damon/code/powercontext-2026/minimax/.work/q6-2-current-20261107.5iJHgg/workflow/evidence/after-regression.xml",
+        "tests/test_regression.py"
+      ],
+      "cwd": "/home/damon/code/powercontext-2026/minimax/.work/q6-2-current-20261107.5iJHgg/workflow/project",
+      "exit_code": 0,
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "code_sha256": "d03f0db0a87173ed3ef9b05bd974e88b0d30b4c0be724233637abfa7dc3a1a50"
+    }
+  }
+}

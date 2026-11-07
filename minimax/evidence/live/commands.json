@@ -1,0 +1,164 @@
+[
+  {
+    "command": [
+      "/home/damon/code/powercontext-2026/minimax/.venv/bin/python3",
+      "-m",
+      "sdd_context",
+      "--work",
+      "/home/damon/code/powercontext-2026/minimax/.work/q6-2-current-20261107.5iJHgg/workflow",
+      "init"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/home/damon/code/powercontext-2026/minimax/.venv/bin/python3",
+      "-m",
+      "sdd_context",
+      "--work",
+      "/home/damon/code/powercontext-2026/minimax/.work/q6-2-current-20261107.5iJHgg/workflow",
+      "ingest"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/home/damon/code/powercontext-2026/minimax/.venv/bin/python3",
+      "-m",
+      "sdd_context",
+      "--work",
+      "/home/damon/code/powercontext-2026/minimax/.work/q6-2-current-20261107.5iJHgg/workflow",
+      "verify",
+      "--label",
+      "before"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/home/damon/code/powercontext-2026/minimax/.venv/bin/python3",
+      "-m",
+      "sdd_context",
+      "--work",
+      "/home/damon/code/powercontext-2026/minimax/.work/q6-2-current-20261107.5iJHgg/workflow",
+      "context"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/home/damon/code/powercontext-2026/minimax/.venv/bin/python3",
+      "-m",
+      "sdd_context",
+      "--work",
+      "/home/damon/code/powercontext-2026/minimax/.work/q6-2-current-20261107.5iJHgg/workflow",
+      "state",
+      "--file",
+      "/home/damon/code/powercontext-2026/minimax/.work/q6-2-current-20261107.5iJHgg/workflow/pending.json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/home/damon/code/powercontext-2026/minimax/.venv/bin/python3",
+      "-m",
+      "sdd_context",
+      "--work",
+      "/home/damon/code/powercontext-2026/minimax/.work/q6-2-current-20261107.5iJHgg/workflow",
+      "context"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/home/damon/code/powercontext-2026/minimax/.venv/bin/python3",
+      "-m",
+      "sdd_context",
+      "--work",
+      "/home/damon/code/powercontext-2026/minimax/.work/q6-2-current-20261107.5iJHgg/workflow",
+      "generate"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/home/damon/code/powercontext-2026/minimax/.venv/bin/python3",
+      "-m",
+      "sdd_context",
+      "--work",
+      "/home/damon/code/powercontext-2026/minimax/.work/q6-2-current-20261107.5iJHgg/workflow",
+      "verify",
+      "--label",
+      "after"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/home/damon/code/powercontext-2026/minimax/.venv/bin/python3",
+      "-m",
+      "sdd_context",
+      "--work",
+      "/home/damon/code/powercontext-2026/minimax/.work/q6-2-current-20261107.5iJHgg/workflow",
+      "ingest"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/home/damon/code/powercontext-2026/minimax/.venv/bin/python3",
+      "-m",
+      "sdd_context",
+      "--work",
+      "/home/damon/code/powercontext-2026/minimax/.work/q6-2-current-20261107.5iJHgg/workflow",
+      "context"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/home/damon/code/powercontext-2026/minimax/.venv/bin/python3",
+      "-m",
+      "sdd_context",
+      "--work",
+      "/home/damon/code/powercontext-2026/minimax/.work/q6-2-current-20261107.5iJHgg/workflow",
+      "state",
+      "--file",
+      "/home/damon/code/powercontext-2026/minimax/.work/q6-2-current-20261107.5iJHgg/workflow/completed.json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/home/damon/code/powercontext-2026/minimax/.venv/bin/python3",
+      "-m",
+      "sdd_context",
+      "--work",
+      "/home/damon/code/powercontext-2026/minimax/.work/q6-2-current-20261107.5iJHgg/workflow",
+      "context"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/home/damon/code/powercontext-2026/minimax/.venv/bin/python3",
+      "-m",
+      "sdd_context",
+      "--work",
+      "/home/damon/code/powercontext-2026/minimax/.work/q6-2-current-20261107.5iJHgg/workflow",
+      "ingest"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/home/damon/code/powercontext-2026/minimax/.venv/bin/python3",
+      "-m",
+      "sdd_context",
+      "--work",
+      "/home/damon/code/powercontext-2026/minimax/.work/q6-2-current-20261107.5iJHgg/workflow",
+      "context"
+    ],
+    "exit_code": 0
+  }
+]

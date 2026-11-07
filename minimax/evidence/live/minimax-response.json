@@ -1,0 +1,20 @@
+{
+  "time": "2026-11-07T14:02:41.025775+00:00",
+  "id": "073e6279cc64b98b89e437dd8a768ff2",
+  "requested_model": "MiniMax-M3.1-Flash",
+  "returned_model": "MiniMax-M3.1-Flash",
+  "http_status": 200,
+  "usage": {
+    "total_tokens": 4457,
+    "total_characters": 0,
+    "prompt_tokens": 3213,
+    "completion_tokens": 1244,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1008
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 184
+    }
+  },
+  "content": "{\"path\":\"orders.py\",\"content\":\"\\\"\\\"\\\"Small order-selection module. Input records remain owned by the caller.\\\"\\\"\\\"\\n\\n\\n_ALLOWED_STATUSES = frozenset({\\\"pending\\\", \\\"paid\\\", \\\"cancelled\\\"})\\n\\n\\ndef select_orders(orders, *, customer_id=None, status=None):\\n    \\\"\\\"\\\"Select orders by customer and status while preserving input order.\\\"\\\"\\\"\\n    normalized_status = None\\n    if status is not None:\\n        if not isinstance(status, str):\\n            raise ValueError(\\\"status must be one of: pending, paid, cancelled\\\")\\n        normalized_status = status.strip().lower()\\n        if normalized_status not in _ALLOWED_STATUSES:\\n            raise ValueError(\\\"status must be one of: pending, paid, cancelled\\\")\\n\\n    return [\\n        order\\n        for order in orders\\n        if (customer_id is None or order[\\\"customer_id\\\"] == customer_id)\\n        and (normalized_status is None or order[\\\"status\\\"] == normalized_status)\\n    ]\\n\"}"
+}

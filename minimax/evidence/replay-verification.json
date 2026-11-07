@@ -1,0 +1,160 @@
+{
+  "environment": "Fresh copy of the staged minimax files with a new Python 3.12 environment",
+  "install": {
+    "command": [
+      "uv",
+      "sync",
+      "--locked",
+      "--python",
+      "3.12"
+    ],
+    "exit_code": 0
+  },
+  "replay": {
+    "command": [
+      "uv",
+      "run",
+      "--locked",
+      "--no-sync",
+      "python",
+      "scripts/validate.py",
+      "--mode",
+      "replay",
+      "--work",
+      ".work/review"
+    ],
+    "exit_code": 0,
+    "summary": {
+      "mode": "replay",
+      "required_sources": [
+        "CODE-ORDERS",
+        "DATA-ORDERS",
+        "ORD-COMPAT",
+        "ORD-STATUS",
+        "TEST-REGRESSION",
+        "TEST-STATUS"
+      ],
+      "target_before": {
+        "command": [
+          "/home/damon/code/powercontext-2026/minimax/.work/q6-2-clean.FqLTrJ/minimax/.venv/bin/python3",
+          "-m",
+          "pytest",
+          "-q",
+          "-p",
+          "no:cacheprovider",
+          "-c",
+          "pytest.ini",
+          "--junitxml=/home/damon/code/powercontext-2026/minimax/.work/q6-2-clean.FqLTrJ/minimax/.work/review/evidence/before-target.xml",
+          "tests/test_status.py"
+        ],
+        "cwd": "/home/damon/code/powercontext-2026/minimax/.work/q6-2-clean.FqLTrJ/minimax/.work/review/project",
+        "exit_code": 1,
+        "tests": 9,
+        "failures": 9,
+        "errors": 0,
+        "skipped": 0,
+        "code_sha256": "50f7b9f0e79a772dbb42eecb7d9f012f9149fea3752fd02fedda40709d3b92c3"
+      },
+      "target_after": {
+        "command": [
+          "/home/damon/code/powercontext-2026/minimax/.work/q6-2-clean.FqLTrJ/minimax/.venv/bin/python3",
+          "-m",
+          "pytest",
+          "-q",
+          "-p",
+          "no:cacheprovider",
+          "-c",
+          "pytest.ini",
+          "--junitxml=/home/damon/code/powercontext-2026/minimax/.work/q6-2-clean.FqLTrJ/minimax/.work/review/evidence/after-target.xml",
+          "tests/test_status.py"
+        ],
+        "cwd": "/home/damon/code/powercontext-2026/minimax/.work/q6-2-clean.FqLTrJ/minimax/.work/review/project",
+        "exit_code": 0,
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "code_sha256": "d03f0db0a87173ed3ef9b05bd974e88b0d30b4c0be724233637abfa7dc3a1a50"
+      },
+      "regression_before": {
+        "command": [
+          "/home/damon/code/powercontext-2026/minimax/.work/q6-2-clean.FqLTrJ/minimax/.venv/bin/python3",
+          "-m",
+          "pytest",
+          "-q",
+          "-p",
+          "no:cacheprovider",
+          "-c",
+          "pytest.ini",
+          "--junitxml=/home/damon/code/powercontext-2026/minimax/.work/q6-2-clean.FqLTrJ/minimax/.work/review/evidence/before-regression.xml",
+          "tests/test_regression.py"
+        ],
+        "cwd": "/home/damon/code/powercontext-2026/minimax/.work/q6-2-clean.FqLTrJ/minimax/.work/review/project",
+        "exit_code": 0,
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "code_sha256": "50f7b9f0e79a772dbb42eecb7d9f012f9149fea3752fd02fedda40709d3b92c3"
+      },
+      "regression_after": {
+        "command": [
+          "/home/damon/code/powercontext-2026/minimax/.work/q6-2-clean.FqLTrJ/minimax/.venv/bin/python3",
+          "-m",
+          "pytest",
+          "-q",
+          "-p",
+          "no:cacheprovider",
+          "-c",
+          "pytest.ini",
+          "--junitxml=/home/damon/code/powercontext-2026/minimax/.work/q6-2-clean.FqLTrJ/minimax/.work/review/evidence/after-regression.xml",
+          "tests/test_regression.py"
+        ],
+        "cwd": "/home/damon/code/powercontext-2026/minimax/.work/q6-2-clean.FqLTrJ/minimax/.work/review/project",
+        "exit_code": 0,
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "code_sha256": "d03f0db0a87173ed3ef9b05bd974e88b0d30b4c0be724233637abfa7dc3a1a50"
+      },
+      "state_recovered_and_used": true,
+      "updated_spec_used": true,
+      "versions": {
+        "powercontext": "1.2.0",
+        "pylibseekdb": "1.4.0.post2",
+        "pymysql": "1.2.0",
+        "httpx": "0.28.1",
+        "pytest": "9.0.2"
+      }
+    }
+  },
+  "module_tests": {
+    "command": [
+      "uv",
+      "run",
+      "--locked",
+      "--no-sync",
+      "python",
+      "-m",
+      "pytest",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "tests"
+    ],
+    "exit_code": 0,
+    "output": "...                                                                      [100%]\n3 passed in 31.50s"
+  },
+  "source_sha256": {
+    "sdd_context/__init__.py": "33d1dcf7fb03d0a821bc81d2221c5d3b0ba6256d3dd734e74a524ee8a34a4af0",
+    "sdd_context/__main__.py": "c84bf02682271ff9816a58fd682c5a2ee4fa4f83992797420132285bee3449ab",
+    "sdd_context/agent.py": "6067c4c307576792c1b7710163b5a2b547c3a872ed294d2d3c1e4e1d9ec9c4fc",
+    "sdd_context/cli.py": "71d7f37d31c63e2e2ac64b4936f570d3e7279129a82ad591bed4add4243a2418",
+    "sdd_context/index.py": "1a3be94a71f0320fc3f5824407c9b93cfeae6ca4adf5d9037a71a0bde1b9a480",
+    "sdd_context/state.py": "4db6cb8b2cf6c836951f53b22cbcc9729ef77a8990e2deded89bd01057af43a2",
+    "sdd_context/verification.py": "b02275ce9cfb5699db5819a662facc15858fa68f7ffaf0386011db7cae7db549",
+    "scripts/validate.py": "5aae31442fdd517a1eac56519d5278bbcd35deff8ccbf71d80cbe4a5b0efdd5b",
+    "tests/test_context.py": "cad73f03435eaae992906cf54f632d41fd6a9aad799c3e0ca523fc603b277fbe"
+  }
+}

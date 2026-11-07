@@ -1,0 +1,119 @@
+FFFFFFFFF                                                                [100%]
+=================================== FAILURES ===================================
+_____________________________ test_pending_status ______________________________
+
+orders = [{'customer_id': 'alice', 'id': 'A1', 'status': 'pending', 'total': 100}, {'customer_id': 'bob', 'id': 'B1', 'status':...id': 'B2', 'status': 'cancelled', 'total': 70}, {'customer_id': 'alice', 'id': 'A3', 'status': 'pending', 'total': 90}]
+
+    def test_pending_status(orders):
+>       assert [o["id"] for o in select_orders(orders, status="pending")] == ["A1", "A3"]
+E       AssertionError: assert ['A1', 'B1', 'A2', 'B2', 'A3'] == ['A1', 'A3']
+E
+E         At index 1 diff: 'B1' != 'A3'
+E         Left contains 3 more items, first extra item: 'A2'
+E         Use -v to get more diff
+
+tests/test_status.py:7: AssertionError
+____________________________ test_normalize_status _____________________________
+
+orders = [{'customer_id': 'alice', 'id': 'A1', 'status': 'pending', 'total': 100}, {'customer_id': 'bob', 'id': 'B1', 'status':...id': 'B2', 'status': 'cancelled', 'total': 70}, {'customer_id': 'alice', 'id': 'A3', 'status': 'pending', 'total': 90}]
+
+    def test_normalize_status(orders):
+>       assert [o["id"] for o in select_orders(orders, status=" PAID ")] == ["B1", "A2"]
+E       AssertionError: assert ['A1', 'B1', 'A2', 'B2', 'A3'] == ['B1', 'A2']
+E
+E         At index 0 diff: 'A1' != 'B1'
+E         Left contains 3 more items, first extra item: 'A2'
+E         Use -v to get more diff
+
+tests/test_status.py:11: AssertionError
+____________________ test_status_and_customer_intersection _____________________
+
+orders = [{'customer_id': 'alice', 'id': 'A1', 'status': 'pending', 'total': 100}, {'customer_id': 'bob', 'id': 'B1', 'status':...id': 'B2', 'status': 'cancelled', 'total': 70}, {'customer_id': 'alice', 'id': 'A3', 'status': 'pending', 'total': 90}]
+
+    def test_status_and_customer_intersection(orders):
+>       assert [o["id"] for o in select_orders(orders, customer_id="alice", status="paid")] == ["A2"]
+E       AssertionError: assert ['A1', 'A2', 'A3'] == ['A2']
+E
+E         At index 0 diff: 'A1' != 'A2'
+E         Left contains 2 more items, first extra item: 'A2'
+E         Use -v to get more diff
+
+tests/test_status.py:15: AssertionError
+___________________________ test_no_matching_status ____________________________
+
+orders = [{'customer_id': 'alice', 'id': 'A1', 'status': 'pending', 'total': 100}, {'customer_id': 'bob', 'id': 'B1', 'status':...id': 'B2', 'status': 'cancelled', 'total': 70}, {'customer_id': 'alice', 'id': 'A3', 'status': 'pending', 'total': 90}]
+
+    def test_no_matching_status(orders):
+>       assert select_orders(orders, customer_id="alice", status="cancelled") == []
+E       AssertionError: assert [{'customer_i... 'total': 90}] == []
+E
+E         Left contains 3 more items, first extra item: {'customer_id': 'alice', 'id': 'A1', 'status': 'pending', 'total': 100}
+E         Use -v to get more diff
+
+tests/test_status.py:19: AssertionError
+____________________________ test_invalid_status[] _____________________________
+
+orders = [{'customer_id': 'alice', 'id': 'A1', 'status': 'pending', 'total': 100}, {'customer_id': 'bob', 'id': 'B1', 'status':...id': 'B2', 'status': 'cancelled', 'total': 70}, {'customer_id': 'alice', 'id': 'A3', 'status': 'pending', 'total': 90}]
+status = ''
+
+    @pytest.mark.parametrize("status", ["", "  ", "refunded", 1, False])
+    def test_invalid_status(orders, status):
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_status.py:24: Failed
+___________________________ test_invalid_status[  ] ____________________________
+
+orders = [{'customer_id': 'alice', 'id': 'A1', 'status': 'pending', 'total': 100}, {'customer_id': 'bob', 'id': 'B1', 'status':...id': 'B2', 'status': 'cancelled', 'total': 70}, {'customer_id': 'alice', 'id': 'A3', 'status': 'pending', 'total': 90}]
+status = '  '
+
+    @pytest.mark.parametrize("status", ["", "  ", "refunded", 1, False])
+    def test_invalid_status(orders, status):
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_status.py:24: Failed
+________________________ test_invalid_status[refunded] _________________________
+
+orders = [{'customer_id': 'alice', 'id': 'A1', 'status': 'pending', 'total': 100}, {'customer_id': 'bob', 'id': 'B1', 'status':...id': 'B2', 'status': 'cancelled', 'total': 70}, {'customer_id': 'alice', 'id': 'A3', 'status': 'pending', 'total': 90}]
+status = 'refunded'
+
+    @pytest.mark.parametrize("status", ["", "  ", "refunded", 1, False])
+    def test_invalid_status(orders, status):
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_status.py:24: Failed
+____________________________ test_invalid_status[1] ____________________________
+
+orders = [{'customer_id': 'alice', 'id': 'A1', 'status': 'pending', 'total': 100}, {'customer_id': 'bob', 'id': 'B1', 'status':...id': 'B2', 'status': 'cancelled', 'total': 70}, {'customer_id': 'alice', 'id': 'A3', 'status': 'pending', 'total': 90}]
+status = 1
+
+    @pytest.mark.parametrize("status", ["", "  ", "refunded", 1, False])
+    def test_invalid_status(orders, status):
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_status.py:24: Failed
+__________________________ test_invalid_status[False] __________________________
+
+orders = [{'customer_id': 'alice', 'id': 'A1', 'status': 'pending', 'total': 100}, {'customer_id': 'bob', 'id': 'B1', 'status':...id': 'B2', 'status': 'cancelled', 'total': 70}, {'customer_id': 'alice', 'id': 'A3', 'status': 'pending', 'total': 90}]
+status = False
+
+    @pytest.mark.parametrize("status", ["", "  ", "refunded", 1, False])
+    def test_invalid_status(orders, status):
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_status.py:24: Failed
+=========================== short test summary info ============================
+FAILED tests/test_status.py::test_pending_status - AssertionError: assert ['A...
+FAILED tests/test_status.py::test_normalize_status - AssertionError: assert [...
+FAILED tests/test_status.py::test_status_and_customer_intersection - Assertio...
+FAILED tests/test_status.py::test_no_matching_status - AssertionError: assert...
+FAILED tests/test_status.py::test_invalid_status[] - Failed: DID NOT RAISE <c...
+FAILED tests/test_status.py::test_invalid_status[  ] - Failed: DID NOT RAISE ...
+FAILED tests/test_status.py::test_invalid_status[refunded] - Failed: DID NOT ...
+FAILED tests/test_status.py::test_invalid_status[1] - Failed: DID NOT RAISE <...
+FAILED tests/test_status.py::test_invalid_status[False] - Failed: DID NOT RAI...
+9 failed in 0.03s

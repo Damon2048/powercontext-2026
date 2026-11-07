@@ -1,0 +1,108 @@
+{
+  "task": {
+    "id": "orders-status-filter",
+    "query": "Repair order status filtering in select_orders; preserve customer_id filtering compatibility and input order.",
+    "goal": "修复 orders.py::select_orders 忽略 status 参数的问题，按 ORD-STATUS 规范化并筛选，保持 ORD-COMPAT 的原有行为。只修改 orders.py。",
+    "required_sources": [
+      "ORD-STATUS",
+      "ORD-COMPAT",
+      "CODE-ORDERS",
+      "TEST-STATUS",
+      "TEST-REGRESSION",
+      "DATA-ORDERS"
+    ],
+    "done_when": [
+      "相同目标测试在修改前发生行为断言失败，修改后全部通过",
+      "回归测试修改前后全部通过",
+      "重启后读到 PowerContext 中的验证结果并用于上下文"
+    ]
+  },
+  "query": "Repair order status filtering in select_orders; preserve customer_id filtering compatibility and input order.",
+  "sources": [
+    {
+      "doc_id": "CODE-ORDERS",
+      "kind": "code",
+      "path": "orders.py",
+      "symbol": "select_orders",
+      "sha256": "50f7b9f0e79a772dbb42eecb7d9f012f9149fea3752fd02fedda40709d3b92c3",
+      "body": "\"\"\"Small order-selection module. Input records remain owned by the caller.\"\"\"\n\n\ndef select_orders(orders, *, customer_id=None, status=None):\n    \"\"\"Select orders in input order; status is currently ignored (the target bug).\"\"\"\n    return [order for order in orders if customer_id is None or order[\"customer_id\"] == customer_id]\n",
+      "score": 7,
+      "lines": [
+        1,
+        6
+      ]
+    },
+    {
+      "doc_id": "TEST-REGRESSION",
+      "kind": "test",
+      "path": "tests/test_regression.py",
+      "symbol": "test_customer_filter",
+      "sha256": "933fb6094a1f86b04d92d18e72cebf5977a2b70ce7cc30e5ba9296c6dd1a1edd",
+      "body": "from copy import deepcopy\n\nfrom orders import select_orders\n\n\ndef test_default_returns_all(orders):\n    assert select_orders(orders) == orders\n\n\ndef test_customer_filter(orders):\n    assert [o[\"id\"] for o in select_orders(orders, customer_id=\"alice\")] == [\"A1\", \"A2\", \"A3\"]\n\n\ndef test_explicit_none(orders):\n    assert [o[\"id\"] for o in select_orders(orders, customer_id=\"bob\", status=None)] == [\"B1\", \"B2\"]\n\n\ndef test_unknown_customer(orders):\n    assert select_orders(orders, customer_id=\"missing\") == []\n\n\ndef test_empty_input():\n    assert select_orders([]) == []\n\n\ndef test_no_input_mutation(orders):\n    original = deepcopy(orders)\n    result = select_orders(orders, customer_id=\"alice\")\n    assert orders == original\n    assert [o[\"id\"] for o in result] == [\"A1\", \"A2\", \"A3\"]\n",
+      "score": 7,
+      "lines": [
+        1,
+        30
+      ]
+    },
+    {
+      "doc_id": "ORD-COMPAT",
+      "kind": "spec",
+      "path": "specs/compatibility.md",
+      "symbol": "ORD-COMPAT",
+      "sha256": "d66406fcf29d2aea954e6d7e9344056c21d60935f9d17c884212140f7dc997c0",
+      "body": "# ORD-COMPAT — 原有行为必须保持\n\n适用符号：`orders.py::select_orders`。\n\n- 省略 `status` 或显式传 `None` 时，保留原来的 customer_id filtering 行为。\n- 不指定筛选条件时返回全部记录；未知客户返回空列表；空输入返回空列表。\n- 筛选保持输入顺序，不排序，不改动输入列表及其中任何订单字段。\n- 返回类型仍为列表，函数名称、关键字参数和原有 `customer_id` 含义不变。\n\n回归验证：`tests/test_regression.py`。不得删除、跳过测试或改变断言来使修改通过。\n",
+      "score": 6,
+      "lines": [
+        1,
+        10
+      ]
+    },
+    {
+      "doc_id": "TEST-STATUS",
+      "kind": "test",
+      "path": "tests/test_status.py",
+      "symbol": "test_pending_status",
+      "sha256": "7d1f94d80ba66b0431bffcc73ca4b5b19a157227ec634c98c786fbd437d66d59",
+      "body": "import pytest\n\nfrom orders import select_orders\n\n\ndef test_pending_status(orders):\n    assert [o[\"id\"] for o in select_orders(orders, status=\"pending\")] == [\"A1\", \"A3\"]\n\n\ndef test_normalize_status(orders):\n    assert [o[\"id\"] for o in select_orders(orders, status=\" PAID \")] == [\"B1\", \"A2\"]\n\n\ndef test_status_and_customer_intersection(orders):\n    assert [o[\"id\"] for o in select_orders(orders, customer_id=\"alice\", status=\"paid\")] == [\"A2\"]\n\n\ndef test_no_matching_status(orders):\n    assert select_orders(orders, customer_id=\"alice\", status=\"cancelled\") == []\n\n\n@pytest.mark.parametrize(\"status\", [\"\", \"  \", \"refunded\", 1, False])\ndef test_invalid_status(orders, status):\n    with pytest.raises(ValueError):\n        select_orders(orders, status=status)\n",
+      "score": 6,
+      "lines": [
+        1,
+        25
+      ]
+    },
+    {
+      "doc_id": "DATA-ORDERS",
+      "kind": "data",
+      "path": "data/orders.json",
+      "symbol": "",
+      "sha256": "b2a4a54619028b51cb49504b94a545a0888d9ebab54f52523f15fbaaabb99ac3",
+      "body": "[\n  {\"id\": \"A1\", \"customer_id\": \"alice\", \"status\": \"pending\", \"total\": 100},\n  {\"id\": \"B1\", \"customer_id\": \"bob\", \"status\": \"paid\", \"total\": 220},\n  {\"id\": \"A2\", \"customer_id\": \"alice\", \"status\": \"paid\", \"total\": 300},\n  {\"id\": \"B2\", \"customer_id\": \"bob\", \"status\": \"cancelled\", \"total\": 70},\n  {\"id\": \"A3\", \"customer_id\": \"alice\", \"status\": \"pending\", \"total\": 90}\n]\n",
+      "score": 5,
+      "lines": [
+        1,
+        7
+      ]
+    },
+    {
+      "doc_id": "ORD-STATUS",
+      "kind": "spec",
+      "path": "specs/status.md",
+      "symbol": "ORD-STATUS",
+      "sha256": "c8aa25d5caa2306998710e81125324df837e77f01ca05b0e89e7a1a79f6c7c39",
+      "body": "# ORD-STATUS — 订单状态筛选\n\n适用符号：`orders.py::select_orders`。本规格是本次 status filtering 修复的当前要求。\n\n- 可选参数 `status` 为 `None` 时不按状态筛选。\n- 传入字符串时，先去掉首尾空白并转为小写。允许值仅为 `pending`、`paid`、`cancelled`。\n- 返回订单的 `status` 与规范化参数完全匹配的记录。\n- 空字符串、只有空白的字符串、未知状态及非字符串非 None 参数必须抛出 `ValueError`。\n- 同时指定 `customer_id` 和 `status` 时，必须同时满足两个条件。\n- 无匹配时返回空列表。\n\n目标验证：`tests/test_status.py`，包括正常筛选、参数规范化、无结果、非法输入和组合条件。\n",
+      "score": 5,
+      "lines": [
+        1,
+        12
+      ]
+    }
+  ],
+  "progress": null,
+  "progress_matches_current_sources": false,
+  "next_action": "Use current sources to implement or revalidate the task; prior results do not certify changed sources.",
+  "powercontext": {
+    "scope_id": "scp_11d0pb5vm7b9mrxm8ekrwwv43b",
+    "memory_ref": null
+  }
+}

@@ -52,11 +52,17 @@ uv run --locked python -m sdd_context --help
 uv run --locked python scripts/validate.py --env-file .env --mode live --work .work/live
 ```
 
-使用国际站时，将 API base URL 改成对应账户的 `https://api.minimax.io/v1`。使用 Token Plan 时，应使用该计划支持的凭据、endpoint 和模型；环境变量均可覆盖。模型的服务端可用性以账户为准，程序不会自动更换供应商或冒充 MiniMax 结果。
+本次成功运行使用国内端点 `https://api.minimax.cn/v1` 和 `MiniMax-M3.1-Flash`，也是当前默认配置。国际站账号可通过 `MINIMAX_BASE_URL` 指定 `https://api.minimax.io/v1`，通过 `MINIMAX_MODEL` 选择账号支持的模型。使用 Token Plan 时请填写对应的订阅凭据。
 
 完整流程在不同子进程中运行初始化、导入、测试、状态写入、恢复、MiniMax 修改、再次测试、状态复用和规格更新验证。脚本发生失败会返回非零退出码；没有凭据时拒绝生成，不产生伪造的模型记录。模型只返回允许文件的 JSON，模块不会执行模型提供的 shell 命令，也不保存私有思维链。
 
-API 返回 HTTP 402 时，不能认定 MiniMax 已完成代码修改。需先核对账户的可用余额、Token Plan 是否激活，以及 Key 所属站点和模型支持范围。当前实际验收状态见 `evidence/preflight/status.json`；真实调用未成功前，不满足本题的全部必做项。
+提交中的 [真实运行记录](evidence/README.md) 包含模型输入、代码输出、修改前后摘要及测试报告。MiniMax 返回的 [修改后快照](example/after/orders.py) 通过了全部 9 项目标测试和 6 项回归测试。修改前的 9 项目标测试因筛选行为缺失而失败，6 项回归测试通过。
+
+评审可从空工作目录复现已记录的代码修改和后续验证。回放使用提交中的 MiniMax 输出快照和摘要，检索、测试和状态恢复均重新执行，适合没有模型凭据的评审环境。
+
+```bash
+uv run --locked python scripts/validate.py --mode replay --work .work/review
+```
 
 ## 分步入口与输入输出
 
@@ -117,4 +123,4 @@ uv run --locked python -m pytest -q tests
 - 模型输出将成为待测试代码；适用于本例的受控工程，不能据此声称能安全执行任意不可信项目。
 - 工程、规格和测试为本作品原创。PowerContext、seekdb、PyMySQL、httpx、pytest 通过发布包复用，未复制或修改其源码，许可证与来源保留于对应依赖包。
 
-参考：[MiniMax 兼容接口](https://platform.minimax.io/docs/api-reference/text-openai-api)、[seekdb Python binding](https://github.com/oceanbase/seekdb-bindings/tree/main/python)、[PowerContext v1.2.0](https://github.com/oceanbase/powercontext/tree/powercontext-v1.2.0)。
+[MiniMax 兼容接口](https://platform.minimax.cn/docs/api-reference/text-openai-api) · [seekdb Python binding](https://github.com/oceanbase/seekdb-bindings/tree/main/python) · [PowerContext v1.2.0](https://github.com/oceanbase/powercontext/tree/powercontext-v1.2.0)

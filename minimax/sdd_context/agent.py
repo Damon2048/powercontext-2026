@@ -19,11 +19,11 @@ def modify(context: dict, root: Path, evidence: Path) -> dict:
     key = os.environ.get("MINIMAX_API_KEY")
     if not key:
         raise ValueError("MINIMAX_API_KEY is required for actual MiniMax generation; no offline substitute is used")
-    base_url = os.environ.get("MINIMAX_BASE_URL", "https://api.minimaxi.com/v1").rstrip("/")
+    base_url = os.environ.get("MINIMAX_BASE_URL", "https://api.minimax.cn/v1").rstrip("/")
     parsed = urlparse(base_url)
     if parsed.scheme != "https" or parsed.username or parsed.password or parsed.query or parsed.fragment:
         raise ValueError("MINIMAX_BASE_URL must be an HTTPS API base URL without credentials or query parameters")
-    model = os.environ.get("MINIMAX_MODEL", "MiniMax-M2.7")
+    model = os.environ.get("MINIMAX_MODEL", "MiniMax-M3.1-Flash")
     if not model.startswith("MiniMax-"):
         raise ValueError("This demonstration requires a MiniMax model")
     messages = [
