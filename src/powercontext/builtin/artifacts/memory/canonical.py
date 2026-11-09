@@ -37,7 +37,7 @@ class _CanonicalValueError(ValueError):
     def __init__(self, code: str, detail: object | None = None) -> None:
         self.code = code
         messages = {
-            "text-too-long": "memory entry text must not exceed 8192 UTF-8 bytes",
+            "text-too-long": f"memory entry text must not exceed {detail or 8192} UTF-8 bytes",
             "reason-too-long": "memory change reason must not exceed 512 Unicode code points",
             "identifier-empty": "memory identifiers must be non-empty strings",
             "identifier-ascii": "memory identifiers must contain only ASCII characters",
@@ -78,12 +78,21 @@ def canonical_json(value: object) -> bytes:
     return rfc8785.dumps(_validated_json(value))
 
 
-def normalize_text(value: str) -> str:
-    """Normalize and validate one durable entry body."""
+def normalize_text(value: str, *, source_refs: Sequence[object] = ()) -> str:
+    """Validate ordinary notes and complete PDF page evidence.
+
+    PDF-only evidence has a 4 MiB body budget; its immutable source references
+    carry that policy through writes, hashing, readback and index rebuilds.
+    Existing content encodings and hashes remain unchanged.
+    """
 
     normalized = _normalize_non_empty_string(value, "memory entry text")
-    if len(normalized.encode("utf-8")) > 8192:
-        raise _CanonicalValueError("text-too-long")
+    pdf_page = bool(source_refs) and all(
+        isinstance(ref, Mapping) and ref.get("source_type") == "pdf-page" for ref in source_refs
+    )
+    limit = 4 * 1024 * 1024 if pdf_page else 8192
+    if len(normalized.encode("utf-8")) > limit:
+        raise _CanonicalValueError("text-too-long", limit)
     return normalized
 
 
@@ -160,7 +169,7 @@ def entry_content_bytes(
 
     return canonical_json({
         "kind": normalize_kind(kind),
-        "text": normalize_text(text),
+        "text": normalize_text(text, source_refs=source_refs),
         "source_refs": normalize_refs(source_refs),
         "artifact_refs": normalize_refs(artifact_refs),
     })

@@ -29,3 +29,21 @@ content under the same identity as if it were a new observation.
 - Application or evaluation events: use the application's adapter; [Bub capture](../integrations/evaluation.md) is opt-in.
 
 Source writes and reads are subject to the selected [Scope and access policy](scopes-and-access.md).
+
+## Complete PDF page evidence
+
+`powercontext.sources.pdf_pages` provides offline parsing and a page Source Definition. Every physical page, including
+blank pages, retains the original document SHA-256, a one-based physical page number, and complete extractable text.
+Register the Definition, ingest Observations, and use a configured pipeline to write Memory. Search returns exact
+citations to real Memory entries; public sample citation checks do not establish parsing quality or Recall@20.
+
+Ordinary Memory bodies have an 8,192 UTF-8 byte limit. Bodies whose direct Source references are all `pdf-page` have
+a 4 MiB limit. Exceeding the budget fails the write without truncating the page. Writes, content hashing, readback,
+and index rebuilds share this rule; existing short-entry encodings and hashes remain unchanged. Retrieval reads the
+current Scope's page inventory and reranks offline, so work grows with page count and total text size. The per-page
+budget does not bound the entire Scope's storage or query cost.
+
+The parser uses explicit, unambiguous `/ActualText` to repair a single unmapped glyph in a `bfchar` map, without
+external dictionaries or guessed characters. Existing Sources are not overwritten by upgraded extraction. If an
+existing document/digest/physical-page identity has different text after extraction, recapture reports an identity
+conflict. Preserve the old evidence and ingest into a separate Scope rather than rewriting historical references.

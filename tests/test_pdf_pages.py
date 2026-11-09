@@ -269,3 +269,72 @@ def test_valid_filter_chain_keeps_all_text_and_detects_truncated_deflate() -> No
                 parse_pdf_document(value)
         else:
             assert "Filter chain 123" in parse_pdf_document(value)[0].text
+
+
+def actual_text_document(location: str = "inline") -> bytes:
+    from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject, TextStringObject
+
+    writer = pypdf.PdfWriter()
+    writer.append(pypdf.PdfReader(io.BytesIO(_stream_document(b""))))
+    resources = writer.pages[0]["/Resources"]
+    cmap = DecodedStreamObject()
+    cmap.set_data(
+        b"/CIDInit /ProcSet findresource begin 12 dict begin begincmap "
+        b"/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def "
+        b"/CMapName /Test def /CMapType 2 def 1 begincodespacerange <00> <FF> endcodespacerange "
+        b"1 beginbfchar <41> <0000> endbfchar endcmap "
+        b"CMapName currentdict /CMap defineresource pop end end"
+    )
+    resources["/Font"]["/F1"][NameObject("/ToUnicode")] = cmap
+    for index, (actual, suffix) in enumerate((("fi", "ne"), ("fl", "ow"))):
+        page = writer.pages[0] if index == 0 else writer.add_blank_page(width=600, height=800)
+        page[NameObject("/Resources")] = resources
+        marker = f"<< /ActualText ({actual}) >>"
+        if location == "named":
+            # Property dictionaries belong to their page; the fonts remain shared.
+            page_resources = DictionaryObject(resources)
+            page_resources[NameObject("/Properties")] = DictionaryObject({
+                NameObject("/Replacement"): DictionaryObject({NameObject("/ActualText"): TextStringObject(actual)})
+            })
+            page[NameObject("/Resources")] = page_resources
+            marker = "/Replacement"
+        data = (f"BT /F1 12 Tf 10 780 Td /Span {marker} BDC (A) Tj EMC ({suffix} 123) Tj ET").encode()
+        stream = DecodedStreamObject()
+        stream.set_data(data)
+        if location == "form":
+            from pypdf.generic import ArrayObject, NumberObject
+
+            stream[NameObject("/Subtype")] = NameObject("/Form")
+            stream[NameObject("/BBox")] = ArrayObject([NumberObject(n) for n in (0, 0, 600, 800)])
+            stream[NameObject("/Resources")] = DictionaryObject({NameObject("/Font"): resources["/Font"]})
+            page[NameObject("/Resources")] = DictionaryObject({
+                NameObject("/XObject"): DictionaryObject({NameObject("/Fm"): stream})
+            })
+            content = DecodedStreamObject()
+            content.set_data(b"/Fm Do")
+            stream = content
+        page[NameObject("/Contents")] = stream
+    output = io.BytesIO()
+    writer.write(output)
+    return output.getvalue()
+
+
+@pytest.mark.parametrize("location", ["inline", "named", "form"])
+def test_actual_text_restores_ligatures_without_changing_shared_fonts(location: str) -> None:
+    pages = parse_pdf_document(PDFDocumentInput(document_id="semantic-text", content=actual_text_document(location)))
+    assert [page.text.strip() for page in pages] == ["fine 123", "flow 123"]
+
+
+def test_conflicting_actual_text_does_not_guess_a_shared_glyph_mapping() -> None:
+    from pypdf.generic import ArrayObject, NameObject
+
+    writer = pypdf.PdfWriter()
+    writer.append(pypdf.PdfReader(io.BytesIO(actual_text_document())))
+    writer.pages[0][NameObject("/Contents")] = ArrayObject([
+        writer.pages[0]["/Contents"],
+        writer.pages[1]["/Contents"],
+    ])
+    output = io.BytesIO()
+    writer.write(output)
+    first = parse_pdf_document(PDFDocumentInput(document_id="ambiguous", content=output.getvalue()))[0]
+    assert first.text.count("\x00") == 2

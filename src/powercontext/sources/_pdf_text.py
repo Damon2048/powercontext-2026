@@ -37,6 +37,11 @@ _FRAGMENTED = re.compile(r"(?<!\w)(?:[^\W\d_][ \t]+){3,}[^\W\d_](?!\w)")
 def extract_page_text(page: PageObject) -> str:
     """Repair false word spaces only when characters and complete numbers survive."""
     plain = unicodedata.normalize("NFC", page.extract_text() or "")
+    if "\x00" in plain:
+        from powercontext.sources._pdf_actual_text import recover_actual_text
+
+        page = recover_actual_text(page)
+        plain = unicodedata.normalize("NFC", page.extract_text() or "")
     plain.encode("utf-8")
     if not _FRAGMENTED.search(plain):
         return plain

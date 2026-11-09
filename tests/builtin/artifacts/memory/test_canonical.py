@@ -182,3 +182,18 @@ def test_embedding_hash_binds_profile_and_entry_content() -> None:
 
     assert first != second
     assert len(first) == 64
+
+
+def test_pdf_page_text_budget_is_reference_bound_and_hashes_remain_stable() -> None:
+    text = "Complete evidence. " * 600
+    refs = ({"source_type": "pdf-page", "source_id": "physical-page"},)
+    assert normalize_text(text, source_refs=refs) == text.strip()
+    for other in ((), ({"source_type": "content", "source_id": "note"},), (*refs, {"source_type": "content"})):
+        with pytest.raises(ValueError, match="8192"):
+            normalize_text(text, source_refs=other)
+    with pytest.raises(ValueError, match="4194304"):
+        normalize_text("x" * (4 * 1024 * 1024 + 1), source_refs=refs)
+    assert entry_content_bytes(kind="page", text="body", source_refs=refs, artifact_refs=()) == (
+        b'{"artifact_refs":[],"kind":"page","source_refs":[{"source_id":"physical-page",'
+        b'"source_type":"pdf-page"}],"text":"body"}'
+    )

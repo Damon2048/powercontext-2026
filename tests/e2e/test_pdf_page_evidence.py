@@ -222,3 +222,81 @@ def test_large_report_retains_late_evidence(tmp_path: Path) -> None:
             assert await search_pdf_pages(memory, "Cobalt Group 2025 quuxunmatched") == ()
 
     asyncio.run(scenario())
+
+
+def test_complete_long_pdf_pages_survive_hash_validation_restart_and_index_rebuild(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        text = "Financial evidence 123.45 and retained detail. " * 500
+        label = "LONG_REPORT_2025_10K"
+        raw = document(text)
+        page = parse_pdf_document(PDFDocumentInput(document_id=label, content=raw))[0]
+        assert len(page.text.encode()) > 8192
+        registry = SourceDefinitionRegistry((PDF_PAGE_SOURCE_DEFINITION,))
+        observation = project_source_for_transport(registry, await registry.resolve(page))
+        config = BuiltinConfig(database=SQLiteConfig(url=f"sqlite+aiosqlite:///{tmp_path / 'long.db'}"))
+        async with open_builtin_runtime(config, candidate_pipeline=_Pages()) as runtime:
+            assert runtime.scopes is not None
+            scope = await runtime.scopes.create(
+                ScopeDraft(title="Long page", summary="Evidence", idempotency_key="long")
+            )
+            await runtime.ingestion.register(manifest_for_definition(PDF_PAGE_SOURCE_DEFINITION))
+            for _ in range(2):
+                await runtime.ingestion.submit(
+                    SubmitSourceObservation(scope_id=scope.scope_id, observation=observation)
+                )
+            memory = runtime.memory.for_scope(scope.scope_id)
+            await memory.flush()
+            assert not (await memory.flush()).processed
+            citations = await search_pdf_pages(memory, "Financial evidence retained detail", 1)
+            assert len(citations) == 1
+            original = await memory.get(GetMemoryEntryRequest(citation=citations[0]))
+            assert original.entry.text == f"{label}\n{text}".strip()
+        async with open_builtin_contexts(config) as contexts:
+            context = await contexts.get(scope.scope_id)
+            memory_service = context.artifacts.memory
+            head = await memory_service.head(context.artifacts.memory_artifact_id)
+            bodies = await memory_service.entries(head)
+            assert any(body.text == original.entry.text for body in bodies)
+            await memory_service.rebuild_projections()
+            assert (await memory_service.validate_citation(citations[0])).text == original.entry.text
+            journal = await context.sources.journal.entries()
+            assert len(journal) == 1
+        async with open_builtin_runtime(config) as runtime:
+            memory = runtime.memory.for_scope(scope.scope_id)
+            assert (await memory.get(GetMemoryEntryRequest(citation=citations[0]))).entry == original.entry
+            found = await search_pdf_pages(memory, "Financial evidence retained detail", 1)
+            assert found == citations
+
+    asyncio.run(scenario())
+
+
+def test_actual_text_evidence_survives_source_transport_and_restart(tmp_path: Path) -> None:
+    from tests.test_pdf_pages import actual_text_document
+
+    async def scenario() -> None:
+        registry = SourceDefinitionRegistry((PDF_PAGE_SOURCE_DEFINITION,))
+        pages = parse_pdf_document(PDFDocumentInput(document_id="MARKED_REPORT", content=actual_text_document("form")))
+        config = BuiltinConfig(database=SQLiteConfig(url=f"sqlite+aiosqlite:///{tmp_path / 'marked.db'}"))
+        async with open_builtin_runtime(config, candidate_pipeline=_Pages()) as runtime:
+            assert runtime.scopes is not None
+            scope = await runtime.scopes.create(
+                ScopeDraft(title="Marked text", summary="Evidence", idempotency_key="marked")
+            )
+            await runtime.ingestion.register(manifest_for_definition(PDF_PAGE_SOURCE_DEFINITION))
+            for page in pages:
+                observation = project_source_for_transport(registry, await registry.resolve(page))
+                await runtime.ingestion.submit(
+                    SubmitSourceObservation(scope_id=scope.scope_id, observation=observation)
+                )
+            memory = runtime.memory.for_scope(scope.scope_id)
+            while (await memory.flush()).processed:
+                pass
+        async with open_builtin_runtime(config) as runtime:
+            memory = runtime.memory.for_scope(scope.scope_id)
+            for word in ("fine", "flow"):
+                citations = await search_pdf_pages(memory, word, 1)
+                assert len(citations) == 1
+                entry = (await memory.get(GetMemoryEntryRequest(citation=citations[0]))).entry
+                assert entry.text == f"MARKED_REPORT\n{word} 123"
+
+    asyncio.run(scenario())
