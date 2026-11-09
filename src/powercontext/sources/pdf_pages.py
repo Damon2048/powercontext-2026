@@ -24,6 +24,7 @@ from typing import Literal, Self
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from powercontext.sources._pdf_search import search_pdf_pages
+from powercontext.sources._pdf_text import extract_page_text, validate_text_streams
 from powercontext.sources.definitions import AdapterSourceDefinition, SourceDefinition
 from powercontext.sources.models import Source, SourceMaterialization
 from powercontext.sources.projections import TEXT_EVIDENCE_PROJECTION_KEY, TextEvidence
@@ -110,6 +111,7 @@ def _extract_pages(content: bytes) -> tuple[str, ...]:
         raise ValueError("PDF requires a non-empty password")  # noqa: TRY003
     texts = []
     for page in reader.pages:
+        validate_text_streams(page)
         contents = page.get("/Contents")
         if contents is not None:
             contents = contents.get_object()
@@ -121,7 +123,7 @@ def _extract_pages(content: bytes) -> tuple[str, ...]:
                 # Validate streams even on pages without fonts/resources, where
                 # text extraction would otherwise silently skip corrupt content.
                 _ = parsed.operations
-        texts.append(page.extract_text() or "")
+        texts.append(extract_page_text(page))
     if not texts:
         raise ValueError("PDF must contain at least one physical page")  # noqa: TRY003
     return tuple(texts)

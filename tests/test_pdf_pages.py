@@ -161,3 +161,111 @@ def test_page_numbers_are_strict_positive_integers(page_number: Any) -> None:
 def test_file_digests_are_exact_lowercase_sha256(digest: str) -> None:
     with pytest.raises(ValueError):
         PDFPageInput(document_id="report", document_sha256=digest, page_number=1, text="")
+
+
+def _stream_document(data: bytes, *, compressed: bool = False) -> bytes:
+    from pypdf.generic import DecodedStreamObject, DictionaryObject, EncodedStreamObject, NameObject
+
+    writer = pypdf.PdfWriter()
+    page = writer.add_blank_page(width=600, height=800)
+    page[NameObject("/Resources")] = DictionaryObject({
+        NameObject("/Font"): DictionaryObject({
+            NameObject("/F1"): DictionaryObject({
+                NameObject("/Type"): NameObject("/Font"),
+                NameObject("/Subtype"): NameObject("/Type1"),
+                NameObject("/BaseFont"): NameObject("/Helvetica"),
+            })
+        })
+    })
+    stream = EncodedStreamObject() if compressed else DecodedStreamObject()
+    if compressed:
+        stream[NameObject("/Filter")] = NameObject("/FlateDecode")
+        stream._data = data
+    else:
+        stream.set_data(data)
+    page[NameObject("/Contents")] = stream
+    output = io.BytesIO()
+    writer.write(output)
+    return output.getvalue()
+
+
+def test_positioned_glyphs_recover_words_without_changing_numbers() -> None:
+    # Separate text objects and their trailing spacing can split one word.
+    operations = b""
+    x = 10.0
+    for character, width in zip("Revenue", (8.664, 6.672, 6, 6.672, 6.672, 6.672, 6.672), strict=True):
+        operations += f"BT /F1 12 Tf 1 0 0 1 {x} 780 Tm [({character}) -500] TJ ET\n".encode()
+        x += width
+    operations += rb"BT /F1 12 Tf 10 750 Td (2025 1,234.50 \(56\) 0.01%) Tj ET"
+    raw = _stream_document(operations)
+    page = parse_pdf_document(PDFDocumentInput(document_id="positioned", content=raw))[0]
+    assert "Revenue" in page.text
+    assert "2025 1,234.50 (56) 0.01%" in page.text
+
+
+def test_truncated_compressed_content_is_rejected_even_if_parser_recovers_text() -> None:
+    import zlib
+
+    data = zlib.compress(b"BT /F1 12 Tf 10 780 Td (Revenue 123) Tj ET")
+    valid = _stream_document(data, compressed=True)
+    assert "Revenue 123" in parse_pdf_document(PDFDocumentInput(document_id="valid", content=valid))[0].text
+    raw = _stream_document(data[:-4], compressed=True)
+    with pytest.raises(ValueError):
+        parse_pdf_document(PDFDocumentInput(document_id="truncated-stream", content=raw))
+
+
+@pytest.mark.parametrize("location", ["contents", "form", "font"])
+def test_compressed_text_resources_require_complete_streams(location: str) -> None:
+    import zlib
+
+    from pypdf.generic import ArrayObject, DictionaryObject, EncodedStreamObject, NameObject
+
+    for damaged in (False, True):
+        writer = pypdf.PdfWriter()
+        writer.append(pypdf.PdfReader(io.BytesIO(document("Revenue 123"))))
+        page = writer.pages[0]
+        stream = EncodedStreamObject()
+        data = zlib.compress(b"BT /F1 12 Tf 10 700 Td (Nested evidence 456) Tj ET")
+        stream._data = data[:-4] if damaged else data
+        stream[NameObject("/Filter")] = NameObject("/FlateDecode")
+        if location == "contents":
+            page[NameObject("/Contents")] = ArrayObject([page["/Contents"], stream])
+        elif location == "form":
+            stream[NameObject("/Subtype")] = NameObject("/Form")
+            page["/Resources"][NameObject("/XObject")] = DictionaryObject({NameObject("/Fm"): stream})
+        else:
+            page["/Resources"]["/Font"]["/F1"][NameObject("/ToUnicode")] = stream
+        output = io.BytesIO()
+        writer.write(output)
+        value = PDFDocumentInput(document_id="resource", content=output.getvalue())
+        if damaged:
+            with pytest.raises(ValueError):
+                parse_pdf_document(value)
+        else:
+            assert "Revenue 123" in parse_pdf_document(value)[0].text
+
+
+def test_valid_filter_chain_keeps_all_text_and_detects_truncated_deflate() -> None:
+    import base64
+    import zlib
+
+    from pypdf.generic import ArrayObject, NameObject
+
+    for damaged in (False, True):
+        payload = zlib.compress(b"BT /F1 12 Tf 10 780 Td (Filter chain 123) Tj ET")
+        encoded = base64.a85encode(payload[:-4] if damaged else payload, adobe=True)[2:]
+        reader = pypdf.PdfReader(io.BytesIO(_stream_document(encoded, compressed=True)))
+        writer = pypdf.PdfWriter()
+        writer.append(reader)
+        writer.pages[0]["/Contents"][NameObject("/Filter")] = ArrayObject([
+            NameObject("/ASCII85Decode"),
+            NameObject("/FlateDecode"),
+        ])
+        output = io.BytesIO()
+        writer.write(output)
+        value = PDFDocumentInput(document_id="chain", content=output.getvalue())
+        if damaged:
+            with pytest.raises(ValueError):
+                parse_pdf_document(value)
+        else:
+            assert "Filter chain 123" in parse_pdf_document(value)[0].text

@@ -197,3 +197,27 @@ def test_specific_note_is_not_displaced_by_repeated_generic_statement_headings(t
         )
     )
     assert results == [[("CYPRESS_2025_10K", 25)]]
+
+
+def test_implicit_metric_recalls_each_underlying_statement_after_restart(tmp_path) -> None:
+    rows = (
+        "Consolidated Balance Sheets\nCurrent assets 900\nCurrent liabilities 450",
+        "Consolidated Statement of Income\nNet income 90\nRevenue 700\nCost of sales 400",
+        "Consolidated Statement of Cash Flows\nCash provided by operating activities 150\nCapital expenditures 40",
+        "Financial overview\nOur current ratio and free cash flow are monitored by management.",
+        "Consolidated Balance Sheets\nInventories 120\nAccounts receivable 80\nAccounts payable 60",
+    )
+    results = asyncio.run(
+        _search_reports(
+            tmp_path,
+            [("ALDER_2025_10K", rows)],
+            [
+                ("What is Alder current ratio for FY2025?", 2),
+                ("What is Alder free cash flow for FY2025?", 2),
+                ("What is Alder cash conversion cycle for FY2025?", 3),
+            ],
+        )
+    )
+    assert ("ALDER_2025_10K", 1) in results[0]
+    assert ("ALDER_2025_10K", 3) in results[1]
+    assert {("ALDER_2025_10K", 2), ("ALDER_2025_10K", 5)} <= set(results[2])

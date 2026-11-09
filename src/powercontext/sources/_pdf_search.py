@@ -185,6 +185,84 @@ _CONCEPTS = (
 )
 
 
+# Accounting identities describe evidence needs, not computed answers. Keep
+# independent inputs separate so repeated pages for one input cannot crowd out
+# the other statement required to establish a derived metric.
+_METRIC_INPUTS = (
+    (
+        r"\b(?:current ratio|working capital)\b",
+        (
+            ("current assets",),
+            ("current liabilities",),
+        ),
+    ),
+    (
+        r"\bquick ratio\b",
+        (
+            ("cash equivalents",),
+            ("receivables", "accounts receivable"),
+            ("current liabilities",),
+        ),
+    ),
+    (
+        r"\bfree cash flows?\b",
+        (
+            ("cash provided by operating activities", "net cash from operating activities"),
+            ("capital expenditures", "purchases of property", "additions to property"),
+        ),
+    ),
+    (
+        r"\bebitda\b",
+        (
+            ("operating income", "operating profit"),
+            ("depreciation", "amortization"),
+        ),
+    ),
+    (
+        r"\bcash conversion cycle\b",
+        (
+            ("inventory", "inventories"),
+            ("receivables", "accounts receivable"),
+            ("payables", "accounts payable"),
+            ("cost of sales", "cost of goods sold", "cost of revenue"),
+            ("revenue", "net sales"),
+        ),
+    ),
+    (
+        r"\b(?:return on assets|roa)\b",
+        (
+            ("net income", "net earnings"),
+            ("total assets",),
+        ),
+    ),
+    (
+        r"\b(?:return on equity|roe)\b",
+        (
+            ("net income", "net earnings"),
+            ("shareholders equity", "stockholders equity"),
+        ),
+    ),
+    (
+        r"\bgross margin\b",
+        (
+            ("revenue", "net sales"),
+            ("cost of sales", "cost of goods sold", "cost of revenue"),
+        ),
+    ),
+)
+
+
+def _metric_inputs(question: str) -> tuple[tuple[str, ...], ...]:
+    return tuple(
+        dict.fromkeys(
+            group
+            for pattern, groups in _METRIC_INPUTS
+            if re.search(pattern, question, re.IGNORECASE)
+            for group in groups
+        )
+    )
+
+
 _STATEMENTS = (
     (
         {"legal", "litigat", "lawsuit", "battle", "proceed"},
@@ -259,6 +337,7 @@ def _queries(question: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
             for phrase in expansions
         )
     )
+    phrases = tuple(dict.fromkeys((*phrases, *(phrase for group in _metric_inputs(question) for phrase in group))))
     queries = [" ".join(tokens[:16])]
     queries.extend(phrases)
     # Short queries bypass a long question's lexical coverage floor, which would
@@ -412,7 +491,11 @@ def _rank_pages(
     )
     geography = any(term.startswith(("geograph", "countr", "region")) for term in query_terms)
     question_words = tuple(_stem(term) for term in query_terms)
-    metrics = tuple(group for group in _METRICS if any(_has_phrase(question_words, phrase) for phrase in group))
+    explicit_metrics = tuple(
+        group for group in _METRICS if any(_has_phrase(question_words, phrase) for phrase in group)
+    )
+    inputs = _metric_inputs(question)
+    metrics = (*explicit_metrics, *inputs)
     channels = []
     facets = []
     for index, body in enumerate(bodies):
@@ -455,7 +538,7 @@ def _rank_pages(
         if _is_contents_page(bodies[index]):
             value *= 0.25
         scores.append(_PageScore(hit, value, facets[index], frozenset(words[index])))
-    return _cover_evidence(scores, limit)
+    return _cover_evidence(scores, limit, frozenset(range(len(explicit_metrics), len(metrics))))
 
 
 def _document_weight(label: str, question: str, years: set[str]) -> float:
@@ -467,11 +550,27 @@ def _document_weight(label: str, question: str, years: set[str]) -> float:
     return weight
 
 
-def _cover_evidence(scores: list[_PageScore], limit: int) -> tuple[MemoryHit, ...]:
+def _cover_evidence(scores: list[_PageScore], limit: int, required: frozenset[int]) -> tuple[MemoryHit, ...]:
     """Spend a bounded page budget on relevance and additional evidence needs."""
     scores.sort(key=lambda item: (-item.score, item.hit.text, item.hit.entry_id))
     selected: list[_PageScore] = []
     covered: set[int] = set()
+    if scores:
+        first = scores.pop(0)
+        selected.append(first)
+        covered.update(first.facets)
+    # Keep the main intent first, then cover still-missing accounting inputs.
+    # Only real matching pages qualify; missing evidence is never fabricated.
+    for facet in sorted(required):
+        if len(selected) >= limit:
+            break
+        if facet in covered:
+            continue
+        best = next((item for item in scores if facet in item.facets), None)
+        if best is not None:
+            scores.remove(best)
+            selected.append(best)
+            covered.update(best.facets)
     while scores and len(selected) < limit:
 
         def utility(item: _PageScore) -> float:
