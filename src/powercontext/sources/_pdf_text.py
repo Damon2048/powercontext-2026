@@ -32,18 +32,19 @@ if TYPE_CHECKING:
     from pypdf.generic import PdfObject, StreamObject
 
 _FRAGMENTED = re.compile(r"(?<!\w)(?:[^\W\d_][ \t]+){3,}[^\W\d_](?!\w)")
+_LIGATURES = str.maketrans({"ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬄ": "ffl", "ﬅ": "st", "ﬆ": "st"})
 
 
 def extract_page_text(page: PageObject) -> str:
     """Repair false word spaces only when characters and complete numbers survive."""
-    plain = unicodedata.normalize("NFC", page.extract_text() or "")
-    if "\x00" in plain:
-        from powercontext.sources._pdf_actual_text import recover_actual_text
+    from powercontext.sources._pdf_actual_text import recover_actual_text
 
-        page = recover_actual_text(page)
-        plain = unicodedata.normalize("NFC", page.extract_text() or "")
+    plain = page.extract_text() or ""
+    recovered = recover_actual_text(page, plain)
+    plain = unicodedata.normalize("NFC", plain if recovered is None else recovered).translate(_LIGATURES)
     plain.encode("utf-8")
-    if not _FRAGMENTED.search(plain):
+    # Layout extraction would need to repeat the marked-content interpretation.
+    if recovered is not None or not _FRAGMENTED.search(plain):
         return plain
     try:
         layout = unicodedata.normalize(
@@ -54,7 +55,7 @@ def extract_page_text(page: PageObject) -> str:
                 layout_mode_space_vertically=False,
             )
             or "",
-        )
+        ).translate(_LIGATURES)
     except Exception:
         # Layout is optional; successful plain extraction remains usable.
         return plain

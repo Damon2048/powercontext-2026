@@ -342,29 +342,183 @@ def _query_phrases(question: str) -> tuple[str, ...]:
     return tuple(dict.fromkeys((*phrases, *(phrase for group in _metric_inputs(question) for phrase in group))))
 
 
-def _company_matches(document_id: str, question: str) -> bool:
-    label = re.sub(r"(?:19|20)\d{2}|10[ _-]?[kq]|20[ _-]?f", " ", document_id.casefold())
-    words = tuple(
-        term
-        for term in _terms(label)
-        if term
-        not in {
-            "annual",
-            "report",
-            "inc",
-            "incorporated",
-            "corp",
-            "corporation",
-            "plc",
-            "company",
-            "ltd",
-            "limited",
-            "form",
-        }
+_ISSUER_SUFFIXES = frozenset({"inc", "incorporated", "corp", "corporation", "plc", "company", "ltd", "limited"})
+_DOCUMENT_WORDS = frozenset({
+    "annual",
+    "report",
+    "reports",
+    "form",
+    "filing",
+    "document",
+    "source",
+    "opaque",
+    "file",
+    "id",
+    "doc",
+    "pdf",
+    "record",
+    "exhibit",
+    "exhibits",
+    "appendix",
+    "appendices",
+    "attachment",
+    "attachments",
+    "annex",
+    "annexes",
+    "addendum",
+    "supplement",
+    "supplemental",
+})
+_ISSUER_NOISE = frozenset({
+    "annual",
+    "report",
+    "reports",
+    "form",
+    "business",
+    "overview",
+    "management",
+    "financial",
+    "statement",
+    "statements",
+    "information",
+    "notes",
+    "table",
+    "contents",
+    "consolidated",
+    "quarterly",
+    "fiscal",
+    "year",
+    *(_stem(term) for _triggers, expansions in _CONCEPTS for phrase in expansions for term in _terms(phrase)),
+})
+_FINANCIAL_INITIALS = frozenset({
+    "usd",
+    "eur",
+    "gbp",
+    "fy",
+    "gaap",
+    "ifrs",
+    "ebit",
+    "ebitda",
+    "eps",
+    "roa",
+    "roe",
+    "roic",
+    "cogs",
+    "fcf",
+    "cfo",
+    "ceo",
+    "sec",
+    "ipo",
+    "esg",
+})
+
+
+def _issuer_words(value: str) -> tuple[str, ...]:
+    label = re.sub(r"(?:19|20)\d{2}|10[ _-]?[kq]|20[ _-]?f", " ", value.casefold())
+    return tuple(
+        term for term in _terms(label) if term not in _ISSUER_SUFFIXES | _DOCUMENT_WORDS | _STOP and not term.isdigit()
     )
-    normalized = "".join(words)
-    query = "".join(_terms(question))
-    return bool(normalized) and (normalized in _terms(question) if len(normalized) < 4 else normalized in query)
+
+
+def _issuer_mentions(words: tuple[str, ...], question: str) -> tuple[tuple[int, int], ...]:
+    if not words or not any(_stem(word) not in _ISSUER_NOISE and word not in _FINANCIAL_INITIALS for word in words):
+        return ()
+    query = _terms(question)
+    name = "".join(words)
+    # Joining whole tokens handles names such as PepsiCo / Pepsi Co without
+    # matching an unrelated name which merely contains the same character run.
+    spans = tuple(
+        (start, end)
+        for start in range(len(query))
+        for end in range(start + 1, min(len(query), start + len(words) * 2) + 1)
+        if query[start] != "and"
+        and query[end - 1] != "and"
+        and "".join(term for term in query[start:end] if term != "and") == name
+    )
+    initials = "".join(word[0] for word in words)
+    if (
+        len(words) > 1
+        and initials not in _FINANCIAL_INITIALS
+        and any(word.casefold() == initials for word in re.findall(r"\b[A-Z][A-Z0-9]{1,9}\b", question))
+    ):
+        spans += tuple((index, index + 1) for index, term in enumerate(query) if term == initials)
+    return spans
+
+
+def _company_matches(document_id: str, question: str) -> bool:
+    return bool(_issuer_mentions(_issuer_words(document_id), question))
+
+
+def _issuer_lines(body: str) -> tuple[tuple[str, ...], ...]:
+    """Read short issuer headings, without treating ordinary topic overlap as identity."""
+    names = []
+    for line in body.splitlines()[:12]:
+        line = line.strip()
+        if not line or len(line) > 110:
+            continue
+        explicit = re.match(r"(?i)^(?:company|issuer|registrant)\s*:\s*(.+)$", line)
+        if explicit:
+            line = explicit[1]
+        letters = re.findall(r"[^\W\d_]+", line)
+        words = _issuer_words(line)
+        if (
+            not words
+            or len(words) > 6
+            or not any(term not in _STOP and _stem(term) not in _ISSUER_NOISE and not term.isdigit() for term in words)
+        ):
+            continue
+        named = letters and all(word[0].isupper() or word.casefold() == "and" for word in letters)
+        suffix = bool(set(_terms(line)) & _ISSUER_SUFFIXES)
+        if (
+            explicit
+            or suffix
+            or (named and not any(_stem(term) in _ISSUER_NOISE or term in _STOP or term.isdigit() for term in words))
+        ):
+            names.append(words)
+    return tuple(names)
+
+
+def _document_scope(documents: tuple[tuple[str, str, str], ...], question: str) -> tuple[set[str], set[str]]:
+    """Resolve named issuers before spending the shared page budget."""
+    names = {label: _issuer_words(label) for label, _separator, _body in documents}
+    mentions = {label: _issuer_mentions(name, question) for label, name in names.items()}
+    spans = {span for item in mentions.values() for span in item}
+    # Aster Holdings is a whole name; its Aster prefix cannot simultaneously
+    # identify a separate Aster filing. Independent mentions in a comparison
+    # remain eligible, even if another company has a longer name.
+    direct = {
+        label: name
+        for label, name in names.items()
+        if any(
+            not any(other != span and other[0] <= span[0] and other[1] >= span[1] for other in spans)
+            for span in mentions[label]
+        )
+    }
+    matched = set(direct)
+    identity_terms = {term for name in direct.values() for term in name}
+    key = lambda name: "".join(name)
+    known = {key(name) for name in direct.values()}
+    for label, _separator, body in documents:
+        for name in _issuer_lines(body):
+            # Once the question identifies an issuer, a country or business
+            # heading elsewhere cannot establish a different issuer. A matching
+            # heading can still recover another filing with an opaque ID.
+            if known and key(name) not in known:
+                continue
+            if _issuer_mentions(name, question):
+                matched.add(label)
+                identity_terms.update(name)
+    if matched:
+        explicit = _report_years(question)
+        if explicit and any(explicit & set(re.findall(r"(?:19|20)\d{2}", label)) for label in matched):
+            # Unknown caller-owned IDs remain eligible; only a positively
+            # identified different report year can conflict with the question.
+            matched = {
+                label
+                for label in matched
+                if not (years := set(re.findall(r"(?:19|20)\d{2}", label))) or explicit & years
+            }
+    return matched, identity_terms
 
 
 @dataclass(frozen=True)
@@ -549,20 +703,35 @@ def _rank_pages(corpus: _PageIndex, question: str, phrases: tuple[str, ...], lim
         return ()
     bodies = [body if separator else "" for _label, separator, body in documents]
     counts, raw_counts = corpus.counts, corpus.raw_counts
-    average = corpus.term_count / len(hits)
     query_terms = _terms(question)
-    companies = {term for label, _, _ in documents if _company_matches(label, question) for term in _terms(label)}
+    eligible, companies = _document_scope(documents, question)
+    active = tuple(
+        index for index, (label, _separator, _body) in enumerate(documents) if not eligible or label in eligible
+    )
+    size = len(active)
+    # Identity is resolved before lexical statistics and channel normalization:
+    # another issuer's repeated terms cannot dilute evidence in this filing.
+    average = corpus.term_count / size if size == len(hits) else sum(counts[index].total() for index in active) / size
     original = {
         term: 1.0
         for term in query_terms
-        if term not in _STOP and term not in companies and not term.isdigit() and len(term) > 1
+        if term not in _STOP and (term.isdigit() or (term not in companies and len(term) > 1))
     }
     wanted = {_stem(term): weight for term, weight in original.items()}
     for phrase in phrases:
         for term in _terms(phrase):
             if term not in _STOP:
                 wanted.setdefault(_stem(term), 0.25)
-    frequencies, raw_frequencies = corpus.frequencies, corpus.raw_frequencies
+    # Numbers can identify maturities, durations or amounts rather than filings.
+    # They refine topic evidence; a shared year alone must not admit a page for
+    # an otherwise unmatched subject. Purely numeric queries remain searchable.
+    topic_terms = tuple(term for term in wanted if not term.isdigit())
+    frequencies = (
+        corpus.frequencies if size == len(hits) else Counter(term for index in active for term in counts[index])
+    )
+    raw_frequencies = (
+        corpus.raw_frequencies if size == len(hits) else Counter(term for index in active for term in raw_counts[index])
+    )
     years = set(re.findall(r"(?:19|20)\d{2}", question))
     headings = tuple(
         pattern
@@ -578,13 +747,14 @@ def _rank_pages(corpus: _PageIndex, question: str, phrases: tuple[str, ...], lim
     metrics = (*explicit_metrics, *inputs)
     channels = []
     facets = []
-    for index, body in enumerate(bodies):
-        lexical = _bm25(counts[index], wanted, frequencies, len(hits), average)
-        exact = _bm25(raw_counts[index], original, raw_frequencies, len(hits), average)
+    for index in active:
+        body = bodies[index]
+        lexical = _bm25(counts[index], wanted, frequencies, size, average)
+        exact = _bm25(raw_counts[index], original, raw_frequencies, size, average)
         # Sliding passages preserve short evidence in a long physical page. Their
         # statistics use the same page corpus, so scores remain comparable.
         passage = max(
-            (_bm25(passage, wanted, frequencies, len(hits), 100) for passage in corpus.passages[index]),
+            (_bm25(passage, wanted, frequencies, size, 100) for passage in corpus.passages[index]),
             default=0.0,
         )
         toc = _is_contents_page(body)
@@ -601,9 +771,12 @@ def _rank_pages(corpus: _PageIndex, question: str, phrases: tuple[str, ...], lim
     # evidence to a full-strength channel merely because it is the maximum.
     maxima = [max(1.0, max(channel[i] for channel in channels)) for i in range(5)]
     scores = []
-    for index, hit in enumerate(hits):
-        channel = channels[index]
+    for position, index in enumerate(active):
+        hit = hits[index]
+        channel = channels[position]
         if not channel[0] and not channel[4]:
+            continue
+        if topic_terms and not channel[4] and not any(counts[index][term] for term in topic_terms):
             continue
         # Normalize independent signals instead of allowing a heading constant to
         # dominate lexical evidence. No heading receives unconditional admission.
@@ -614,7 +787,7 @@ def _rank_pages(corpus: _PageIndex, question: str, phrases: tuple[str, ...], lim
         value *= _document_weight(documents[index][0], question, years)
         if _is_contents_page(bodies[index]):
             value *= 0.25
-        scores.append(_PageScore(hit, value, facets[index], frozenset(words[index])))
+        scores.append(_PageScore(hit, value, facets[position], frozenset(words[index])))
     return _cover_evidence(scores, limit, frozenset(range(len(explicit_metrics), len(metrics))))
 
 

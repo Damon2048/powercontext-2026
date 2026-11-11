@@ -53,7 +53,7 @@ def document(*texts: str, password: str | None = None, corrupt_last: bool = Fals
         escaped = text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
         stream = DecodedStreamObject()
         stream.set_data(f"BT /F1 12 Tf 10 780 Td ({escaped}) Tj ET".encode("ascii"))
-        page[NameObject("/Contents")] = stream
+        page[NameObject("/Contents")] = writer._add_object(stream)
     if corrupt_last:
         writer.pages[-1][NameObject("/Contents")] = NumberObject(42)
     if password is not None:
@@ -183,7 +183,7 @@ def _stream_document(data: bytes, *, compressed: bool = False) -> bytes:
         stream._data = data
     else:
         stream.set_data(data)
-    page[NameObject("/Contents")] = stream
+    page[NameObject("/Contents")] = writer._add_object(stream)
     output = io.BytesIO()
     writer.write(output)
     return output.getvalue()
@@ -285,7 +285,7 @@ def actual_text_document(location: str = "inline") -> bytes:
         b"1 beginbfchar <41> <0000> endbfchar endcmap "
         b"CMapName currentdict /CMap defineresource pop end end"
     )
-    resources["/Font"]["/F1"][NameObject("/ToUnicode")] = cmap
+    resources["/Font"]["/F1"][NameObject("/ToUnicode")] = writer._add_object(cmap)
     for index, (actual, suffix) in enumerate((("fi", "ne"), ("fl", "ow"))):
         page = writer.pages[0] if index == 0 else writer.add_blank_page(width=600, height=800)
         page[NameObject("/Resources")] = resources
@@ -308,12 +308,12 @@ def actual_text_document(location: str = "inline") -> bytes:
             stream[NameObject("/BBox")] = ArrayObject([NumberObject(n) for n in (0, 0, 600, 800)])
             stream[NameObject("/Resources")] = DictionaryObject({NameObject("/Font"): resources["/Font"]})
             page[NameObject("/Resources")] = DictionaryObject({
-                NameObject("/XObject"): DictionaryObject({NameObject("/Fm"): stream})
+                NameObject("/XObject"): DictionaryObject({NameObject("/Fm"): writer._add_object(stream)})
             })
             content = DecodedStreamObject()
             content.set_data(b"/Fm Do")
             stream = content
-        page[NameObject("/Contents")] = stream
+        page[NameObject("/Contents")] = writer._add_object(stream)
     output = io.BytesIO()
     writer.write(output)
     return output.getvalue()
@@ -325,7 +325,9 @@ def test_actual_text_restores_ligatures_without_changing_shared_fonts(location: 
     assert [page.text.strip() for page in pages] == ["fine 123", "flow 123"]
 
 
-def test_conflicting_actual_text_does_not_guess_a_shared_glyph_mapping() -> None:
+def test_actual_text_is_replaced_per_span_when_the_same_glyph_has_different_meanings() -> None:
+    import re
+
     from pypdf.generic import ArrayObject, NameObject
 
     writer = pypdf.PdfWriter()
@@ -336,5 +338,155 @@ def test_conflicting_actual_text_does_not_guess_a_shared_glyph_mapping() -> None
     ])
     output = io.BytesIO()
     writer.write(output)
-    first = parse_pdf_document(PDFDocumentInput(document_id="ambiguous", content=output.getvalue()))[0]
-    assert first.text.count("\x00") == 2
+    first = parse_pdf_document(PDFDocumentInput(document_id="marked-spans", content=output.getvalue()))[0]
+    assert re.findall(r"[a-z]+|\d+", first.text) == ["fine", "123", "flow", "123"]
+
+
+@pytest.mark.parametrize("mapping", [b"<FB01>", b"bfrange"])
+def test_actual_text_ignores_the_original_cmap_encoding(mapping: bytes) -> None:
+    from pypdf.generic import DecodedStreamObject, NameObject
+
+    writer = pypdf.PdfWriter()
+    writer.append(pypdf.PdfReader(io.BytesIO(actual_text_document())))
+    cmap = DecodedStreamObject()
+    original = writer.pages[0]["/Resources"]["/Font"]["/F1"]["/ToUnicode"].get_data()
+    data = (
+        original.replace(b"1 beginbfchar <41> <0000> endbfchar", b"1 beginbfrange <41> <41> <0000> endbfrange")
+        if mapping == b"bfrange"
+        else original.replace(b"<0000>", mapping)
+    )
+    cmap.set_data(data)
+    for page in writer.pages:
+        page["/Resources"]["/Font"]["/F1"][NameObject("/ToUnicode")] = cmap
+    output = io.BytesIO()
+    writer.write(output)
+    pages = parse_pdf_document(PDFDocumentInput(document_id="encoding", content=output.getvalue()))
+    assert [page.text.strip() for page in pages] == ["fine 123", "flow 123"]
+
+
+def test_nested_actual_text_replaces_the_outer_span_once_and_preserves_unmarked_text() -> None:
+    raw = _stream_document(
+        b"BT /F1 12 Tf 10 780 Td (Before ) Tj "
+        b"/Span << /ActualText (Net income) >> BDC (ignored) Tj "
+        b"/Span << /ActualText (inner ignored) >> BDC [(also ignored) -500 (ignored)] TJ EMC "
+        b"(ignored) Tj EMC ( 123.45 after) Tj ET"
+    )
+    page = parse_pdf_document(PDFDocumentInput(document_id="nested", content=raw))[0]
+    assert page.text == "Before Net income 123.45 after"
+
+
+def test_actual_text_does_not_change_unmarked_uses_of_the_same_font_glyph() -> None:
+    from pypdf.generic import DecodedStreamObject, NameObject
+
+    writer = pypdf.PdfWriter()
+    writer.append(pypdf.PdfReader(io.BytesIO(actual_text_document())))
+    cmap = DecodedStreamObject()
+    cmap.set_data(writer.pages[0]["/Resources"]["/Font"]["/F1"]["/ToUnicode"].get_data().replace(b"<0000>", b"<0058>"))
+    writer.pages[0]["/Resources"]["/Font"]["/F1"][NameObject("/ToUnicode")] = cmap
+    contents = DecodedStreamObject()
+    contents.set_data(b"BT /F1 12 Tf 10 780 Td /Span << /ActualText (fi) >> BDC (A) Tj EMC (ne A 123) Tj ET")
+    writer.pages[0][NameObject("/Contents")] = contents
+    output = io.BytesIO()
+    writer.write(output)
+    page = parse_pdf_document(PDFDocumentInput(document_id="font-reuse", content=output.getvalue()))[0]
+    assert page.text == "fine X 123"
+
+
+def test_shared_form_uses_each_callers_actual_text_without_mutating_other_calls() -> None:
+    import re
+
+    from pypdf.generic import DecodedStreamObject, NameObject
+
+    writer = pypdf.PdfWriter()
+    writer.append(pypdf.PdfReader(io.BytesIO(actual_text_document("form"))))
+    contents = DecodedStreamObject()
+    contents.set_data(
+        b"/Span << /ActualText (first evidence 123) >> BDC /Fm Do EMC "
+        b"/Span << /ActualText (second evidence 456) >> BDC /Fm Do EMC"
+    )
+    writer.pages[0][NameObject("/Contents")] = contents
+    output = io.BytesIO()
+    writer.write(output)
+    pages = parse_pdf_document(PDFDocumentInput(document_id="form-reuse", content=output.getvalue()))
+    assert re.findall(r"[a-z]+|\d+", pages[0].text) == ["first", "evidence", "123", "second", "evidence", "456"]
+    assert pages[1].text.strip() == "flow 123"
+
+
+def test_unicode_ligatures_are_normalized_without_changing_financial_symbols() -> None:
+    from pypdf.generic import DecodedStreamObject, NameObject
+
+    writer = pypdf.PdfWriter()
+    writer.append(pypdf.PdfReader(io.BytesIO(actual_text_document())))
+    cmap = DecodedStreamObject()
+    cmap.set_data(writer.pages[0]["/Resources"]["/Font"]["/F1"]["/ToUnicode"].get_data().replace(b"<0000>", b"<FB01>"))
+    writer.pages[0]["/Resources"]["/Font"]["/F1"][NameObject("/ToUnicode")] = cmap
+    contents = DecodedStreamObject()
+    contents.set_data(b"BT /F1 12 Tf 10 780 Td (Ane 123.45 \\(56\\) 0.01%) Tj ET")
+    writer.pages[0][NameObject("/Contents")] = contents
+    output = io.BytesIO()
+    writer.write(output)
+    page = parse_pdf_document(PDFDocumentInput(document_id="ligature", content=output.getvalue()))[0]
+    assert page.text == "fine 123.45 (56) 0.01%"
+
+
+@pytest.mark.parametrize(
+    ("actual", "following", "expected"),
+    [
+        (b"123.45", b"678.90", "123.45 678.90"),
+        (b"Operating income", b"revenue", "Operating income revenue"),
+    ],
+)
+def test_actual_text_keeps_the_original_glyph_width_when_detecting_column_gaps(
+    actual: bytes, following: bytes, expected: str
+) -> None:
+    raw = _stream_document(
+        b"BT /F1 12 Tf 10 780 Td /Span << /ActualText ("
+        + actual
+        + b") >> BDC (A) Tj EMC 20 0 Td ("
+        + following
+        + b") Tj ET"
+    )
+    page = parse_pdf_document(PDFDocumentInput(document_id="column-gap", content=raw))[0]
+    assert page.text == expected
+
+
+def test_actual_text_does_not_insert_a_word_break_before_an_adjacent_glyph() -> None:
+    raw = _stream_document(b"BT /F1 12 Tf 10 780 Td /Span << /ActualText (fi) >> BDC (A) Tj EMC 8 0 Td (ne 123) Tj ET")
+    page = parse_pdf_document(PDFDocumentInput(document_id="adjacent", content=raw))[0]
+    assert page.text == "fine 123"
+
+
+def test_actual_text_preserves_two_byte_cid_glyphs_and_unmarked_numbers() -> None:
+    from pypdf.generic import ArrayObject, DecodedStreamObject, DictionaryObject, NameObject, NumberObject
+
+    writer = pypdf.PdfWriter()
+    page = writer.add_blank_page(width=600, height=800)
+    cmap = DecodedStreamObject()
+    cmap.set_data(
+        b"begincmap 1 begincodespacerange <0000> <FFFF> endcodespacerange "
+        b"4 beginbfchar <0041> <0000> <0042> <006E0065> <0020> <0020> <0043> <003100320033> endbfchar endcmap"
+    )
+    descendant = DictionaryObject({
+        NameObject("/Type"): NameObject("/Font"),
+        NameObject("/Subtype"): NameObject("/CIDFontType2"),
+        NameObject("/BaseFont"): NameObject("/Test"),
+        NameObject("/DW"): NumberObject(600),
+    })
+    font = DictionaryObject({
+        NameObject("/Type"): NameObject("/Font"),
+        NameObject("/Subtype"): NameObject("/Type0"),
+        NameObject("/BaseFont"): NameObject("/Test"),
+        NameObject("/Encoding"): NameObject("/Identity-H"),
+        NameObject("/DescendantFonts"): ArrayObject([descendant]),
+        NameObject("/ToUnicode"): writer._add_object(cmap),
+    })
+    page[NameObject("/Resources")] = DictionaryObject({
+        NameObject("/Font"): DictionaryObject({NameObject("/F1"): font})
+    })
+    contents = DecodedStreamObject()
+    contents.set_data(b"BT /F1 12 Tf 10 780 Td /Span << /ActualText (fi) >> BDC <0041> Tj EMC <004200200043> Tj ET")
+    page[NameObject("/Contents")] = writer._add_object(contents)
+    output = io.BytesIO()
+    writer.write(output)
+    parsed = parse_pdf_document(PDFDocumentInput(document_id="cid", content=output.getvalue()))[0]
+    assert parsed.text == "fine 123"

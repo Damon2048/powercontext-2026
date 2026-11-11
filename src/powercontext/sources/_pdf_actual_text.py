@@ -12,118 +12,248 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Recover explicit PDF replacement text for otherwise unmapped glyphs.
+"""Recover marked replacement text without changing original glyph widths.
 
-The NUL-mapping recovery strategy is informed by the Apache-2.0 implementation
-in miruikediyikeai/oceanbase-powercontext, revision
-9d0da07ac95ae1276582880f7ea3ac995215b21a, src/powercontext/sources/pdf_pages.py.
+An extraction-only copy gives each marked span a private character mapping.
+The original glyph bytes, widths and positioning operators remain intact;
+only after extraction are span markers replaced by their ActualText strings.
 """
 
 from __future__ import annotations
 
 import re
 from copy import copy
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from pypdf import PageObject
-    from pypdf.generic import ContentStream, DictionaryObject
+    from pypdf.generic import ContentStream, DecodedStreamObject, DictionaryObject, NameObject, PdfObject, StreamObject
 
 
-def recover_actual_text(page: PageObject) -> PageObject:
-    """Use only unambiguous marked text, without mutating shared PDF resources."""
+@dataclass
+class _Replacement:
+    marker: str
+
+
+@dataclass
+class _FontVariant:
+    name: NameObject
+    original: DictionaryObject
+    cmap: DecodedStreamObject
+    marker: str
+    codes: set[bytes] = field(default_factory=set)
+
+
+def recover_actual_text(page: PageObject, plain: str) -> str | None:
+    """Extract marked spans through private mappings, leaving shared resources intact."""
     contents = page.get_contents()
     resources = page.get("/Resources")
     if contents is None or resources is None:
-        return page
+        return None
+    raw = contents.get_data()
+    if b"BDC" not in raw and b"Do" not in raw:
+        return None
     from pypdf.generic import NameObject
 
-    recovered = copy(page)
-    recovered[NameObject("/Resources")] = _resources(resources.get_object(), contents, page.pdf, set())
-    return recovered
+    replacements: dict[str, str] = {}
+    rewritten, resource_copy, changed = _rewrite(
+        contents, resources.get_object(), page.pdf, set(), replacements, set(plain)
+    )
+    if not changed:
+        return None
+    result = copy(page)
+    result[NameObject("/Contents")] = rewritten
+    result[NameObject("/Resources")] = resource_copy
+    text = result.extract_text() or ""
+    # Geometry can insert whitespace between the glyphs of one replacement.
+    # Consume only its internal whitespace; spacing to unmarked text survives.
+    pattern = "|".join(re.escape(marker) + r"(?:\s*" + re.escape(marker) + ")*" for marker in replacements)
+    return re.sub(pattern, lambda match: replacements[match[0][0]], text)
 
 
-def _resources(
-    resources: DictionaryObject, contents: ContentStream, reader: Any, ancestors: set[int]
-) -> DictionaryObject:
+def _actual_text(value: PdfObject | None, properties: DictionaryObject) -> str | None:
+    from pypdf.generic import ByteStringObject, DictionaryObject, NameObject, TextStringObject, create_string_object
+
+    if value is None:
+        return None
+    value = value.get_object()
+    if isinstance(value, NameObject):
+        value = properties.get(value, DictionaryObject()).get_object()
+    if not isinstance(value, DictionaryObject):
+        return None
+    actual = value.get("/ActualText")
+    if actual is not None:
+        actual = actual.get_object()
+    if isinstance(actual, ByteStringObject):
+        actual = create_string_object(bytes(actual))
+    return str(actual) if isinstance(actual, TextStringObject) else None
+
+
+def _replacement(actual: str, replacements: dict[str, str], forbidden: set[str]) -> _Replacement:
+    point = 0xF0000 + len(replacements)
+    while chr(point) in forbidden or chr(point) in replacements:
+        point += 1
+    marker = chr(point)
+    replacements[marker] = actual
+    return _Replacement(marker)
+
+
+def _glyph_codes(font: DictionaryObject, raw: bytes) -> set[bytes]:
+    """Use declared code-space ranges, independently of the Unicode destinations."""
+    from pypdf.generic import StreamObject
+
+    ranges: list[tuple[bytes, bytes]] = []
+    for name in ("/ToUnicode", "/Encoding"):
+        mapping = font.get(name)
+        if mapping is None or not isinstance(mapping.get_object(), StreamObject):
+            continue
+        data = re.sub(rb"%[^\r\n]*", b"", mapping.get_object().get_data())
+        for block in re.findall(rb"begincodespacerange\b(.*?)endcodespacerange", data, re.DOTALL):
+            ranges.extend(
+                (bytes.fromhex(low.decode()), bytes.fromhex(high.decode()))
+                for low, high in re.findall(rb"<([a-fA-F0-9]+)>\s*<([a-fA-F0-9]+)>", block)
+            )
+        if ranges:
+            break
+    if not ranges:
+        if font.get("/Subtype") == "/Type0" and font.get("/Encoding") not in ("/Identity-H", "/Identity-V"):
+            raise ValueError("ActualText composite font must declare its code space")  # noqa: TRY003
+        width = 2 if font.get("/Subtype") == "/Type0" else 1
+        ranges = [(b"\x00" * width, b"\xff" * width)]
+    codes = set()
+    offset = 0
+    while offset < len(raw):
+        for low, high in ranges:
+            code = raw[offset : offset + len(low)]
+            if len(code) == len(low) == len(high) and low <= code <= high:
+                codes.add(code)
+                offset += len(code)
+                break
+        else:
+            raise ValueError("ActualText glyph is outside the font code space")  # noqa: TRY003
+    return codes
+
+
+def _finish_cmap(variant: _FontVariant) -> None:
+    from pypdf.generic import StreamObject
+
+    original = variant.original.get("/ToUnicode")
+    base = (
+        original.get_object().get_data()
+        if original is not None and isinstance(original.get_object(), StreamObject)
+        else b""
+    )
+    end = re.search(rb"\bendcmap\b", base)
+    if end is None:
+        widths = sorted({len(code) for code in variant.codes})
+        spaces = b"\n".join(b"<" + b"00" * width + b"> <" + b"ff" * width + b">" for width in widths)
+        base = (
+            b"begincmap\n"
+            + str(len(widths)).encode()
+            + b" begincodespacerange\n"
+            + spaces
+            + b"\nendcodespacerange\nendcmap"
+        )
+        end = re.search(rb"\bendcmap\b", base)
+    assert end is not None  # noqa: S101 - the fallback above always creates endcmap
+    target = variant.marker.encode("utf-16-be").hex().encode()
+    codes = sorted(variant.codes)
+    overrides = []
+    for start in range(0, len(codes), 100):
+        block = codes[start : start + 100]
+        pairs = b"\n".join(b"<" + code.hex().encode() + b"> <" + target + b">" for code in block)
+        overrides.append(str(len(block)).encode() + b" beginbfchar\n" + pairs + b"\nendbfchar\n")
+    variant.cmap.set_data(base[: end.start()] + b"\n" + b"".join(overrides) + base[end.start() :])
+
+
+def _rewrite(  # noqa: C901 - interpret marked content, text state and Form invocations together
+    contents: StreamObject,
+    resources: DictionaryObject,
+    reader: Any,
+    ancestors: set[int],
+    replacements: dict[str, str],
+    forbidden: set[str],
+    inherited: _Replacement | None = None,
+) -> tuple[ContentStream, DictionaryObject, bool]:
     from pypdf.generic import ContentStream, DecodedStreamObject, DictionaryObject, NameObject, StreamObject
 
-    result = DictionaryObject(resources)
-    fonts = DictionaryObject(resources.get("/Font", DictionaryObject()).get_object())
-    mappings = _marked_glyphs(contents, resources.get("/Properties", DictionaryObject()).get_object())
-    for (font_name, glyph), values in mappings.items():
-        if len(values) != 1 or font_name not in fonts:
-            continue
-        font = fonts[font_name].get_object()
-        if not isinstance(font, DictionaryObject):
-            continue
-        cmap = font.get("/ToUnicode")
-        if cmap is None or not isinstance(cmap.get_object(), StreamObject):
-            continue
-        original = cmap.get_object().get_data()
-        updated = _replace_null_mapping(original, glyph, next(iter(values)))
-        if updated != original:
-            font_copy = DictionaryObject(font)
-            stream = DecodedStreamObject()
-            stream.set_data(updated)
-            font_copy[NameObject("/ToUnicode")] = stream
-            fonts[NameObject(font_name)] = font_copy
-    result[NameObject("/Font")] = fonts
+    result = ContentStream(contents, reader, forced_encoding="bytes")
+    result.update({key: value for key, value in contents.items() if key not in {"/Filter", "/DecodeParms", "/Length"}})
+    resource_copy = DictionaryObject(resources)
+    properties = resources.get("/Properties", DictionaryObject()).get_object()
     forms = DictionaryObject(resources.get("/XObject", DictionaryObject()).get_object())
-    for name, reference in tuple(forms.items()):
-        form = reference.get_object()
-        if not isinstance(form, StreamObject) or form.get("/Subtype") != "/Form" or id(form) in ancestors:
-            continue
-        form_copy = copy(form)
-        form_copy[NameObject("/Resources")] = _resources(
-            form.get("/Resources", resources).get_object(), ContentStream(form, reader), reader, ancestors | {id(form)}
-        )
-        forms[name] = form_copy
-    result[NameObject("/XObject")] = forms
-    return result
-
-
-def _replace_null_mapping(cmap: bytes, glyph: bytes, actual: str) -> bytes:
-    # A bfchar pair is distinct from a bfrange triple: matching arbitrary hex
-    # pairs can accidentally rewrite a range's end code and corrupt other glyphs.
-    pair = re.compile(rb"<" + glyph.hex().encode() + rb">\s*<0000>", re.IGNORECASE)
-    replacement = b"<" + glyph.hex().encode() + b"> <" + actual.encode("utf-16-be").hex().encode() + b">"
-
-    def block(match: re.Match[bytes]) -> bytes:
-        return match[1] + pair.sub(replacement, match[2]) + match[3]
-
-    return re.sub(rb"(\d+\s+beginbfchar\b)(.*?)(endbfchar)", block, cmap, flags=re.DOTALL)
-
-
-def _marked_glyphs(contents: ContentStream, properties: DictionaryObject) -> dict[tuple[str, bytes], set[str]]:  # noqa: C901 - interpret the marked-content and graphics-state stacks together
-    from pypdf.generic import DictionaryObject, NameObject, TextStringObject
-
-    mappings: dict[tuple[str, bytes], set[str]] = {}
-    spans: list[tuple[str | None, list[tuple[str, bytes]]]] = []
-    font = ""
-    saved: list[str] = []
-    for args, operator in contents.operations:
+    fonts = DictionaryObject(resources.get("/Font", DictionaryObject()).get_object())
+    variants: dict[tuple[str, str], _FontVariant] = {}
+    frames: list[_Replacement | None] = []
+    font_name, font_size = "", None
+    saved = []
+    operations = []
+    changed = False
+    for operands, operator in result.operations:
         if operator == b"Tf":
-            font = str(args[0])
+            font_name, font_size = str(operands[0]), operands[1]
         elif operator == b"q":
-            saved.append(font)
+            saved.append((font_name, font_size))
         elif operator == b"Q" and saved:
-            font = saved.pop()
+            font_name, font_size = saved.pop()
         elif operator in (b"BDC", b"BMC"):
-            prop = args[-1].get_object()
-            if isinstance(prop, NameObject):
-                prop = properties.get(prop, DictionaryObject()).get_object()
-            actual = prop.get("/ActualText") if isinstance(prop, DictionaryObject) else None
-            spans.append((str(actual) if isinstance(actual, TextStringObject) else None, []))
-        elif operator in (b"Tj", b"TJ", b"'", b'"') and spans:
-            strings = args[0] if operator == b"TJ" else (args[-1],)
+            actual = _actual_text(operands[-1], properties) if operator == b"BDC" else None
+            frames.append(None if actual is None else _replacement(actual, replacements, forbidden))
+        elif operator == b"EMC" and frames:
+            frames.pop()
+        active = inherited or next((frame for frame in frames if frame is not None), None)
+        if operator in (b"Tj", b"TJ", b"'", b'"') and active is not None and font_name in fonts:
+            key = (active.marker, font_name)
+            variant = variants.get(key)
+            if variant is None:
+                font = fonts[font_name].get_object()
+                if not isinstance(font, DictionaryObject):
+                    raise ValueError("ActualText text references an invalid font")  # noqa: TRY003
+                name = NameObject(f"/PowerContextActualText{len(fonts)}")
+                while name in fonts:
+                    name = NameObject(str(name) + "_")
+                cmap = DecodedStreamObject()
+                clone = DictionaryObject(font)
+                clone[NameObject("/ToUnicode")] = cmap
+                fonts[name] = clone
+                variant = variants[key] = _FontVariant(name, font, cmap, active.marker)
+            strings = operands[0] if operator == b"TJ" else (operands[-1],)
             for value in strings:
-                raw = value.original_bytes if isinstance(value, TextStringObject) else value
-                if isinstance(raw, bytes) and raw:
-                    for _, glyphs in spans:
-                        glyphs.append((font, raw))
-        elif operator == b"EMC" and spans:
-            actual, glyphs = spans.pop()
-            if actual and len(glyphs) == 1 and len(glyphs[0][1]) <= 2:
-                mappings.setdefault(glyphs[0], set()).add(actual)
-    return mappings
+                if isinstance(value, bytes):
+                    variant.codes.update(_glyph_codes(variant.original, value))
+            operations.append(([variant.name, font_size], b"Tf"))
+            operations.append((operands, operator))
+            operations.append(([NameObject(font_name), font_size], b"Tf"))
+            changed = True
+            continue
+        if operator == b"Do" and operands:
+            form = forms.get(operands[0])
+            if form is not None:
+                form = form.get_object()
+            if isinstance(form, StreamObject) and form.get("/Subtype") == "/Form" and id(form) not in ancestors:
+                rewritten, nested_resources, nested_changed = _rewrite(
+                    form,
+                    form.get("/Resources", resources).get_object(),
+                    reader,
+                    ancestors | {id(form)},
+                    replacements,
+                    forbidden,
+                    active,
+                )
+                if nested_changed:
+                    rewritten[NameObject("/Resources")] = nested_resources
+                    name = NameObject(f"/PowerContextActualText{len(forms)}")
+                    while name in forms:
+                        name = NameObject(str(name) + "_")
+                    forms[name] = rewritten
+                    operands = [name]
+                    changed = True
+        operations.append((operands, operator))
+    for variant in variants.values():
+        _finish_cmap(variant)
+    result.operations = operations
+    if changed:
+        resource_copy[NameObject("/XObject")] = forms
+        resource_copy[NameObject("/Font")] = fonts
+    return result, resource_copy, changed

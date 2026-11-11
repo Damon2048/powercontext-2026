@@ -43,7 +43,8 @@ and index rebuilds share this rule; existing short-entry encodings and hashes re
 current Scope's page inventory and reranks offline, so work grows with page count and total text size. The per-page
 budget does not bound the entire Scope's storage or query cost.
 
-The parser uses explicit, unambiguous `/ActualText` to repair a single unmapped glyph in a `bfchar` map, without
-external dictionaries or guessed characters. Existing Sources are not overwritten by upgraded extraction. If an
+The parser applies `/ActualText` at each marked span, including named properties and Form invocations, without changing
+global font mappings or guessing missing characters. Standard Unicode ligatures are expanded to their letters.
+Existing Sources are not overwritten by upgraded extraction. If an
 existing document/digest/physical-page identity has different text after extraction, recapture reports an identity
 conflict. Preserve the old evidence and ingest into a separate Scope rather than rewriting historical references.

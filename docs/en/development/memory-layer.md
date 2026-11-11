@@ -238,7 +238,8 @@ citations = await search_pdf_pages(runtime.memory.for_scope(scope_id), question,
 
 Parsing returns every physical page in order, including blank pages. It completes before returning a tuple; unreadable,
 corrupt or password-protected input fails with `ValueError`. Empty-password permissions are supported. Text extraction
-uses no OCR and preserves extractable text and numbers without rewriting them. Each captured Source retains its document
+uses no OCR, expands standard Unicode ligatures, and honors the replacement text of marked PDF spans without truncating
+page content or changing numeric values. Shared page and Form resources remain unchanged. Each captured Source retains its document
 ID, SHA-256 of the full original PDF, one-based physical page number and full text. Its identity includes all three
 location fields, so file revisions cannot overwrite earlier evidence. The standard text projection is the document ID,
 a newline and page text; its metadata contains only `document_id`, `document_sha256` and `page_number`.
@@ -258,10 +259,13 @@ and Memory remains the authoritative source of entries and citations.
 Multiple Memory entries citing the same page are collapsed before corpus statistics and ranking. Ranking combines surface
 and stemmed terms, local passages, financial phrases and bounded heading scores. D&A, P&L and capex are expanded before
 tokenization; accounting qualifiers such as unadjusted are retained. Repeated passage terms count once, and normalization
-does not amplify near-zero IDF boilerplate. Company names and years are separate soft relevance signals, not topical
-evidence or exclusion filters. An explicit filing or annual-report year takes precedence over a metric's fiscal year;
-fiscal periods supply a weaker prior, and arbitrary comparison or maturity dates do not identify the report by their
-maximum year. Headings never receive unconditional priority.
+does not amplify near-zero IDF boilerplate. Document labels and identifying company headings establish the issuer scope
+before page ranking. Recognized issuers remain eligible together for a multi-company question; unrecognized identities
+fall back to the full corpus. Generic file identifiers and topic overlap do not establish company identity. An explicit
+filing or annual-report year takes precedence over a metric's fiscal year, while opaque identities remain eligible when
+their report year is unknown. Numeric query terms, including single digits, remain available for matching amounts,
+durations and maturity dates. A shared number alone does not admit a page for an otherwise unmatched topic. Headings
+never receive unconditional priority.
 
 The final page set balances relevance, additional financial metric coverage and textual redundancy. Exact `memory.get`
 reads verify returned citations on every query. Index construction and storage grow with candidate text size; each query
