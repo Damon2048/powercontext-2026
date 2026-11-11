@@ -22,13 +22,15 @@ import unicodedata
 from collections import Counter
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
+from weakref import WeakKeyDictionary
 
 from powercontext.builtin.artifacts.memory import MemoryCitation, MemoryHit
 from powercontext.builtin.runtime.models import GetMemoryEntryRequest, SearchMemoryRequest
 
 if TYPE_CHECKING:
+    from powercontext.artifacts import ArtifactRef
     from powercontext.builtin.runtime.application import ScopedMemoryApplication
-    from powercontext.builtin.runtime.models import MemoryEntriesPage, MemoryEntryRecord
+    from powercontext.builtin.runtime.models import MemoryEntriesPage
 
 _WORD = re.compile(r"[^\W_]+", re.UNICODE)
 _STOP = frozenset([
@@ -327,7 +329,7 @@ def _stem(term: str) -> str:
     return term
 
 
-def _queries(question: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
+def _query_phrases(question: str) -> tuple[str, ...]:
     tokens = tuple(dict.fromkeys(term for term in _terms(question) if term not in _STOP and len(term) > 1))
     phrases = tuple(
         dict.fromkeys(
@@ -337,13 +339,7 @@ def _queries(question: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
             for phrase in expansions
         )
     )
-    phrases = tuple(dict.fromkeys((*phrases, *(phrase for group in _metric_inputs(question) for phrase in group))))
-    queries = [" ".join(tokens[:16])]
-    queries.extend(phrases)
-    # Short queries bypass a long question's lexical coverage floor, which would
-    # otherwise reject pages supporting just one part of a financial calculation.
-    queries.extend(term for term in tokens if not term.isdigit())
-    return tuple(dict.fromkeys(query for query in queries if query))[:24], phrases
+    return tuple(dict.fromkeys((*phrases, *(phrase for group in _metric_inputs(question) for phrase in group))))
 
 
 def _company_matches(document_id: str, question: str) -> bool:
@@ -457,18 +453,103 @@ def _has_phrase(words: tuple[str, ...], phrase: str) -> bool:
     return f" {needle} " in f" {' '.join(words)} "
 
 
-def _rank_pages(
-    hits: tuple[MemoryHit, ...], question: str, phrases: tuple[str, ...], limit: int
-) -> tuple[MemoryHit, ...]:
+@dataclass(frozen=True)
+class _PageIndex:
+    """Rebuildable lexical statistics for one exact scoped Memory head."""
+
+    scope_id: str
+    memory_ref: ArtifactRef | None
+    hits: tuple[MemoryHit, ...]
+    documents: tuple[tuple[str, str, str], ...]
+    tokens: tuple[tuple[str, ...], ...]
+    words: tuple[tuple[str, ...], ...]
+    counts: tuple[Counter[str], ...]
+    raw_counts: tuple[Counter[str], ...]
+    passages: tuple[tuple[Counter[str], ...], ...]
+    frequencies: Counter[str]
+    raw_frequencies: Counter[str]
+    term_count: int
+    text_bytes: int
+
+    @classmethod
+    def build(cls, scope_id: str, inventory: MemoryEntriesPage) -> _PageIndex:
+        # Public list records carry genuine revision and entry-version identities.
+        # FTS admission must not remove a page before offline normalization can
+        # match it (including documents whose identifiers contain no index terms).
+        by_page: dict[str, MemoryHit] = {}
+        for record in inventory.entries:
+            entry = record.entry
+            if len(entry.sources) != 1 or entry.sources[0].source_type != "pdf-page":
+                continue
+            hit = MemoryHit(
+                memory_ref=record.memory_ref,
+                entry_id=entry.entry_id,
+                entry_version_id=entry.entry_version_id,
+                text=entry.text,
+                score=0.0,
+                matched_by=(),
+            )
+            source_id = entry.sources[0].source_id
+            previous = by_page.get(source_id)
+            if previous is None or (len(hit.text), hit.text, hit.entry_id) < (
+                len(previous.text),
+                previous.text,
+                previous.entry_id,
+            ):
+                by_page[source_id] = hit
+        hits = tuple(by_page.values())
+        documents = tuple(hit.text.partition("\n") for hit in hits)
+        tokens = tuple(_terms(body) if separator else () for _label, separator, body in documents)
+        words = tuple(tuple(_stem(term) for term in terms) for terms in tokens)
+        counts = tuple(Counter(terms) for terms in words)
+        raw_counts = tuple(Counter(terms) for terms in tokens)
+        passages = tuple(
+            tuple(Counter(set(terms[start : start + 100])) for start in range(0, len(terms), 50)) for terms in words
+        )
+        return cls(
+            scope_id,
+            inventory.memory_ref,
+            hits,
+            documents,
+            tokens,
+            words,
+            counts,
+            raw_counts,
+            passages,
+            Counter(term for count in counts for term in count),
+            Counter(term for count in raw_counts for term in count),
+            sum(count.total() for count in counts),
+            sum(len(hit.text.encode("utf-8")) for hit in hits),
+        )
+
+
+# Weak keys do not keep a Runtime alive. Bound both scope count and retained
+# token occurrences and stored text bytes; oversized corpora are not cached.
+_PAGE_INDEXES: WeakKeyDictionary[ScopedMemoryApplication, _PageIndex] = WeakKeyDictionary()
+_CACHED_TERM_LIMIT = 500_000
+_CACHED_TEXT_BYTES = 16 * 1024 * 1024
+
+
+def _cache_index(memory: ScopedMemoryApplication, index: _PageIndex) -> None:
+    _PAGE_INDEXES.pop(memory, None)
+    if index.term_count > _CACHED_TERM_LIMIT or index.text_bytes > _CACHED_TEXT_BYTES:
+        return
+    while _PAGE_INDEXES and (
+        len(_PAGE_INDEXES) >= 4
+        or sum(item.term_count for item in _PAGE_INDEXES.values()) + index.term_count > _CACHED_TERM_LIMIT
+        or sum(item.text_bytes for item in _PAGE_INDEXES.values()) + index.text_bytes > _CACHED_TEXT_BYTES
+    ):
+        del _PAGE_INDEXES[next(iter(_PAGE_INDEXES))]
+    _PAGE_INDEXES[memory] = index
+
+
+def _rank_pages(corpus: _PageIndex, question: str, phrases: tuple[str, ...], limit: int) -> tuple[MemoryHit, ...]:
+    hits, documents, tokens, words = corpus.hits, corpus.documents, corpus.tokens, corpus.words
     if not hits:
         return ()
-    documents = [hit.text.partition("\n") for hit in hits]
     bodies = [body if separator else "" for _label, separator, body in documents]
-    tokens = [_terms(body) for body in bodies]
-    words = [tuple(_stem(term) for term in terms) for terms in tokens]
-    counts = [Counter(terms) for terms in words]
-    raw_counts = [Counter(terms) for terms in tokens]
-    average = sum(count.total() for count in counts) / len(counts)
+    counts, raw_counts = corpus.counts, corpus.raw_counts
+    average = corpus.term_count / len(hits)
     query_terms = _terms(question)
     companies = {term for label, _, _ in documents if _company_matches(label, question) for term in _terms(label)}
     original = {
@@ -481,8 +562,7 @@ def _rank_pages(
         for term in _terms(phrase):
             if term not in _STOP:
                 wanted.setdefault(_stem(term), 0.25)
-    frequencies = Counter(term for count in counts for term in count)
-    raw_frequencies = Counter(term for count in raw_counts for term in count)
+    frequencies, raw_frequencies = corpus.frequencies, corpus.raw_frequencies
     years = set(re.findall(r"(?:19|20)\d{2}", question))
     headings = tuple(
         pattern
@@ -504,10 +584,7 @@ def _rank_pages(
         # Sliding passages preserve short evidence in a long physical page. Their
         # statistics use the same page corpus, so scores remain comparable.
         passage = max(
-            (
-                _bm25(Counter(set(words[index][start : start + 100])), wanted, frequencies, len(hits), 100)
-                for start in range(0, len(words[index]), 50)
-            ),
+            (_bm25(passage, wanted, frequencies, len(hits), 100) for passage in corpus.passages[index]),
             default=0.0,
         )
         toc = _is_contents_page(body)
@@ -541,12 +618,36 @@ def _rank_pages(
     return _cover_evidence(scores, limit, frozenset(range(len(explicit_metrics), len(metrics))))
 
 
+def _report_years(question: str) -> set[str]:
+    year = r"(?:19|20)\d{2}"
+    sequence = rf"{year}(?:\s*(?:,|and|or|to|through|-)\s*{year})*"
+    report = r"(?:(?:form\s+)?(?:10[ -]?[kq]|20[ -]?f)|annual reports?|quarterly reports?)"
+    patterns = (
+        rf"\b(?:fy\s*|fiscal\s+year\s+)?({sequence})\s+{report}\b",
+        rf"\b{report}\s+(?:for\s+)?(?:the\s+)?(?:(?:fiscal\s+)?years?\s+|fy\s*)?({sequence})\b",
+    )
+    return {
+        value
+        for pattern in patterns
+        for match in re.finditer(pattern, question, re.IGNORECASE)
+        for value in re.findall(year, match[1])
+    }
+
+
 def _document_weight(label: str, question: str, years: set[str]) -> float:
     """Use document metadata as a prior, never an irreversible candidate filter."""
     weight = 1.6 if _company_matches(label, question) else 1.0
     report_years = set(re.findall(r"(?:19|20)\d{2}", label))
-    if years and report_years:
-        weight *= 1.2 if max(years) in report_years else 0.75
+    explicit = _report_years(question)
+    fiscal = set(re.findall(r"\b(?:fy\s*|fiscal\s+year\s+)((?:19|20)\d{2})\b", question, re.IGNORECASE))
+    # Maturity dates and comparison periods do not identify the filing. Prefer
+    # an explicit report year; a metric period supplies only a weaker prior.
+    preferred = explicit or fiscal or (years if len(years) == 1 else set())
+    if preferred and report_years:
+        if explicit:
+            weight *= 1.2 if preferred & report_years else 0.75
+        else:
+            weight *= 1.1 if preferred & report_years else 0.95
     return weight
 
 
@@ -588,10 +689,6 @@ def _cover_evidence(scores: list[_PageScore], limit: int, required: frozenset[in
     return tuple(item.hit for item in selected)
 
 
-def _citation_key(citation: MemoryCitation) -> tuple[str, int, str, str]:
-    return (citation.memory_ref.artifact_id, citation.memory_ref.revision, citation.entry_id, citation.entry_version_id)
-
-
 async def search_pdf_pages(
     memory: ScopedMemoryApplication,
     question: str,
@@ -599,29 +696,25 @@ async def search_pdf_pages(
 ) -> tuple[MemoryCitation, ...]:
     """Search the current scoped PDF pages and verify exact, distinct citations.
 
-    Discover document labels and the complete candidate budget through public
-    ``memory.list``. Each document is then retrieved through ``memory.search``.
-    This costs a scope inventory read and one search per selected document, plus
-    at most 24 fallback lexical queries and exact reads of returned citations.
-    There is no fixed top-k cutoff before page ranking and no process cache.
+    Public ``memory.search`` reads the current head; ``memory.list`` supplies all
+    active page records without an FTS admission cutoff. A bounded weak cache
+    reuses lexical statistics only for the same scoped Memory revision. Returned
+    citations always retain their stored identities and undergo exact readback.
     """
     if type(limit) is not int or limit < 1:
         raise ValueError("PDF search limit must be a positive integer")  # noqa: TRY003
     if not isinstance(question, str) or not question.strip():
         raise ValueError("PDF search question must not be empty or blank")  # noqa: TRY003
-    inventory = await memory.list()
-    pages = {
-        _citation_key(record.citation): record
-        for record in inventory.entries
-        if len(record.entry.sources) == 1 and record.entry.sources[0].source_type == "pdf-page"
-    }
-    if not pages:
-        return ()
-    queries, phrases = _queries(question)
-    candidates = await _document_candidates(memory, inventory, pages, question, queries)
+    current = await memory.search(SearchMemoryRequest(query=question, mode="fts", limit=1))
+    index = _PAGE_INDEXES.get(memory)
+    if index is None or index.scope_id != memory.scope_id or index.memory_ref != current.memory_ref:
+        inventory = await memory.list()
+        index = _PageIndex.build(memory.scope_id, inventory)
+        _cache_index(memory, index)
+    phrases = _query_phrases(question)
     citations = []
     seen_pages: set[str] = set()
-    for hit in _rank_pages(candidates, question, phrases, limit):
+    for hit in _rank_pages(index, question, phrases, limit):
         citation = MemoryCitation(
             memory_ref=hit.memory_ref, entry_id=hit.entry_id, entry_version_id=hit.entry_version_id
         )
@@ -635,43 +728,3 @@ async def search_pdf_pages(
         if len(citations) == limit:
             break
     return tuple(citations)
-
-
-async def _document_candidates(
-    memory: ScopedMemoryApplication,
-    inventory: MemoryEntriesPage,
-    pages: dict[tuple[str, int, str, str], MemoryEntryRecord],
-    question: str,
-    queries: tuple[str, ...],
-) -> tuple[MemoryHit, ...]:
-    labels = tuple(sorted({record.entry.text.partition("\n")[0] for record in pages.values()}))
-    matching = tuple(label for label in labels if _company_matches(label, question))
-    selected = set(labels)
-    # The Source text projection includes its document label on every page.
-    # Searching that label with the full scope budget avoids missing pages just
-    # because several reports share a keyword or hundreds of exhibits repeat it.
-    candidates: dict[tuple[str, int, str, str], MemoryHit] = {}
-    for query in (*matching, *sorted(selected - set(matching)), *queries):
-        result = await memory.search(SearchMemoryRequest(query=query, mode="fts", limit=len(inventory.entries)))
-        for hit in result.hits:
-            citation = MemoryCitation(
-                memory_ref=hit.memory_ref, entry_id=hit.entry_id, entry_version_id=hit.entry_version_id
-            )
-            record = pages.get(_citation_key(citation))
-            if record is not None and record.entry.text.partition("\n")[0] in selected:
-                candidates.setdefault(_citation_key(citation), hit)
-        if len(candidates) == sum(record.entry.text.partition("\n")[0] in selected for record in pages.values()):
-            break
-    # Different Memory entries may cite the same physical page. Collapse those
-    # before corpus statistics and budget allocation, not after choosing top-k.
-    by_page: dict[str, MemoryHit] = {}
-    for key, hit in candidates.items():
-        source_id = pages[key].entry.sources[0].source_id
-        previous = by_page.get(source_id)
-        if previous is None or (len(hit.text), hit.text, hit.entry_id) < (
-            len(previous.text),
-            previous.text,
-            previous.entry_id,
-        ):
-            by_page[source_id] = hit
-    return tuple(by_page.values())

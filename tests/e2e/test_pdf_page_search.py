@@ -221,3 +221,30 @@ def test_implicit_metric_recalls_each_underlying_statement_after_restart(tmp_pat
     assert ("ALDER_2025_10K", 1) in results[0]
     assert ("ALDER_2025_10K", 3) in results[1]
     assert {("ALDER_2025_10K", 2), ("ALDER_2025_10K", 5)} <= set(results[2])
+
+
+def test_explicit_report_year_is_not_replaced_by_debt_maturity_year(tmp_path) -> None:
+    text = "Long-term debt maturities\nDebt due in 2024 totals 300."
+    results = asyncio.run(
+        _search_reports(
+            tmp_path,
+            [("CYPRESS_2022_10K", (text,)), ("CYPRESS_2024_10K", (text,))],
+            [
+                ("According to Cypress's 2022 Form 10-K, what debt is due in 2024?", 1),
+                ("In Cypress's annual report for 2022, what debt is due in 2024?", 1),
+            ],
+        )
+    )
+    assert results == [[("CYPRESS_2022_10K", 1)], [("CYPRESS_2022_10K", 1)]]
+
+
+def test_explicit_report_year_takes_precedence_over_metric_fiscal_year(tmp_path) -> None:
+    text = "Consolidated Statements of Income\nRevenue for fiscal year 2025 and 2024 was 900 and 800."
+    results = asyncio.run(
+        _search_reports(
+            tmp_path,
+            [("CYPRESS_2024_10K", (text,)), ("CYPRESS_2025_10K", (text,))],
+            [("Using Cypress's 2024 annual report, what is the projected revenue for FY2025?", 1)],
+        )
+    )
+    assert results == [[("CYPRESS_2024_10K", 1)]]

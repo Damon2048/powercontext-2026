@@ -243,22 +243,31 @@ ID, SHA-256 of the full original PDF, one-based physical page number and full te
 location fields, so file revisions cannot overwrite earlier evidence. The standard text projection is the document ID,
 a newline and page text; its metadata contains only `document_id`, `document_sha256` and `page_number`.
 
-`search_pdf_pages` discovers active PDF document labels through public scoped `memory.list`, then retrieves pages
-through `memory.search`. Company names and report years adjust relevance without excluding unmatched document labels.
-The candidate limit covers the scope inventory. Each request reads that inventory and issues up to one search per report,
-plus at most 24 fallback lexical queries if labels do not retrieve every page. Memory's lexical admission still applies:
-a complete candidate budget does not guarantee complete recall. There is no shared or process-local cache.
+`search_pdf_pages` searches the original question through public scoped `memory.search` in `fts` mode with `limit=1`
+to obtain the current `memory_ref`, including when there are no lexical hits. On the first query or after that revision
+changes, public `memory.list` supplies all active entries with exactly one PDF Source. These records form the complete
+page candidate pool, retaining their stored revision and entry-version identities. Candidates therefore remain eligible
+for offline normalization even when FTS cannot match their document labels or question wording.
+
+A weak-reference cache reuses page terms, document frequencies and sliding passages for the same Memory object, Scope
+and exact revision. It retains at most four Memory objects, with aggregate budgets of 500,000 token occurrences and
+16 MiB of original UTF-8 entry text. These budgets bound retained corpus inputs, not total process memory. An oversized
+corpus remains searchable but is not cached; its statistics are rebuilt for each query. The cache stores derived data,
+and Memory remains the authoritative source of entries and citations.
 
 Multiple Memory entries citing the same page are collapsed before corpus statistics and ranking. Ranking combines surface
 and stemmed terms, local passages, financial phrases and bounded heading scores. D&A, P&L and capex are expanded before
 tokenization; accounting qualifiers such as unadjusted are retained. Repeated passage terms count once, and normalization
-does not amplify near-zero IDF boilerplate. Company names and years are separate signals, not topical evidence. Headings
-never receive unconditional priority.
+does not amplify near-zero IDF boilerplate. Company names and years are separate soft relevance signals, not topical
+evidence or exclusion filters. An explicit filing or annual-report year takes precedence over a metric's fiscal year;
+fiscal periods supply a weaker prior, and arbitrary comparison or maturity dates do not identify the report by their
+maximum year. Headings never receive unconditional priority.
 
 The final page set balances relevance, additional financial metric coverage and textual redundancy. Exact `memory.get`
-reads verify returned citations. Work and memory grow with candidate text size. Selecting K pages compares candidates
-against previously selected term sets, with at most O(N K²) similarity comparisons for N candidate pages. No model or
-external service is used. Valid, nonempty citations alone do not establish evidence recall.
+reads verify returned citations on every query. Index construction and storage grow with candidate text size; each query
+still scores the candidate pages. Selecting K pages compares candidates against previously selected term sets, with at
+most O(N K²) similarity comparisons for N candidate pages. No model or external service is used. Passing public functional
+tests or returning valid, nonempty citations does not establish the official parsing-quality or evidence-recall thresholds.
 
 From the repository root, an environment with the competition dependencies can generate a local diagnostic report:
 
