@@ -218,7 +218,8 @@ search.
 
 ## Capture PDF page evidence
 
-`powercontext.sources.pdf_pages` reads original PDF bytes with the environment's `pypdf` package:
+`powercontext.sources.pdf_pages` reads original PDF bytes with the environment's `pypdf` package.
+See the [PDF evidence retrieval design](pdf-evidence-retrieval.md) for the contract, public implementation references and validation limits:
 
 ```python
 from powercontext.sources import SourceDefinitionRegistry, project_source_for_transport
@@ -240,7 +241,8 @@ Parsing returns every physical page in order, including blank pages. It complete
 corrupt or password-protected input fails with `ValueError`. Page-tree validation rejects inconsistent subtree counts,
 invalid children and repeated or cyclic nodes before extraction. Empty-password permissions are supported. Text extraction
 uses no OCR, expands standard Unicode ligatures, and honors the replacement text of marked PDF spans without truncating
-page content or changing numeric values. Predefined composite-font encodings supported by the locked pypdf can carry
+page content or changing numeric values. Form recovery preserves the caller's selected font even when local resources
+reuse that font name. Predefined composite-font encodings supported by the locked pypdf can carry
 replacement text without an embedded character map. Shared page and Form resources remain unchanged. Each captured Source retains its document
 ID, SHA-256 of the full original PDF, one-based physical page number and full text. Its identity includes all three
 location fields, so file revisions cannot overwrite earlier evidence. The standard text projection is the document ID,
@@ -272,6 +274,8 @@ designation such as an annual report or 10-K. Numeric query terms, including sin
 durations and maturity dates. A shared number alone does not admit a page for an otherwise unmatched topic. Headings
 never receive unconditional priority.
 
+Statement headings may occupy two or three adjacent lines; complete title matching excludes prose cross-references.
+`investment` remains a searchable financial topic, while the query phrase `investment analyst` is treated as role context.
 The final page set balances relevance, additional financial metric coverage and textual redundancy. Exact `memory.get`
 reads verify returned citations on every query. Index construction and storage grow with candidate text size; each query
 still scores the candidate pages. Selecting K pages retains each candidate's maximum similarity to the selected pages

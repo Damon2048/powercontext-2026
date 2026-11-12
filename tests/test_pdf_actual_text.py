@@ -23,6 +23,51 @@ from powercontext.sources.pdf_pages import PDFDocumentInput, parse_pdf_document
 pypdf = pytest.importorskip("pypdf")
 
 
+@pytest.mark.parametrize("marked_inside_form", [False, True])
+def test_actual_text_form_inherits_the_callers_selected_font(marked_inside_form: bool) -> None:
+    from pypdf.generic import ArrayObject, DecodedStreamObject, DictionaryObject, NameObject, NumberObject
+
+    writer = pypdf.PdfWriter()
+    page = writer.add_blank_page(width=600, height=800)
+    font = DictionaryObject({
+        NameObject("/Type"): NameObject("/Font"),
+        NameObject("/Subtype"): NameObject("/Type1"),
+        NameObject("/BaseFont"): NameObject("/Helvetica"),
+    })
+    local_font = DictionaryObject(font)
+    local_font[NameObject("/Encoding")] = DictionaryObject({
+        NameObject("/Differences"): ArrayObject([NumberObject(110), NameObject("/X")])
+    })
+    form = DecodedStreamObject()
+    form.set_data(
+        b"BT 10 780 Td /Span << /ActualText (fi) >> BDC (A) Tj EMC (ne 123) Tj ET"
+        if marked_inside_form
+        else b"BT 10 780 Td (Ane 123) Tj ET"
+    )
+    form[NameObject("/Subtype")] = NameObject("/Form")
+    form[NameObject("/BBox")] = ArrayObject([NumberObject(number) for number in (0, 0, 600, 800)])
+    # A local resource with the same name does not override an already selected
+    # font; the Form would have to execute its own Tf to select that resource.
+    form[NameObject("/Resources")] = DictionaryObject({
+        NameObject("/Font"): DictionaryObject({NameObject("/F1"): local_font})
+    })
+    page[NameObject("/Resources")] = DictionaryObject({
+        NameObject("/Font"): DictionaryObject({NameObject("/F1"): font}),
+        NameObject("/XObject"): DictionaryObject({NameObject("/Fm"): writer._add_object(form)}),
+    })
+    contents = DecodedStreamObject()
+    contents.set_data(
+        b"BT /F1 12 Tf ET /Fm Do"
+        if marked_inside_form
+        else b"BT /F1 12 Tf ET /Span << /ActualText (Revenue 123) >> BDC /Fm Do EMC"
+    )
+    page[NameObject("/Contents")] = contents
+    output = io.BytesIO()
+    writer.write(output)
+    parsed = parse_pdf_document(PDFDocumentInput(document_id="inherited-font", content=output.getvalue()))[0]
+    assert parsed.text == ("fine 123" if marked_inside_form else "Revenue 123")
+
+
 @pytest.mark.parametrize(
     ("encoding", "codec", "ordering", "supplement", "glyph", "cmap"),
     [

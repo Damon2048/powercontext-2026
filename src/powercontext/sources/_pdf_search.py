@@ -119,7 +119,6 @@ _STOP = frozenset([
     "define",
     "assuming",
     "perspective",
-    "investment",
     "analyst",
     "rely",
     "relying",
@@ -303,6 +302,11 @@ def _terms(value: str) -> tuple[str, ...]:
     return tuple(_WORD.findall(value))
 
 
+def _question_terms(question: str) -> tuple[str, ...]:
+    # The profession is prompt context; investment itself remains a finance topic.
+    return _terms(re.sub(r"\binvestment\s+analysts?\b", " ", question, flags=re.IGNORECASE))
+
+
 def _stem(term: str) -> str:
     # Inflections are query/ranking normalization only; never rewrite page text.
     aliases = {
@@ -330,7 +334,7 @@ def _stem(term: str) -> str:
 
 
 def _query_phrases(question: str) -> tuple[str, ...]:
-    tokens = tuple(dict.fromkeys(term for term in _terms(question) if term not in _STOP and len(term) > 1))
+    tokens = tuple(dict.fromkeys(term for term in _question_terms(question) if term not in _STOP and len(term) > 1))
     phrases = tuple(
         dict.fromkeys(
             phrase
@@ -560,15 +564,29 @@ def _is_contents_page(body: str) -> bool:
 
 
 def _heading_scores(body: str, headings: tuple[re.Pattern[str], ...], toc: bool) -> tuple[float, ...]:
-    if toc:
+    if toc or not headings:
         return (0.0,) * len(headings)
-    lines = [" ".join(_terms(line)) for line in body.splitlines() if 0 < len(line.strip()) <= 110]
-    # Distinguish a section heading from a passing cross-reference. Preserve line
-    # boundaries for this decision, rather than searching a flattened whole page.
-    lines = [line for line in lines if not re.search(r"\b(?:see|refer|discussed|included)\b", line)]
+    references = re.compile(r"\b(?:see|refer|discussed|included)\b")
+    lines = [" ".join(_terms(line)) if 0 < len(line.strip()) <= 110 else "" for line in body.splitlines()]
+    single_lines = [line for line in lines if not references.search(line)]
+    # PDF headings can wrap over several physical lines. Keep rejected lines as
+    # boundaries and require a complete title, so prose fragments cannot combine
+    # into a heading. A preceding cross-reference also disqualifies its continuation.
+    wrapped = [
+        " ".join(lines[start : start + width])
+        for start in range(len(lines))
+        for width in (2, 3)
+        if start + width <= len(lines)
+        and all(lines[start : start + width])
+        and not any(references.search(line) for line in lines[max(0, start - 1) : start + width])
+    ]
     normalized = " ".join(_terms(body))
     return tuple(
-        12.0 if any(pattern.search(line) for line in lines) else 0.5 if pattern.search(normalized) else 0.0
+        12.0
+        if any(pattern.search(line) for line in single_lines) or any(pattern.fullmatch(title) for title in wrapped)
+        else 0.5
+        if pattern.search(normalized)
+        else 0.0
         for pattern in headings
     )
 
@@ -697,7 +715,7 @@ def _rank_pages(corpus: _PageIndex, question: str, phrases: tuple[str, ...], lim
         return ()
     bodies = [body if separator else "" for _label, separator, body in documents]
     counts, raw_counts = corpus.counts, corpus.raw_counts
-    query_terms = _terms(question)
+    query_terms = _question_terms(question)
     eligible, companies = _document_scope(documents, question)
     active = tuple(
         index for index, (label, _separator, _body) in enumerate(documents) if not eligible or label in eligible

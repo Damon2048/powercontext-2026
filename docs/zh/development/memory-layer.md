@@ -205,7 +205,8 @@ OceanBase profile 与 SQLite 使用相同的 index 组合方式。全文 strateg
 
 ## 采集 PDF 页级证据
 
-`powercontext.sources.pdf_pages` 通过环境提供的 `pypdf` 读取原始 PDF 字节：
+`powercontext.sources.pdf_pages` 通过环境提供的 `pypdf` 读取原始 PDF 字节。
+合同、公开实现比较和验证边界见[PDF 证据检索设计](pdf-evidence-retrieval.md)：
 
 ```python
 from powercontext.sources import SourceDefinitionRegistry, project_source_for_transport
@@ -226,6 +227,7 @@ citations = await search_pdf_pages(runtime.memory.for_scope(scope_id), question,
 解析按顺序返回所有物理页，包括空白页，完成全文校验后才返回 tuple。损坏、不可读取或需要非空密码的输入以
 `ValueError` 失败；提取前检查页树各层的声明页数，拒绝非法孩子、重复及循环节点。无需用户密码的权限标记可正常读取。
 文本提取不做 OCR，会展开标准 Unicode 连字并使用 PDF 标记 Span 的替换文本，不截断页面或改变数值，也不改写共享页面及 Form 资源。
+Form 恢复保留调用者已经选中的字体，即使局部资源复用同一字体名也不会覆盖它。
 锁定 pypdf 支持的预定义复合字体编码无需内嵌字符映射即可使用替换文本。每个 CAPTURED
 Source 保存文档 ID、完整原文件的 SHA-256、从 1 开始的物理页码和完整页文本。身份包含三项位置字段，修订文件
 会产生新身份，旧证据继续可读。标准文本投影为文档 ID、换行和页文本，metadata 只包含 `document_id`、
@@ -251,6 +253,8 @@ Memory 始终是条目和引用的权威来源。
 报告年份，只有与年报或 10-K 等报告标识关联的年份才用于该判断。数字查询词包括
 单个数字均会保留，用于匹配金额、期限和到期日期；共享数字不能单独使主题不匹配的页面进入结果。标题不会被强制置顶。
 
+报表标题允许跨两到三条相邻行，要求完整标题匹配，并排除叙述性引用。`investment` 保留为可检索的金融主题，
+问题中的 `investment analyst` 职业短语单独视为角色背景。
 最终页集合兼顾相关性、额外财务指标覆盖和文本重复程度，每次查询返回前都调用 `memory.get` 精确回查。
 索引构建和存储随候选全文大小增长，每次查询仍需为候选页评分；选择 K 页时，保留各候选与已选页的最大相似度，
 只对新入选页面更新，使用 O(N K) 次词项集合比较和 O(N) 个额外分数，N 为候选页数。实现不调用模型或外部服务。公开功能测试通过或引用有效

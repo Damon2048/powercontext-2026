@@ -203,6 +203,7 @@ def _rewrite(  # noqa: C901 - interpret marked content, text state and Form invo
     replacements: dict[str, str],
     forbidden: set[str],
     inherited: _Replacement | None = None,
+    inherited_font: tuple[DictionaryObject, PdfObject] | None = None,
 ) -> tuple[ContentStream, DictionaryObject, bool]:
     from pypdf.generic import ContentStream, DecodedStreamObject, DictionaryObject, NameObject, StreamObject
 
@@ -217,6 +218,16 @@ def _rewrite(  # noqa: C901 - interpret marked content, text state and Form invo
     font_name, font_size = "", None
     saved = []
     operations = []
+    if inherited_font is not None:
+        # Forms inherit the selected font object, even when their own resource
+        # dictionary binds the caller's font name to a different font. pypdf
+        # extracts Forms independently, so make that inherited state explicit.
+        font_name = f"/PowerContextInheritedFont{len(fonts)}"
+        while font_name in fonts:
+            font_name += "_"
+        font, font_size = inherited_font
+        fonts[NameObject(font_name)] = font
+        operations.append(([NameObject(font_name), font_size], b"Tf"))
     changed = False
     for operands, operator in result.operations:
         if operator == b"Tf":
@@ -260,6 +271,9 @@ def _rewrite(  # noqa: C901 - interpret marked content, text state and Form invo
             if form is not None:
                 form = form.get_object()
             if isinstance(form, StreamObject) and form.get("/Subtype") == "/Form" and id(form) not in ancestors:
+                caller_font = fonts.get(font_name)
+                if caller_font is not None:
+                    caller_font = caller_font.get_object()
                 rewritten, nested_resources, nested_changed = _rewrite(
                     form,
                     form.get("/Resources", resources).get_object(),
@@ -268,6 +282,9 @@ def _rewrite(  # noqa: C901 - interpret marked content, text state and Form invo
                     replacements,
                     forbidden,
                     active,
+                    (caller_font, font_size)
+                    if isinstance(caller_font, DictionaryObject) and font_size is not None
+                    else None,
                 )
                 if nested_changed:
                     rewritten[NameObject("/Resources")] = nested_resources

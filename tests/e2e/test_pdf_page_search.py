@@ -16,8 +16,49 @@ from __future__ import annotations
 
 import asyncio
 
+import pytest
+
 from powercontext.sources.pdf_pages import search_pdf_pages
 from tests.e2e.test_pdf_page_evidence import _Pages
+
+
+@pytest.mark.parametrize("heading", ["Consolidated Statements of\nIncome", "Consolidated\nStatements of\nIncome"])
+def test_wrapped_statement_titles_retain_evidence_among_segment_discussions(tmp_path, heading) -> None:
+    statement = (
+        f"{heading}\n2025 2024\nNet revenue 900 800\nOperating income 120 110\nNet income 90 80\n"
+        + "Other comprehensive changes and financial details 123 456.\n" * 50
+    )
+    discussions = tuple(
+        f"Consolidated segment discussion {index}\n"
+        "2025 2024 Operating income operating profit net revenues net income. "
+        * 3
+        + "\nSee the\nConsolidated Statements of\nIncome\nfor further details."
+        for index in range(25)
+    )
+    results = asyncio.run(
+        _search_reports(
+            tmp_path,
+            [("ASTER_2025_10K", (*discussions, statement))],
+            [("What was Aster operating income in FY2025?", 20)],
+        )
+    )
+    assert ("ASTER_2025_10K", 26) in results[0]
+
+
+def test_investment_is_searchable_as_a_topic_without_matching_an_analyst_role(tmp_path) -> None:
+    results = asyncio.run(
+        _search_reports(
+            tmp_path,
+            [("ASTER_2025_10K", ("Investment 123.", "Other unrelated activity 99."))],
+            [
+                ("What is Aster investment?", 1),
+                ("What are Aster investments?", 1),
+                ("As an investment analyst, what is Aster investment amount?", 1),
+                ("As an investment analyst, explain Aster quuxunmatched.", 20),
+            ],
+        )
+    )
+    assert results == [[("ASTER_2025_10K", 1)], [("ASTER_2025_10K", 1)], [("ASTER_2025_10K", 1)], []]
 
 
 def test_multi_statement_question_preserves_both_components_and_ignores_navigation(tmp_path) -> None:
