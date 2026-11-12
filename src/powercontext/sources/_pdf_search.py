@@ -449,7 +449,7 @@ def _company_matches(document_id: str, question: str) -> bool:
     return bool(_issuer_mentions(_issuer_words(document_id), question))
 
 
-def _issuer_lines(body: str) -> tuple[tuple[str, ...], ...]:
+def _issuer_lines(body: str, known_issuers: set[str]) -> tuple[tuple[str, ...], ...]:
     """Read short issuer headings, without treating ordinary topic overlap as identity."""
     names = []
     for line in body.splitlines()[:12]:
@@ -469,6 +469,11 @@ def _issuer_lines(body: str) -> tuple[tuple[str, ...], ...]:
             continue
         named = letters and all(word[0].isupper() or word.casefold() == "and" for word in letters)
         suffix = bool(set(_terms(line)) & _ISSUER_SUFFIXES)
+        # An explicit issuer declaration can identify another company in a
+        # comparison. Plain country or business headings cannot override an
+        # already identified issuer, but can recover its opaque-ID filings.
+        if known_issuers and not explicit and not suffix and "".join(words) not in known_issuers:
+            continue
         if (
             explicit
             or suffix
@@ -480,44 +485,33 @@ def _issuer_lines(body: str) -> tuple[tuple[str, ...], ...]:
 
 def _document_scope(documents: tuple[tuple[str, str, str], ...], question: str) -> tuple[set[str], set[str]]:
     """Resolve named issuers before spending the shared page budget."""
-    names = {label: _issuer_words(label) for label, _separator, _body in documents}
-    mentions = {label: _issuer_mentions(name, question) for label, name in names.items()}
+    names = {(label, _issuer_words(label)) for label, _separator, _body in documents}
+    mentions = {(label, name): _issuer_mentions(name, question) for label, name in names}
+    known = {"".join(name) for (_label, name), positions in mentions.items() if positions}
+    for label, _separator, body in documents:
+        for name in _issuer_lines(body, known):
+            mentions[label, name] = _issuer_mentions(name, question)
     spans = {span for item in mentions.values() for span in item}
     # Aster Holdings is a whole name; its Aster prefix cannot simultaneously
     # identify a separate Aster filing. Independent mentions in a comparison
-    # remain eligible, even if another company has a longer name.
-    direct = {
-        label: name
-        for label, name in names.items()
+    # remain eligible. Apply this to both document IDs and body declarations.
+    issuers = {
+        (label, name)
+        for (label, name), positions in mentions.items()
         if any(
             not any(other != span and other[0] <= span[0] and other[1] >= span[1] for other in spans)
-            for span in mentions[label]
+            for span in positions
         )
     }
-    matched = set(direct)
-    identity_terms = {term for name in direct.values() for term in name}
-    key = lambda name: "".join(name)
-    known = {key(name) for name in direct.values()}
-    for label, _separator, body in documents:
-        for name in _issuer_lines(body):
-            # Once the question identifies an issuer, a country or business
-            # heading elsewhere cannot establish a different issuer. A matching
-            # heading can still recover another filing with an opaque ID.
-            if known and key(name) not in known:
-                continue
-            if _issuer_mentions(name, question):
-                matched.add(label)
-                identity_terms.update(name)
+    matched = {label for label, _name in issuers}
+    identity_terms = {term for _label, name in issuers for term in name}
     if matched:
         explicit = _report_years(question)
-        if explicit and any(explicit & set(re.findall(r"(?:19|20)\d{2}", label)) for label in matched):
-            # Unknown caller-owned IDs remain eligible; only a positively
-            # identified different report year can conflict with the question.
-            matched = {
-                label
-                for label in matched
-                if not (years := set(re.findall(r"(?:19|20)\d{2}", label))) or explicit & years
-            }
+        years_by_label = {label: _report_years(re.sub(r"[_-]+", " ", label)) for label in matched}
+        if explicit and any(explicit & years for years in years_by_label.values()):
+            # A caller-owned ID can contain arbitrary digits. Only a year tied
+            # to a report designation identifies a conflicting filing.
+            matched = {label for label in matched if not years_by_label[label] or explicit & years_by_label[label]}
     return matched, identity_terms
 
 
@@ -810,7 +804,7 @@ def _report_years(question: str) -> set[str]:
 def _document_weight(label: str, question: str, years: set[str]) -> float:
     """Use document metadata as a prior, never an irreversible candidate filter."""
     weight = 1.6 if _company_matches(label, question) else 1.0
-    report_years = set(re.findall(r"(?:19|20)\d{2}", label))
+    report_years = _report_years(re.sub(r"[_-]+", " ", label))
     explicit = _report_years(question)
     fiscal = set(re.findall(r"\b(?:fy\s*|fiscal\s+year\s+)((?:19|20)\d{2})\b", question, re.IGNORECASE))
     # Maturity dates and comparison periods do not identify the filing. Prefer
@@ -845,18 +839,26 @@ def _cover_evidence(scores: list[_PageScore], limit: int, required: frozenset[in
             scores.remove(best)
             selected.append(best)
             covered.update(best.facets)
+    similarities = [0.0] * len(scores)
+    compared = 0
     while scores and len(selected) < limit:
+        # Only newly selected pages can increase a candidate's redundancy.
+        # Reuse the maximum instead of repeating every earlier set comparison.
+        for prior in selected[compared:]:
+            for index, item in enumerate(scores):
+                overlap = len(item.terms & prior.terms)
+                similarity = overlap / max(1, len(item.terms) + len(prior.terms) - overlap)
+                similarities[index] = max(similarities[index], similarity)
+        compared = len(selected)
 
-        def utility(item: _PageScore) -> float:
-            similarity = max(
-                (len(item.terms & prior.terms) / max(1, len(item.terms | prior.terms)) for prior in selected),
-                default=0.0,
-            )
+        def utility(index: int) -> float:
+            item = scores[index]
             novelty = len(item.facets - covered) / max(1, len(item.facets))
-            return item.score * (1 + 0.35 * novelty) * (1 - 0.3 * similarity)
+            return item.score * (1 + 0.35 * novelty) * (1 - 0.3 * similarities[index])
 
-        best = max(scores, key=utility)
-        scores.remove(best)
+        best_index = max(range(len(scores)), key=utility)
+        best = scores.pop(best_index)
+        similarities.pop(best_index)
         selected.append(best)
         covered.update(best.facets)
     return tuple(item.hit for item in selected)

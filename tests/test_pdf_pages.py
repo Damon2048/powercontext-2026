@@ -145,6 +145,74 @@ def test_failure_on_later_page_never_returns_earlier_pages() -> None:
         parse_pdf_document(PDFDocumentInput(document_id="truncated", content=valid[: len(valid) // 2]))
 
 
+@pytest.mark.parametrize("damage", ["count-low", "count-high", "nested-count", "non-page", "duplicate", "cycle"])
+def test_invalid_page_tree_never_returns_incomplete_or_duplicated_pages(damage: str) -> None:
+    from pypdf.generic import ArrayObject, DictionaryObject, NameObject, NumberObject
+
+    writer = pypdf.PdfWriter()
+    writer.append(pypdf.PdfReader(io.BytesIO(document("First", "Second"))))
+    root = writer.root_object["/Pages"]
+    kids = root["/Kids"]
+    if damage in {"count-low", "count-high"}:
+        root[NameObject("/Count")] = NumberObject(1 if damage == "count-low" else 3)
+    elif damage == "nested-count":
+        child = kids.pop()
+        branch = DictionaryObject({
+            NameObject("/Type"): NameObject("/Pages"),
+            NameObject("/Parent"): root.indirect_reference,
+            NameObject("/Kids"): ArrayObject([child]),
+            NameObject("/Count"): NumberObject(2),
+        })
+        reference = writer._add_object(branch)
+        child.get_object()[NameObject("/Parent")] = reference
+        kids.append(reference)
+    elif damage == "non-page":
+        kids.append(DictionaryObject({NameObject("/Type"): NameObject("/Font")}))
+    elif damage == "duplicate":
+        kids.append(kids[0])
+        root[NameObject("/Count")] = NumberObject(3)
+    else:
+        kids.append(root.indirect_reference)
+    output = io.BytesIO()
+    writer.write(output)
+    with pytest.raises(ValueError):
+        parse_pdf_document(PDFDocumentInput(document_id="broken-tree", content=output.getvalue()))
+
+
+@pytest.mark.parametrize("indirect_types", [False, True])
+def test_nested_page_tree_preserves_inherited_resources_and_physical_order(indirect_types: bool) -> None:
+    from pypdf.generic import ArrayObject, DictionaryObject, NameObject, NumberObject
+
+    writer = pypdf.PdfWriter()
+    writer.append(pypdf.PdfReader(io.BytesIO(document("First", "Second", ""))))
+    root = writer.root_object["/Pages"]
+    kids = root["/Kids"]
+    second = kids[1].get_object()
+    branch_kids = ArrayObject(kids[1:])
+    branch = DictionaryObject({
+        NameObject("/Type"): NameObject("/Pages"),
+        NameObject("/Parent"): root.indirect_reference,
+        NameObject("/Kids"): branch_kids,
+        NameObject("/Count"): NumberObject(2),
+        NameObject("/Resources"): second.pop("/Resources"),
+        NameObject("/MediaBox"): second.pop("/MediaBox"),
+    })
+    reference = writer._add_object(branch)
+    for child in branch_kids:
+        page = child.get_object()
+        assert isinstance(page, DictionaryObject)
+        page[NameObject("/Parent")] = reference
+    root[NameObject("/Kids")] = ArrayObject([kids[0], reference])
+    if indirect_types:
+        root[NameObject("/Type")] = writer._add_object(NameObject("/Pages"))
+        second[NameObject("/Type")] = writer._add_object(NameObject("/Page"))
+    writer.encrypt(user_password="", owner_password="owner-only")  # noqa: S106
+    output = io.BytesIO()
+    writer.write(output)
+    pages = parse_pdf_document(PDFDocumentInput(document_id="nested", content=output.getvalue()))
+    assert [(page.page_number, page.text) for page in pages] == [(1, "First"), (2, "Second"), (3, "")]
+
+
 @pytest.mark.parametrize("document_id", ["", " ", "\n\t"])
 def test_blank_document_ids_fail(document_id: str) -> None:
     with pytest.raises(ValueError):

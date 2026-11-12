@@ -22,6 +22,7 @@ only after extraction are span markers replaced by their ActualText strings.
 from __future__ import annotations
 
 import re
+from codecs import lookup
 from copy import copy
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
@@ -100,22 +101,29 @@ def _replacement(actual: str, replacements: dict[str, str], forbidden: set[str])
 
 
 def _glyph_codes(font: DictionaryObject, raw: bytes) -> set[bytes]:
-    """Use declared code-space ranges, independently of the Unicode destinations."""
-    from pypdf.generic import StreamObject
+    """Address pypdf's decoded glyph keys without changing the content bytes."""
+    from pypdf._cmap import get_encoding
+    from pypdf.generic import NameObject, NullObject
 
-    ranges: list[tuple[bytes, bytes]] = []
-    for name in ("/ToUnicode", "/Encoding"):
-        mapping = font.get(name)
-        if mapping is None or not isinstance(mapping.get_object(), StreamObject):
-            continue
-        data = re.sub(rb"%[^\r\n]*", b"", mapping.get_object().get_data())
-        for block in re.findall(rb"begincodespacerange\b(.*?)endcodespacerange", data, re.DOTALL):
-            ranges.extend(
-                (bytes.fromhex(low.decode()), bytes.fromhex(high.decode()))
-                for low, high in re.findall(rb"<([a-fA-F0-9]+)>\s*<([a-fA-F0-9]+)>", block)
-            )
-        if ranges:
-            break
+    encoding = font.get("/Encoding", NullObject()).get_object()
+    if font.get("/Subtype") == "/Type0" and isinstance(encoding, NameObject):
+        codec, _ = get_encoding(font)
+        if isinstance(codec, str):
+            try:
+                lookup(codec)
+            except LookupError:
+                # An unsupported CMap name is returned verbatim by pypdf;
+                # its embedded ToUnicode ranges remain usable below.
+                pass
+            else:
+                # Named CMaps need not embed code-space ranges. pypdf decodes
+                # these bytes before the ToUnicode lookup, so GBK and Shift-JIS
+                # mappings must address decoded keys rather than raw codes.
+                return {
+                    character.encode("utf-16-be", "surrogatepass") for character in raw.decode(codec, "surrogatepass")
+                }
+
+    ranges = _code_space_ranges(font)
     if not ranges:
         if font.get("/Subtype") == "/Type0" and font.get("/Encoding") not in ("/Identity-H", "/Identity-V"):
             raise ValueError("ActualText composite font must declare its code space")  # noqa: TRY003
@@ -133,6 +141,26 @@ def _glyph_codes(font: DictionaryObject, raw: bytes) -> set[bytes]:
         else:
             raise ValueError("ActualText glyph is outside the font code space")  # noqa: TRY003
     return codes
+
+
+def _code_space_ranges(font: DictionaryObject) -> list[tuple[bytes, bytes]]:
+    """Read embedded source-code boundaries independently of Unicode destinations."""
+    from pypdf.generic import StreamObject
+
+    ranges: list[tuple[bytes, bytes]] = []
+    for name in ("/ToUnicode", "/Encoding"):
+        mapping = font.get(name)
+        if mapping is None or not isinstance(mapping.get_object(), StreamObject):
+            continue
+        data = re.sub(rb"%[^\r\n]*", b"", mapping.get_object().get_data())
+        for block in re.findall(rb"begincodespacerange\b(.*?)endcodespacerange", data, re.DOTALL):
+            ranges.extend(
+                (bytes.fromhex(low.decode()), bytes.fromhex(high.decode()))
+                for low, high in re.findall(rb"<([a-fA-F0-9]+)>\s*<([a-fA-F0-9]+)>", block)
+            )
+        if ranges:
+            break
+    return ranges
 
 
 def _finish_cmap(variant: _FontVariant) -> None:

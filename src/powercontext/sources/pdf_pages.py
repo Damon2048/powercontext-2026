@@ -19,7 +19,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
-from typing import Literal, Self
+from typing import TYPE_CHECKING, Literal, Self
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -28,6 +28,9 @@ from powercontext.sources._pdf_text import extract_page_text, validate_text_stre
 from powercontext.sources.definitions import AdapterSourceDefinition, SourceDefinition
 from powercontext.sources.models import Source, SourceMaterialization
 from powercontext.sources.projections import TEXT_EVIDENCE_PROJECTION_KEY, TextEvidence
+
+if TYPE_CHECKING:
+    from pypdf import PdfReader
 
 
 class PDFDocumentInput(BaseModel):
@@ -109,6 +112,7 @@ def _extract_pages(content: bytes) -> tuple[str, ...]:
     reader = PdfReader(io.BytesIO(content), strict=True)
     if reader.is_encrypted and not reader.decrypt(""):
         raise ValueError("PDF requires a non-empty password")  # noqa: TRY003
+    page_count = _validate_page_tree(reader)
     texts = []
     for page in reader.pages:
         validate_text_streams(page)
@@ -124,9 +128,46 @@ def _extract_pages(content: bytes) -> tuple[str, ...]:
                 # text extraction would otherwise silently skip corrupt content.
                 _ = parsed.operations
         texts.append(extract_page_text(page))
-    if not texts:
-        raise ValueError("PDF must contain at least one physical page")  # noqa: TRY003
+    if not texts or len(texts) != page_count:
+        raise ValueError("PDF must contain every declared physical page")  # noqa: TRY003
     return tuple(texts)
+
+
+def _validate_page_tree(reader: PdfReader) -> int:
+    """Count unique leaves without accepting pypdf's skipped or repeated children."""
+    from pypdf.generic import ArrayObject, DictionaryObject, NumberObject, PdfObject
+
+    root = reader.root_object["/Pages"]
+    if not isinstance(root, DictionaryObject) or root["/Type"] != "/Pages":
+        raise ValueError("Invalid PDF page tree root")  # noqa: TRY003
+    # The exit marker records the leaf count before this subtree. Iteration
+    # detects cycles before pypdf flattens the tree, without Python recursion.
+    pending: list[tuple[PdfObject, int | None]] = [(root, None)]
+    seen: set[int] = set()
+    count = 0
+    while pending:
+        reference, before = pending.pop()
+        node = reference.get_object()
+        if not isinstance(node, DictionaryObject):
+            raise TypeError("Invalid PDF page tree child")  # noqa: TRY003
+        if before is not None:
+            if node["/Count"] != count - before:
+                raise ValueError("PDF page tree count does not match its descendants")  # noqa: TRY003
+            continue
+        if id(node) in seen:
+            raise ValueError("Repeated or cyclic PDF page tree node")  # noqa: TRY003
+        seen.add(id(node))
+        if node["/Type"] == "/Page":
+            count += 1
+            continue
+        if node["/Type"] != "/Pages":
+            raise ValueError("Invalid PDF page tree node type")  # noqa: TRY003
+        children, declared = node["/Kids"], node["/Count"]
+        if not isinstance(children, ArrayObject) or not isinstance(declared, NumberObject) or declared < 0:
+            raise ValueError("Invalid PDF page tree children or count")  # noqa: TRY003
+        pending.append((node, count))
+        pending.extend((child, None) for child in reversed(children))
+    return count
 
 
 class _PDFPageAdapter:

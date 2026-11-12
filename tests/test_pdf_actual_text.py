@@ -1,0 +1,106 @@
+# Copyright (c) 2026 OceanBase.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+from __future__ import annotations
+
+import io
+
+import pytest
+
+from powercontext.sources.pdf_pages import PDFDocumentInput, parse_pdf_document
+
+pypdf = pytest.importorskip("pypdf")
+
+
+@pytest.mark.parametrize(
+    ("encoding", "codec", "ordering", "supplement", "glyph", "cmap"),
+    [
+        ("/UniJIS-UTF16-H", "utf-16-be", "Japan1", 5, "中", None),
+        ("/GBK-EUC-H", "gbk", "GB1", 2, "中", None),
+        ("/GBK2K-H", "gb18030", "GB1", 4, "𠀀", None),
+        ("/90ms-RKSJ-H", "cp932", "Japan1", 2, "中", None),
+        (
+            "/83pv-RKSJ-H",
+            "cp932",
+            "Japan1",
+            1,
+            "A",
+            b"begincmap\n1 begincodespacerange\n<00> <80>\nendcodespacerange\n"
+            b"1 beginbfchar\n<41> <0041>\nendbfchar\nendcmap",
+        ),
+    ],
+)
+def test_actual_text_accepts_predefined_composite_encodings(
+    encoding: str, codec: str, ordering: str, supplement: int, glyph: str, cmap: bytes | None
+) -> None:
+    from pypdf.generic import (
+        ArrayObject,
+        DecodedStreamObject,
+        DictionaryObject,
+        NameObject,
+        NumberObject,
+        TextStringObject,
+    )
+
+    writer = pypdf.PdfWriter()
+    writer.pdf_header = "%PDF-1.7"
+    page = writer.add_blank_page(width=600, height=800)
+    descriptor = DictionaryObject({
+        NameObject("/Type"): NameObject("/FontDescriptor"),
+        NameObject("/FontName"): NameObject("/Test"),
+        NameObject("/Flags"): NumberObject(4),
+        NameObject("/FontBBox"): ArrayObject([NumberObject(value) for value in (0, -200, 1000, 900)]),
+        NameObject("/ItalicAngle"): NumberObject(0),
+        NameObject("/Ascent"): NumberObject(900),
+        NameObject("/Descent"): NumberObject(-200),
+        NameObject("/CapHeight"): NumberObject(700),
+        NameObject("/StemV"): NumberObject(80),
+    })
+    descendant = DictionaryObject({
+        NameObject("/Type"): NameObject("/Font"),
+        NameObject("/Subtype"): NameObject("/CIDFontType2"),
+        NameObject("/BaseFont"): NameObject("/Test"),
+        NameObject("/DW"): NumberObject(600),
+        NameObject("/FontDescriptor"): descriptor,
+        NameObject("/CIDSystemInfo"): DictionaryObject({
+            NameObject("/Registry"): TextStringObject("Adobe"),
+            NameObject("/Ordering"): TextStringObject(ordering),
+            NameObject("/Supplement"): NumberObject(supplement),
+        }),
+    })
+    font = DictionaryObject({
+        NameObject("/Type"): NameObject("/Font"),
+        NameObject("/Subtype"): NameObject("/Type0"),
+        NameObject("/BaseFont"): NameObject("/Test"),
+        NameObject("/Encoding"): NameObject(encoding),
+        NameObject("/DescendantFonts"): ArrayObject([descendant]),
+    })
+    if cmap is not None:
+        mapping = DecodedStreamObject()
+        mapping.set_data(cmap)
+        font[NameObject("/ToUnicode")] = writer._add_object(mapping)
+    page[NameObject("/Resources")] = DictionaryObject({
+        NameObject("/Font"): DictionaryObject({NameObject("/F1"): font})
+    })
+    marked = glyph.encode(codec).hex().encode("ascii")
+    following = "ne 123.45".encode(codec).hex().encode("ascii")
+    contents = DecodedStreamObject()
+    contents.set_data(
+        b"BT /F1 12 Tf 10 780 Td /Span << /ActualText (fi) >> BDC <" + marked + b"> Tj EMC <" + following + b"> Tj ET"
+    )
+    page[NameObject("/Contents")] = writer._add_object(contents)
+    output = io.BytesIO()
+    writer.write(output)
+    parsed = parse_pdf_document(PDFDocumentInput(document_id="predefined-cmap", content=output.getvalue()))[0]
+    assert parsed.text == "fine 123.45"

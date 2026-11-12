@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import asyncio
 
+import pytest
+
 from tests.e2e.test_pdf_page_search import _search_reports
 
 
@@ -89,6 +91,39 @@ def test_questions_naming_multiple_companies_keep_each_company(tmp_path) -> None
     assert set(results[0]) == {("ASTER_2025_10K", 1), ("BIRCH_2025_10K", 1)}
 
 
+def test_comparison_keeps_explicit_issuer_in_an_opaque_document(tmp_path) -> None:
+    results = asyncio.run(
+        _search_reports(
+            tmp_path,
+            [
+                ("ASTER_2025_10K", ("Long-term debt maturities and borrowings total 300.",)),
+                ("filing-84e2", ("Issuer: Birch\nLong-term debt maturities and borrowings total 400.",)),
+                ("CEDAR_2025_10K", ("Long-term debt maturities and borrowings total 500.",)),
+            ],
+            [("Compare Aster and Birch long-term debt maturities and borrowings.", 20)],
+        )
+    )
+    assert set(results[0]) == {("ASTER_2025_10K", 1), ("filing-84e2", 1)}
+
+
+def test_opaque_document_digits_do_not_identify_a_conflicting_report_year(tmp_path) -> None:
+    results = asyncio.run(
+        _search_reports(
+            tmp_path,
+            [
+                ("ASTER_2025_10K", ("Ordinary administrative procedures.",)),
+                (
+                    "filing-2024-84e2",
+                    ("Issuer: Aster\n2025 annual report\nQuartz purchase commitments total 40.",),
+                ),
+                ("ASTER_2024_10K", ("Quartz purchase commitments total 90.",)),
+            ],
+            [("According to Aster's 2025 annual report, what are its quartz purchase commitments?", 1)],
+        )
+    )
+    assert results == [[("filing-2024-84e2", 1)]]
+
+
 def test_unresolved_company_and_topic_headings_do_not_filter_the_corpus(tmp_path) -> None:
     results = asyncio.run(
         _search_reports(
@@ -122,20 +157,24 @@ def test_a_country_heading_does_not_override_a_named_issuer(tmp_path) -> None:
     assert results == [[("ASTER_2025_10K", 1)]]
 
 
-def test_longer_company_name_disambiguates_its_prefix_without_losing_comparisons(tmp_path) -> None:
+@pytest.mark.parametrize("holdings_id", ["ASTER_HOLDINGS_2025_10K", "filing-84e2"])
+def test_longer_company_name_disambiguates_its_prefix_without_losing_comparisons(tmp_path, holdings_id) -> None:
     body = "Long-term debt maturities and borrowings total 300."
     results = asyncio.run(
         _search_reports(
             tmp_path,
-            [("ASTER_2025_10K", (body,)), ("ASTER_HOLDINGS_2025_10K", (body,))],
+            [
+                ("ASTER_2025_10K", (f"Issuer: Aster\n{body}",)),
+                (holdings_id, (f"Issuer: Aster Holdings\n{body}",)),
+            ],
             [
                 ("What are Aster Holdings long-term debt maturities?", 20),
                 ("Compare Aster and Aster Holdings long-term debt maturities.", 20),
             ],
         )
     )
-    assert results[0] == [("ASTER_HOLDINGS_2025_10K", 1)]
-    assert set(results[1]) == {("ASTER_2025_10K", 1), ("ASTER_HOLDINGS_2025_10K", 1)}
+    assert results[0] == [(holdings_id, 1)]
+    assert set(results[1]) == {("ASTER_2025_10K", 1), (holdings_id, 1)}
 
 
 def test_generic_document_identity_does_not_route_to_an_unrelated_filing(tmp_path) -> None:

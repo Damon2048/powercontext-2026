@@ -237,9 +237,11 @@ citations = await search_pdf_pages(runtime.memory.for_scope(scope_id), question,
 ```
 
 Parsing returns every physical page in order, including blank pages. It completes before returning a tuple; unreadable,
-corrupt or password-protected input fails with `ValueError`. Empty-password permissions are supported. Text extraction
+corrupt or password-protected input fails with `ValueError`. Page-tree validation rejects inconsistent subtree counts,
+invalid children and repeated or cyclic nodes before extraction. Empty-password permissions are supported. Text extraction
 uses no OCR, expands standard Unicode ligatures, and honors the replacement text of marked PDF spans without truncating
-page content or changing numeric values. Shared page and Form resources remain unchanged. Each captured Source retains its document
+page content or changing numeric values. Predefined composite-font encodings supported by the locked pypdf can carry
+replacement text without an embedded character map. Shared page and Form resources remain unchanged. Each captured Source retains its document
 ID, SHA-256 of the full original PDF, one-based physical page number and full text. Its identity includes all three
 location fields, so file revisions cannot overwrite earlier evidence. The standard text projection is the document ID,
 a newline and page text; its metadata contains only `document_id`, `document_sha256` and `page_number`.
@@ -260,17 +262,21 @@ Multiple Memory entries citing the same page are collapsed before corpus statist
 and stemmed terms, local passages, financial phrases and bounded heading scores. D&A, P&L and capex are expanded before
 tokenization; accounting qualifiers such as unadjusted are retained. Repeated passage terms count once, and normalization
 does not amplify near-zero IDF boilerplate. Document labels and identifying company headings establish the issuer scope
-before page ranking. Recognized issuers remain eligible together for a multi-company question; unrecognized identities
+before page ranking. Explicit issuer declarations can identify another company in an opaque-ID document for a comparison.
+Document labels and body declarations use longest-name disambiguation, so a company-name prefix does not admit a different
+issuer unless the question mentions it independently. Recognized issuers remain eligible together for a multi-company question; unrecognized identities
 fall back to the full corpus. Generic file identifiers and topic overlap do not establish company identity. An explicit
 filing or annual-report year takes precedence over a metric's fiscal year, while opaque identities remain eligible when
-their report year is unknown. Numeric query terms, including single digits, remain available for matching amounts,
+their report year is unknown. Digits in an arbitrary document ID are not a report year: the year must accompany a report
+designation such as an annual report or 10-K. Numeric query terms, including single digits, remain available for matching amounts,
 durations and maturity dates. A shared number alone does not admit a page for an otherwise unmatched topic. Headings
 never receive unconditional priority.
 
 The final page set balances relevance, additional financial metric coverage and textual redundancy. Exact `memory.get`
 reads verify returned citations on every query. Index construction and storage grow with candidate text size; each query
-still scores the candidate pages. Selecting K pages compares candidates against previously selected term sets, with at
-most O(N K²) similarity comparisons for N candidate pages. No model or external service is used. Passing public functional
+still scores the candidate pages. Selecting K pages retains each candidate's maximum similarity to the selected pages
+and updates it only for newly selected pages, using O(N K) set comparisons and O(N) additional scores for N candidates.
+No model or external service is used. Passing public functional
 tests or returning valid, nonempty citations does not establish the official parsing-quality or evidence-recall thresholds.
 
 From the repository root, an environment with the competition dependencies can generate a local diagnostic report:
