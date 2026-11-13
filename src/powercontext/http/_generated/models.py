@@ -1764,7 +1764,13 @@ class ReviseMemoryEntryRequest(BaseModel):
     scope_id: Annotated[StrictStr, Field(max_length=256, min_length=1, pattern=".*\\S.*")]
     citation: MemoryCitation
     kind: Annotated[StrictStr, Field(max_length=128, min_length=1)]
-    text: Annotated[StrictStr, Field(description="Must not exceed 8192 UTF-8 bytes after normalization.", min_length=1)]
+    text: Annotated[
+        StrictStr,
+        Field(
+            description="Must not exceed 8192 UTF-8 bytes after normalization. An entry whose inherited sources are all pdf-page sources has a 4194304-byte (4 MiB) limit instead; entries without sources or with mixed source types retain the 8192-byte limit.",
+            min_length=1,
+        ),
+    ]
     reason: Annotated[StrictStr | None, Field(max_length=512)] = None
 
 

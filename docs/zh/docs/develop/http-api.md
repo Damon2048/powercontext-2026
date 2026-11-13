@@ -204,9 +204,10 @@ Principal，并注入 Authorization Provider。HTTP 与 MCP 使用同一个策�
 }
 ```
 
-`/v1/memory/remember` 和 `/v1/memory/entries/revise` 的正文在 Unicode NFC 规范化并去掉首尾空白后，
-最多为 8192 个 UTF-8 字节。这是字节数限制，不是字符数限制。正文超限时返回 HTTP `422`，
-顶层错误码仍为 `invalid_request`：
+`/v1/memory/remember` 和普通 `/v1/memory/entries/revise` 的正文在 Unicode NFC 规范化并去掉首尾空白后，
+最多为 8192 个 UTF-8 字节。修订条目继承的来源全部为 `pdf-page` 时，上限为 4194304 字节（4 MiB），
+用于保留完整页面证据；无来源或混合来源条目仍为 8192 字节。这些是字节数限制，不是字符数限制。
+普通条目正文超限时返回 HTTP `422`，顶层错误码仍为 `invalid_request`：
 
 ```json
 {

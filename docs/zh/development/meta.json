@@ -6,6 +6,7 @@
     "releasing",
     "core-protocol",
     "memory-layer",
+    "pdf-evidence-retrieval",
     "plugin-contract",
     "pydantic-ai-inference",
     "remote-access-implementation",

@@ -552,9 +552,12 @@ call `reactivate()` first and then revise the content against the new head. A ba
 than once, and only the first of identical new
 entries is retained. `reason` uses the same normalization and length validation as `MemoryChange.reason`. The reason on
 an explicit input is copied into its add or revise change. A candidate generator with no reliable reason must use
-`None` rather than invent one. After NFC and surrounding-whitespace normalization, `text` must be non-empty and no more
-than 8192 bytes when encoded as UTF-8. This limit also ensures that the OceanBase `TEXT` full-text column can hold the
-tokens derived by analyzer v1.
+`None` rather than invent one. After NFC and surrounding-whitespace normalization, `text` must be non-empty and ordinary
+entries must not exceed 8192 UTF-8 bytes. Evidence with non-empty sources exclusively of type `pdf-page` permits up to
+4194304 bytes (4 MiB), preserving complete physical pages; entries without sources or with mixed sources retain the
+ordinary limit. Writes, content hashing, exact reads and index rebuilding apply this policy from persisted Source references.
+Relational backends must preserve complete bodies and derived search text; OceanBase uses `MEDIUMTEXT` columns and must not
+truncate page evidence that exceeds the ordinary entry budget.
 
 ## remember()
 

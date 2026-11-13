@@ -224,9 +224,11 @@ Errors use one JSON envelope:
 }
 ```
 
-For `/v1/memory/remember` and `/v1/memory/entries/revise`, entry text is limited to 8192 UTF-8 bytes
-after Unicode NFC normalization and trimming leading and trailing whitespace. This is a byte limit, not a
-character limit. An oversized entry returns HTTP `422` with the existing top-level `invalid_request` code:
+For `/v1/memory/remember` and ordinary `/v1/memory/entries/revise` requests, entry text is limited to 8192 UTF-8 bytes
+after Unicode NFC normalization and trimming leading and trailing whitespace. Revising an entry whose inherited
+sources are exclusively `pdf-page` uses a 4194304-byte (4 MiB) limit to preserve complete page evidence;
+entries without sources or with mixed source types retain the 8192-byte limit. These are byte limits, not character limits.
+An oversized ordinary entry returns HTTP `422` with the existing top-level `invalid_request` code:
 
 ```json
 {

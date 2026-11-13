@@ -8508,7 +8508,42 @@ OPENAPI_SCHEMA: dict[str, JsonValue] = {
                     "text": {
                         "type": "string",
                         "minLength": 1,
-                        "description": "Must not exceed 8192 UTF-8 bytes after normalization.",
+                        "description": "Must "
+                        "not "
+                        "exceed "
+                        "8192 "
+                        "UTF-8 "
+                        "bytes "
+                        "after "
+                        "normalization. "
+                        "An "
+                        "entry "
+                        "whose "
+                        "inherited "
+                        "sources "
+                        "are "
+                        "all "
+                        "pdf-page "
+                        "sources "
+                        "has "
+                        "a "
+                        "4194304-byte "
+                        "(4 "
+                        "MiB) "
+                        "limit "
+                        "instead; "
+                        "entries "
+                        "without "
+                        "sources "
+                        "or "
+                        "with "
+                        "mixed "
+                        "source "
+                        "types "
+                        "retain "
+                        "the "
+                        "8192-byte "
+                        "limit.",
                     },
                     "reason": {"type": "string", "maxLength": 512, "nullable": True},
                 },
